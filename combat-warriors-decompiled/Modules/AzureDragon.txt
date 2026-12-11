@@ -1,0 +1,36 @@
+--[[
+	NOMBRE: AzureDragon
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.AzureDragon
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local AzureDragon = game.ReplicatedStorage.Shared.Assets.Cosmetics.Enchants.AzureDragon;
+
+return function() -- Line: 3
+    -- upvalues: AzureDragon (copy)
+    return {
+        displayName = "Azure Dragon",
+        icon = "rbxassetid://11868511972",
+
+        apply = function(p1) -- Line: 8
+            -- upvalues: AzureDragon (ref)
+            local EnchantsUtil = require(game.ReplicatedStorage.Shared.Source.Enchant.EnchantsUtil);
+            EnchantsUtil.runCallbackOnTaggedEnchantParts(p1, function(p2) -- Line: 11
+                -- upvalues: EnchantsUtil (copy), AzureDragon (ref)
+                EnchantsUtil.applyVisualsToPart(p2, {
+                    scale = p2.Size.Magnitude / 8
+                }, AzureDragon);
+            end);
+        end,
+
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+        caseIds = nil
+    };
+end;

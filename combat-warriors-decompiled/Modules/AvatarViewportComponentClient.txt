@@ -1,0 +1,107 @@
+--[[
+	NOMBRE: AvatarViewportComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Character.AvatarViewportComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local LocalPlayer = game.Players.LocalPlayer;
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local Flipper = require(game.ReplicatedStorage.Shared.Vendor.Flipper);
+local RoactFlipper = require(game.ReplicatedStorage.Shared.Vendor.RoactFlipper);
+local CharacterHandler = require(game.ReplicatedStorage.Shared.Source.Character.CharacterHandler);
+local LoadingSpinnerComponentClient = require(game.ReplicatedStorage.Client.Source.Loading.ReusableComponents.LoadingSpinnerComponentClient);
+local ViewportFrameObjectPreviewComponentClient = require(game.ReplicatedStorage.Client.Source.ViewportFrame.ReusableComponents.ViewportFrameObjectPreviewComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+
+local function loadingSpinnerComponent() -- Line: 14
+    -- upvalues: Roact (copy), LoadingSpinnerComponentClient (copy)
+    return Roact.createElement(LoadingSpinnerComponentClient, {
+        size = UDim2.new(0.3, 0, 0.3, 0)
+    });
+end;
+
+function v1.init(p2) -- Line: 20
+    -- upvalues: Flipper (copy), RoactFlipper (copy)
+    p2.transparencyScaleMotor = Flipper.SingleMotor.new(1);
+    p2.transparencyScaleBinding = RoactFlipper.getBinding(p2.transparencyScaleMotor);
+    p2:setState({
+        viewportCharacter = nil
+    });
+end;
+
+function v1.generateViewportCharacter(u3) -- Line: 29
+    -- upvalues: Promise (copy), LocalPlayer (copy), CharacterHandler (copy), Flipper (copy)
+    u3._maid.viewportCharacterPromise = Promise.new(function(p4) -- Line: 32
+        -- upvalues: LocalPlayer (ref), CharacterHandler (ref)
+        local v5 = game.Players:CreateHumanoidModelFromUserId(LocalPlayer.UserId);
+        v5.Name = "ViewportCharacter";
+        CharacterHandler.setupPreviewCharacter(v5);
+        p4(v5);
+    end):andThen(function(p6) -- Line: 39
+        -- upvalues: u3 (copy), Flipper (ref)
+        u3:setState({
+            viewportCharacter = p6
+        });
+        u3.transparencyScaleMotor:setGoal(Flipper.Spring.new(0, {
+            frequency = 2
+        }));
+    end);
+end;
+
+function v1.didMount(p7) -- Line: 50
+    -- upvalues: Maid (copy)
+    p7._maid = Maid.new();
+    p7:generateViewportCharacter();
+end;
+
+function v1.willUnmount(p8) -- Line: 57
+    p8._maid:Destroy();
+end;
+
+v1.defaultProps = {
+    fixedMinDistance = 8,
+    dragType = 2
+};
+
+function v1.render(p9) -- Line: 66
+    -- upvalues: Roact (copy), loadingSpinnerComponent (copy), ViewportFrameObjectPreviewComponentClient (copy)
+    local props = p9.props;
+    local state = p9.state;
+
+    if not state.viewportCharacter then
+        return Roact.createElement(loadingSpinnerComponent);
+    end;
+
+    local fixedMinDistance = props.fixedMinDistance;
+
+    return Roact.createElement(ViewportFrameObjectPreviewComponentClient, {
+        model = state.viewportCharacter:Clone(),
+        angle = props.angle,
+        fixedMinDistance = fixedMinDistance,
+
+        getModelCFrame = function(p10) -- Line: 82, Name: getModelCFrame
+            return p10.HumanoidRootPart.CFrame;
+        end,
+
+        lightColor = Color3.fromRGB(144, 144, 144),
+        dragType = props.dragType,
+        imageTransparency = p9.transparencyScaleBinding,
+
+        onAfterMounted = function(p11) -- Line: 92, Name: onAfterMounted
+            -- upvalues: props (copy)
+            p11.Humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None;
+
+            if props.onAfterMounted then
+                props.onAfterMounted(p11);
+            end;
+        end
+    });
+end;
+
+return v1;

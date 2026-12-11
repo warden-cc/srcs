@@ -1,0 +1,50 @@
+--[[
+	NOMBRE: AttachmentToBoneBinderHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Attachment.AttachmentToBoneBinderHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local Binder = require(game.ReplicatedStorage.Shared.Vendor.Binder.Binder);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local u1 = {};
+u1.__index = u1;
+
+function u1.new(u2) -- Line: 9
+    -- upvalues: u1 (copy), Maid (copy), RunService (copy)
+    local v3 = setmetatable({}, u1);
+    v3._maid = Maid.new();
+    local BoneVO = u2:WaitForChild("BoneVO");
+    local Value = BoneVO.Value;
+    local u4 = Value.WorldCFrame:ToObjectSpace(u2.WorldCFrame);
+    v3._maid:GiveTask(BoneVO:GetAttributeChangedSignal("Value"):Connect(function() -- Line: 18
+        -- upvalues: Value (ref), BoneVO (copy), u4 (ref), u2 (copy)
+        Value = BoneVO.Value;
+        u4 = Value.WorldCFrame:ToObjectSpace(u2.WorldCFrame);
+    end));
+    v3._maid:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 23
+        -- upvalues: u2 (copy), Value (ref), u4 (ref)
+        debug.profilebegin("heartbeat_attToBoneBinder");
+        u2.WorldCFrame = Value.TransformedWorldCFrame * u4;
+        debug.profileend();
+    end));
+
+    return v3;
+end;
+
+function u1.Destroy(p5) -- Line: 34
+    p5._maid:Destroy();
+end;
+
+local AttachmentToBone = Binder.new("AttachmentToBone", u1);
+
+return {
+    _initModule = function() -- Line: 41, Name: _initModule
+        -- upvalues: AttachmentToBone (copy)
+        AttachmentToBone:Init();
+    end
+};

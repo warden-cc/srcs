@@ -1,0 +1,74 @@
+--[[
+	NOMBRE: AsymmetricMatcher
+	RUTA:   ReplicatedStorage.Packages.PrettyFormat.src.plugins.AsymmetricMatcher
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:22
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Symbol = require(script.Parent.Parent.Parent:WaitForChild("luau-polyfill")).Symbol;
+local Collections = require(script.Parent.Parent:WaitForChild("Collections"));
+local printListItems = Collections.printListItems;
+local printTableEntries = Collections.printTableEntries;
+require(script.Parent.Parent:WaitForChild("Types"));
+local u1 = Symbol.for_("jest.asymmetricMatcher");
+
+local function unescape(p2: string) -- Line: 25
+    return p2:gsub("%%([%$%%%^%*%(%)%.%[%]%+%-%?])", "%1");
+end;
+
+return {
+    serialize = function(p3: any, p4: any, p5: string, p6: number, p7: any, p8: any) -- Line: 29, Name: serialize
+        -- upvalues: printListItems (copy), printTableEntries (copy)
+        local v9 = p3:toString();
+
+        if v9 == "ArrayContaining" or v9 == "ArrayNotContaining" then
+            local v10 = p6 + 1;
+
+            if p4.maxDepth < v10 then
+                return "[" .. v9 .. "]";
+            end;
+
+            return v9 .. " " .. "{" .. printListItems(p3.sample, p4, p5, v10, p7, p8) .. "}";
+        end;
+
+        if v9 == "ObjectContaining" or v9 == "ObjectNotContaining" then
+            local v11 = p6 + 1;
+
+            if p4.maxDepth < v11 then
+                return "[" .. v9 .. "]";
+            end;
+
+            return v9 .. " " .. "{" .. printTableEntries(p3.sample, p4, p5, v11, p7, p8) .. "}";
+        end;
+
+        if v9 == "StringMatching" or v9 == "StringNotMatching" then
+            return v9 .. " " .. p8(p3.sample, p4, p5, p6, p7);
+        end;
+
+        if v9 == "StringContaining" or v9 == "StringNotContaining" then
+            return v9 .. " " .. p8(p3.sample:gsub("%%([%$%%%^%*%(%)%.%[%]%+%-%?])", "%1"), p4, p5, p6, p7);
+        end;
+
+        if typeof(p3.toAsymmetricMatcher) ~= "function" then
+            error("Asymmetric matcher does not implement toAsymmetricMatcher()");
+        end;
+
+        return p3:toAsymmetricMatcher();
+    end,
+
+    test = function(p12) -- Line: 87, Name: test
+        -- upvalues: u1 (copy)
+        local v13;
+
+        if typeof(p12) == "table" and p12 ~= nil then
+            v13 = p12["$$typeof"] == u1;
+        else
+            v13 = false;
+        end;
+
+        return v13;
+    end
+};

@@ -1,0 +1,19 @@
+--[[
+	NOMBRE: BackpackConstantsClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    MAX_HOTBAR_SLOTS = 10,
+    RECHARGE_EMPTY_TEXT_COLOR = Color3.fromRGB(152, 152, 152),
+    RECHARGE_EMPTY_TEXT_STROKE_TRANSPARENCY = 0.5,
+    RECHARGE_BADGE_HEIGHT = 17,
+    idxHoveringTypes = {
+        storage = -1
+    }
+};

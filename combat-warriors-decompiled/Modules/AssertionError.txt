@@ -1,0 +1,11 @@
+--[[
+	NOMBRE: AssertionError
+	RUTA:   ReplicatedStorage.Packages.PrettyFormat.Packages.luau-polyfill.src.AssertionError
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(script:WaitForChild("AssertionError.global")).AssertionError;

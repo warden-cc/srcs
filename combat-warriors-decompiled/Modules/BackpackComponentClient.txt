@@ -1,0 +1,65 @@
+--[[
+	NOMBRE: BackpackComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local BackpackHotbarComponentClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackHotbarComponentClient);
+local BackpackStorageComponentClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackStorageComponentClient);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local v1 = Roact.Component:extend(script.Name);
+local u3 = RoactRodux.connect({ "backpackClient" }, function(p2) -- Line: 9
+    return p2.backpackClient.enabledFromCount and p2.backpackClient.isStorageOpen and {
+        shouldRender = true,
+        storage = p2.backpackClient.storage,
+        numHotbarSlots = p2.backpackClient.numHotbarSlots
+    } or {
+        shouldRender = false
+    };
+end, function() -- Line: 22
+    return {
+        layoutOrder = 1
+    };
+end)(BackpackStorageComponentClient);
+local u5 = RoactRodux.connect({ "backpackClient" }, function(p4) -- Line: 28
+    return p4.backpackClient.enabledFromCount and {
+        shouldRender = true,
+        storage = p4.backpackClient.storage,
+        numHotbarSlots = p4.backpackClient.numHotbarSlots
+    } or {
+        shouldRender = false
+    };
+end, function() -- Line: 41
+    return {
+        layoutOrder = 2
+    };
+end)(BackpackHotbarComponentClient);
+
+function v1.render(p6) -- Line: 47
+    -- upvalues: Roact (copy), UIConstants (copy), u3 (copy), u5 (copy)
+    local layoutOrder = p6.props.layoutOrder;
+
+    return Roact.createElement("Frame", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 0, 55),
+        LayoutOrder = layoutOrder
+    }, {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_S),
+            VerticalAlignment = Enum.VerticalAlignment.Bottom,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        StorageFrame = Roact.createElement(u3),
+        HotbarFrame = Roact.createElement(u5)
+    });
+end;
+
+return v1;

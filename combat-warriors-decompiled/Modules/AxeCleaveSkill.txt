@@ -1,0 +1,134 @@
+--[[
+	NOMBRE: AxeCleaveSkill
+	RUTA:   ReplicatedStorage.Shared.Source.Skills.ArchetypeSkills.AxeCleaveSkill
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:09
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local Skill = require(game.ReplicatedStorage.Shared.Source.Skills.Skill);
+local WalkSpeedHandlerClient = require(ReplicatedStorage.Client.Source.Movement.WalkSpeedHandlerClient);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local WeaponForms = require(ReplicatedStorage.Shared.Source.Weapon.WeaponForms);
+local u1 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.VFX.VFXClient);
+local AxeCleave = game.ReplicatedStorage.Shared.Assets.Skills.ArchetypeSkills.AxeCleave;
+local u2 = setmetatable({}, Skill);
+u2.__index = u2;
+
+function u2.new(p3, p4, p5, p6) -- Line: 19
+    -- upvalues: Skill (copy), u2 (copy), AxeCleave (copy)
+    local v7 = Skill.new(p3, p4, p5, p6);
+    local v8 = setmetatable(v7, u2);
+    v8.animation = p4.Humanoid:LoadAnimation(AxeCleave.SkillAnimation);
+
+    return v8;
+end;
+
+function u2.handleHold(u9, p10, u11) -- Line: 29
+    -- upvalues: WalkSpeedHandlerClient (copy)
+    local ValueContainer = WalkSpeedHandlerClient.getValueContainer();
+    u9.animation:Play();
+    u9:fireEvent("start");
+    u9.animation:AdjustSpeed(1.2);
+    ValueContainer:setBaseValue(ValueContainer:getBaseValue() * 0.2);
+
+    for i = 1, 3 do
+        local u12 = `Event{i}`;
+        u11:GiveTask(u9.animation:GetMarkerReachedSignal(u12):Connect(function() -- Line: 40
+            -- upvalues: u9 (copy), i (copy), u12 (copy), u11 (copy)
+            u9:fireEvent((`Event{i}`));
+            u9.animation:AdjustSpeed(1);
+
+            if u12 == "Event2" then
+                u9:createHitbox(u11);
+
+                return;
+            end;
+
+            if u12 == "Event3" then
+                u9._hitboxMaid:Destroy();
+            end;
+        end));
+        local _ = i;
+    end;
+
+    u11:GiveTask(function() -- Line: 51
+        -- upvalues: ValueContainer (copy), u9 (copy)
+        ValueContainer:setBaseValue(ValueContainer:getBaseValue() * 1 / 0.2);
+        u9.animation:Stop();
+        task.delay(1, function() -- Line: 54
+            -- upvalues: u9 (ref)
+            u9:fireEvent("destroy");
+        end);
+    end);
+    u11:GiveTask(u9.animation.Ended:Connect(function() -- Line: 59
+        -- upvalues: u9 (copy)
+        u9:endSkill();
+    end));
+    u11:GiveTask(u9.animation.Stopped:Connect(function() -- Line: 63
+        -- upvalues: u9 (copy)
+        u9:endSkill();
+    end));
+end;
+
+function u2.fireEvent(p13, p14, ...) -- Line: 68
+    -- upvalues: u1 (copy)
+    p13:fireSkillREPromise(p14, {
+        p13._uid,
+        p13._tool,
+        p13._character,
+        ...
+    });
+    u1.runEffect("AxeCleave", {
+        p13._uid,
+        p13._tool,
+        p13._character,
+        ...
+    }, p14);
+end;
+
+function u2.createHitbox(u15, p16) -- Line: 73
+    -- upvalues: Maid (copy), WeaponForms (copy), RunService (copy)
+    local _tool = u15._tool;
+    local v17 = Maid.new();
+    local CurrentFormHitboxes = WeaponForms.getCurrentFormHitboxes(u15._item, _tool);
+    local u18 = {};
+    p16:GiveTask(v17);
+    v17:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 80
+        -- upvalues: CurrentFormHitboxes (copy), u15 (copy), u18 (copy)
+        for _, v in CurrentFormHitboxes do
+            u15:doHitbox("box", function(p19, p20, p21, p22) -- Line: 82
+                -- upvalues: u18 (ref), u15 (ref)
+                if u18[p19] then
+                    return;
+                end;
+
+                u18[p19] = true;
+
+                if not p22 then
+                    u15:fireSkillREPromise("characterHit", { p19 });
+                    u15:fireEvent("EventCharacterHit", p19);
+                end;
+            end, {
+                size = Vector3.new(12, 6, 10),
+                debugTransparency = 0.95,
+                cframe = v.CFrame
+            });
+        end;
+    end));
+    u15._hitboxMaid = v17;
+end;
+
+function u2.handleUnequipped(p23) -- Line: 104
+    p23.animation:Stop();
+    p23:endSkill();
+end;
+
+function u2.handleRelease(p24) -- Line: 109
+end;
+
+return u2;

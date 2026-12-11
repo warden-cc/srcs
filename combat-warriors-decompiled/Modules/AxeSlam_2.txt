@@ -1,0 +1,77 @@
+--[[
+	NOMBRE: AxeSlam
+	RUTA:   ReplicatedStorage.Shared.Source.Skills.SkillTemplates.Templates.ArchetypeSkills.AxeSlam
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:08
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local ServerStorage = game:GetService("ServerStorage");
+local SkillConstants = require(ReplicatedStorage.Shared.Source.Skills.SkillConstants);
+
+return function() -- Line: 7
+    -- upvalues: ReplicatedStorage (copy), RunService (copy), ServerStorage (copy), SkillConstants (copy)
+    return {
+        displayName = "Executioner\'s Slam",
+        icon = "rbxassetid://129889142892301",
+        vaulted = true,
+        refundIfVaulted = true,
+        creditsPrice = 8500,
+        isAvailableInPublicTesting = false,
+        isOwnershipSharedAccrossWeapons = true,
+        unlockQuestDisabled = false,
+        damageRequired = 250,
+        finishersRequired = 1,
+        cooldown = 20,
+        knockbackMultiplier = 0,
+        immunityDuringExecution = 0.75,
+        dontDisableFallDamage = true,
+        order = nil,
+
+        getDescription = function() -- Line: 12, Name: getDescription
+            return "A wind-up overhead attack that crushes victims below";
+        end,
+
+        getClassMS = function() -- Line: 16, Name: getClassMS
+            -- upvalues: ReplicatedStorage (ref)
+            return ReplicatedStorage.Shared.Source.Skills.ArchetypeSkills.AxeSlamSkill;
+        end,
+
+        getClassServerMS = function() -- Line: 19, Name: getClassServerMS
+            -- upvalues: RunService (ref), ServerStorage (ref)
+            local v1 = RunService:IsServer() and ServerStorage.Server.Source.Skills.ArchetypeSkills.AxeSlamSkillServer;
+
+            return v1;
+        end,
+
+        accessCriteria = {
+            isMythical = false,
+            attributes = {
+                archetype = "axe",
+                form = { "Single-Handed", "Double-Handed" }
+            }
+        },
+        unlockQuestRequirements = {
+            totalFinishersRequired = 50,
+            filterRequirementsToWeaponCriteria = {
+                isMythical = false,
+                attributes = {
+                    archetype = "axe"
+                }
+            }
+        },
+        scoreRequired = SkillConstants.BASE_SKILLS_DEFAULT_SCORE,
+        parriesRequired = SkillConstants.BASE_SKILLS_DEFAULT_PARRIES,
+        gloriesRequired = SkillConstants.BASE_SKILLS_DEFAULT_GLORIES,
+        killsRequired = SkillConstants.BASE_SKILLS_DEFAULT_KILLS,
+        settings = {
+            damageMultiplier = 1.25,
+            knockbackMultiplier = 40
+        },
+        containerToPreload = ReplicatedStorage.Shared.Assets.Skills.ArchetypeSkills.AxeSlam
+    };
+end;

@@ -1,0 +1,115 @@
+--[[
+	NOMBRE: AxeSlam
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.Archetypes.AxeSlam
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local CameraUtil = require(ReplicatedStorage.Shared.Source.Camera.CameraUtil);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = InstanceDict.new();
+local AxeSlam = ReplicatedStorage.Shared.Assets.Skills.ArchetypeSkills.AxeSlam;
+
+return {
+    vfxType = VFXTypes.Skill,
+
+    start = function(p2, p3, p4, p5) -- Line: 18, Name: start
+        -- upvalues: u1 (copy), CameraUtil (copy), SoundHandler (copy), AxeSlam (copy)
+        if u1:getValue(p3) then
+            return;
+        end;
+
+        if not CameraUtil.getShouldRender(nil, p5:GetPivot().Position, {
+            maxDistance = 50
+        }) then
+            return;
+        end;
+
+        local v6 = {
+            character = p5,
+            tool = p4,
+            root = p5:FindFirstChild("HumanoidRootPart")
+        };
+        local v7 = SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = AxeSlam.SkillSound,
+            parent = p4.Contents.Handle
+        });
+        v6.maid = u1:addKey(p3, p4, v6);
+        v6.maid:GiveTask(v7);
+    end,
+
+    Event1 = function(p8, p9, p10, p11) -- Line: 47, Name: Event1
+        -- upvalues: u1 (copy), AxeSlam (copy), VisualEffectsUtil (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p9);
+
+        if not Value then
+            return;
+        end;
+
+        local Startup = AxeSlam.Startup;
+        local v12 = VisualEffectsUtil.createRelativeVfx(Value.root, Startup.Root, Startup, Value.root);
+        Value.maid:GiveTask(v12);
+        ForgeVFX.emit(v12);
+    end,
+
+    Event2 = function(p13, p14, p15, p16) -- Line: 62, Name: Event2
+        -- upvalues: u1 (copy), AxeSlam (copy), VisualEffectsUtil (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p14);
+
+        if not Value then
+            return;
+        end;
+
+        local SmallSpark = AxeSlam.SmallSpark;
+        local v17 = VisualEffectsUtil.createRelativeVfx(Value.root, SmallSpark.Root, SmallSpark, Value.root);
+        Value.maid:GiveTask(v17);
+        ForgeVFX.emit(v17);
+    end,
+
+    Event3 = function(p18, p19, p20, p21) -- Line: 77, Name: Event3
+        -- upvalues: u1 (copy), AxeSlam (copy), VisualEffectsUtil (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p19);
+
+        if Value then
+            local Impact = AxeSlam.Impact;
+            local v22 = p21.HumanoidRootPart.Position + p21.HumanoidRootPart.CFrame.LookVector * 4;
+            local v23 = VisualEffectsUtil.createRelativeVfx(Value.root, Impact.Root, Impact, Value.root);
+            Value.maid:GiveTask(v23);
+            ForgeVFX.emit(v23);
+            ForgeVFX.emit(v23.Spark1.GroundImpact);
+            p18.runEffect("CameraShakeOnce", {
+                {
+                    magnitude = 20,
+                    roughness = 40,
+                    fadeInTime = 0.2,
+                    fadeOutTime = 0.4,
+                    maxDistance = 30,
+                    position = v22
+                }
+            });
+
+            return p18.runEffect("Crater", {
+                {
+                    rayDirection = Vector3.new(0, -10, 0),
+                    radius = 5,
+                    shouldIncludeDebris = true,
+                    origin = v22
+                }
+            });
+        end;
+    end,
+
+    destroy = function(p24, p25) -- Line: 115, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p25);
+    end
+};

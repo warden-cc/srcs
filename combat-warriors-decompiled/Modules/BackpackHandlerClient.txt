@@ -1,0 +1,166 @@
+--[[
+	NOMBRE: BackpackHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local LocalPlayer = game.Players.LocalPlayer;
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local BackpackConstantsClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local InventoryClient = require(game.ReplicatedStorage.Client.Source.Inventory.InventoryClient);
+local v1 = {};
+local u2 = 0;
+local u3 = {};
+
+local function getItemKey(p4) -- Line: 15
+    return `{p4.Type}:{p4.Id}`;
+end;
+
+local function getStoragePosition(p5) -- Line: 19
+    -- upvalues: RoduxStore (copy)
+    for i, v in pairs(RoduxStore.store:getState().backpackClient.storage) do
+        if v == p5 then
+            return i;
+        end;
+    end;
+
+    return nil;
+end;
+
+local function getReturnPosition(p6) -- Line: 29
+    -- upvalues: u3 (copy), u2 (ref), RoduxStore (copy)
+    local v7 = u3[`{p6.Type}:{p6.Id}`];
+
+    if v7 and (v7.lifeId == u2 and RoduxStore.store:getState().backpackClient.storage[v7.position] == nil) then
+        return v7.position;
+    end;
+
+    return nil;
+end;
+
+local function onItemAdded(p8) -- Line: 38
+    -- upvalues: LocalPlayer (copy), RoduxStore (copy), u3 (copy), u2 (ref)
+    if p8.Character ~= LocalPlayer.Character then
+        return;
+    end;
+
+    if p8:IsWorn() or p8:GetTemplate():GetAttribute("IgnoreBackpack") then
+        return;
+    end;
+
+    local v9 = nil;
+
+    for i, v in pairs(RoduxStore.store:getState().backpackClient.storage) do
+        if v == p8 then
+            v9 = i;
+            break;
+        end;
+    end;
+
+    if v9 then
+        return;
+    end;
+
+    local store = RoduxStore.store;
+    local v10 = {
+        type = "BACKPACK_CLIENT_STORAGE_TOOL_ADD"
+    };
+    local v11 = {};
+    local v12 = u3[`{p8.Type}:{p8.Id}`];
+    local v13;
+
+    if v12 and (v12.lifeId == u2 and RoduxStore.store:getState().backpackClient.storage[v12.position] == nil) then
+        v13 = v12.position;
+    else
+        v13 = nil;
+    end;
+
+    v11.position = v13;
+    v11.tool = p8;
+    v10.payload = v11;
+    store:dispatch(v10);
+end;
+
+local function onItemRemoving(p14) -- Line: 60
+    -- upvalues: RoduxStore (copy), LocalPlayer (copy), u3 (copy), u2 (ref)
+    local v15 = nil;
+
+    for i, v in pairs(RoduxStore.store:getState().backpackClient.storage) do
+        if v == p14 then
+            v15 = i;
+            break;
+        end;
+    end;
+
+    if not v15 then
+        return;
+    end;
+
+    if p14.Character == LocalPlayer.Character then
+        u3[`{p14.Type}:{p14.Id}`] = {
+            position = v15,
+            lifeId = u2
+        };
+    end;
+
+    RoduxStore.store:dispatch({
+        type = "BACKPACK_CLIENT_STORAGE_TOOL_REMOVE",
+        payload = {
+            tool = p14
+        }
+    });
+end;
+
+local function onCharacterAdded() -- Line: 79
+    -- upvalues: u2 (ref), u3 (copy)
+    u2 = u2 + 1;
+    table.clear(u3);
+end;
+
+local function onCameraViewportSizeChanged() -- Line: 84
+    -- upvalues: RoduxStore (copy), BackpackConstantsClient (copy)
+    local ViewportSize = workspace.CurrentCamera.ViewportSize;
+
+    if ViewportSize.X <= 736 then
+        RoduxStore.store:dispatch({
+            type = "BACKPACK_CLIENT_NUM_HOTBAR_SLOTS_CHANGE",
+            payload = 5
+        });
+
+        return;
+    end;
+
+    if ViewportSize.X <= 1024 then
+        RoduxStore.store:dispatch({
+            type = "BACKPACK_CLIENT_NUM_HOTBAR_SLOTS_CHANGE",
+            payload = 6
+        });
+
+        return;
+    end;
+
+    RoduxStore.store:dispatch({
+        type = "BACKPACK_CLIENT_NUM_HOTBAR_SLOTS_CHANGE",
+        payload = BackpackConstantsClient.MAX_HOTBAR_SLOTS
+    });
+end;
+
+function v1._initModule() -- Line: 106
+    -- upvalues: InventoryClient (copy), onItemRemoving (copy), onItemAdded (copy)
+    InventoryClient.ItemRemoving:Connect(onItemRemoving);
+    InventoryClient.observeItems(onItemAdded);
+end;
+
+function v1._startModule() -- Line: 111
+    -- upvalues: onCameraViewportSizeChanged (copy), CharacterUtil (copy), onCharacterAdded (copy)
+    onCameraViewportSizeChanged();
+    CharacterUtil.hookPlayerCharacterAdded(nil, onCharacterAdded);
+    workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(onCameraViewportSizeChanged);
+end;
+
+return v1;

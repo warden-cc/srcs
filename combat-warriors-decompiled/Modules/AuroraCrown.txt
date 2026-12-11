@@ -1,0 +1,36 @@
+--[[
+	NOMBRE: AuroraCrown
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.AuroraCrown
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local AuroraCrown = game.ReplicatedStorage.Shared.Assets.Cosmetics.Enchants.AuroraCrown;
+
+return function() -- Line: 3
+    -- upvalues: AuroraCrown (copy)
+    return {
+        displayName = "Northern Aurora Crown",
+        icon = "rbxassetid://137502047054527",
+
+        apply = function(p1) -- Line: 8
+            -- upvalues: AuroraCrown (ref)
+            local EnchantsUtil = require(game.ReplicatedStorage.Shared.Source.Enchant.EnchantsUtil);
+            EnchantsUtil.runCallbackOnTaggedEnchantParts(p1, function(p2) -- Line: 11
+                -- upvalues: EnchantsUtil (copy), AuroraCrown (ref)
+                EnchantsUtil.applyVisualsToPart(p2, {
+                    scale = p2.Size.Magnitude / 4
+                }, AuroraCrown);
+            end);
+        end,
+
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "rare",
+        caseIds = { "case16" },
+        inItemShop = true
+    };
+end;

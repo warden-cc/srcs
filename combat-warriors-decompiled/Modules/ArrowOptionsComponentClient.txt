@@ -1,0 +1,127 @@
+--[[
+	NOMBRE: ArrowOptionsComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.ArrowOptions.ArrowOptionsComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIImages = require(game.ReplicatedStorage.Shared.Source.UI.UIImages);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+
+local function arrowButtonComponent(p2) -- Line: 10
+    -- upvalues: Roact (copy), ButtonComponentClient (copy), UIImages (copy)
+    local position = p2.position;
+    local anchorPoint = p2.anchorPoint;
+    local triangleIconRotation = p2.triangleIconRotation;
+
+    return Roact.createElement(ButtonComponentClient, {
+        text = "",
+        backgroundTransparency = 1,
+        onClick = p2.onClick,
+        size = UDim2.new(0, 30, 1, 0),
+        color = Color3.fromRGB(255, 255, 255),
+        position = position,
+        anchorPoint = anchorPoint
+    }, {
+        TriangleIcon = Roact.createElement("ImageLabel", {
+            BackgroundTransparency = 1,
+            Image = UIImages.WIDTH_DOMINANT_TRIANGLE_IMAGE,
+            ImageColor3 = Color3.fromRGB(255, 255, 255),
+            Size = UDim2.new(0, 15, 0, 15),
+            Position = UDim2.new(0.5, 0, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Rotation = triangleIconRotation
+        })
+    });
+end;
+
+function v1.render(p3) -- Line: 43
+    -- upvalues: Roact (copy), TextComponentClient (copy), arrowButtonComponent (copy), FrameComponentClient (copy)
+    local props = p3.props;
+    local options = props.options;
+    local optionIdx = props.optionIdx;
+    local onShouldChangeOptionIdx = props.onShouldChangeOptionIdx;
+    local getOptionDisplayNameFromIdx = props.getOptionDisplayNameFromIdx;
+    local size = props.size;
+    local position = props.position;
+    local anchorPoint = props.anchorPoint;
+
+    local function changeOptionIdx(p4) -- Line: 55
+        -- upvalues: optionIdx (copy), options (copy), onShouldChangeOptionIdx (copy)
+        local v5 = optionIdx + p4;
+        local v6 = #options < v5 and 1 or (v5 < 1 and #options or v5);
+
+        if onShouldChangeOptionIdx then
+            onShouldChangeOptionIdx(v6);
+        end;
+    end;
+
+    local v7 = {};
+    local createElement = Roact.createElement;
+    local v8 = {
+        fontSize = 24,
+        backgroundTransparency = 1
+    };
+    local v9;
+
+    if getOptionDisplayNameFromIdx then
+        v9 = getOptionDisplayNameFromIdx(optionIdx) or optionIdx;
+    else
+        v9 = optionIdx;
+    end;
+
+    v8.text = v9;
+    v8.font = Enum.Font.SourceSansSemibold;
+    v8.textColor = Color3.fromRGB(255, 255, 255);
+    v8.size = UDim2.new(0, 0, 0, 0);
+    v8.manualAutomaticSize = Enum.AutomaticSize.XY;
+    v8.position = UDim2.new(0.5, 0, 0.5, 0);
+    v8.anchorPoint = Vector2.new(0.5, 0.5);
+    v7.OptionText = createElement(TextComponentClient, v8);
+    v7.LeftArrowButton = Roact.createElement(arrowButtonComponent, {
+        triangleIconRotation = -90,
+        position = UDim2.new(0, 0, 0.5, 0),
+        anchorPoint = Vector2.new(0, 0.5),
+
+        onClick = function() -- Line: 85, Name: onClick
+            -- upvalues: optionIdx (copy), options (copy), onShouldChangeOptionIdx (copy)
+            local v10 = optionIdx + -1;
+            local v11 = #options < v10 and 1 or (v10 < 1 and #options or v10);
+
+            if onShouldChangeOptionIdx then
+                onShouldChangeOptionIdx(v11);
+            end;
+        end
+    });
+    v7.RightArrowButton = Roact.createElement(arrowButtonComponent, {
+        triangleIconRotation = 90,
+        position = UDim2.new(1, 0, 0.5, 0),
+        anchorPoint = Vector2.new(1, 0.5),
+
+        onClick = function() -- Line: 95, Name: onClick
+            -- upvalues: optionIdx (copy), options (copy), onShouldChangeOptionIdx (copy)
+            local v12 = optionIdx + 1;
+            local v13 = #options < v12 and 1 or (v12 < 1 and #options or v12);
+
+            if onShouldChangeOptionIdx then
+                onShouldChangeOptionIdx(v13);
+            end;
+        end
+    });
+
+    return Roact.createElement(FrameComponentClient, {
+        backgroundTransparency = 0.5,
+        size = size,
+        position = position,
+        anchorPoint = anchorPoint
+    }, v7);
+end;
+
+return v1;

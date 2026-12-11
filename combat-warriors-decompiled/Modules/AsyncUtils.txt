@@ -1,0 +1,101 @@
+--[[
+	NOMBRE: AsyncUtils
+	RUTA:   ReplicatedStorage.Shared.Source.Async.AsyncUtils
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+
+return {
+    completeAllCallbacksAsync = function(...) -- Line: 4, Name: completeAllCallbacksAsync
+        local u1 = select("#", ...);
+        local u2 = 0;
+        local u3 = {};
+        local coroutine_running_ret = coroutine.running();
+
+        if u1 ~= 0 then
+            for i = 1, u1 do
+                local u4 = select(i, ...);
+                local v5;
+
+                if u4 then
+                    task.spawn(function() -- Line: 21
+                        -- upvalues: u3 (copy), i (copy), u4 (copy), u2 (ref), u1 (copy), coroutine_running_ret (copy)
+                        u3[i] = u4();
+                        u2 = u2 + 1;
+
+                        if u2 == u1 then
+                            if coroutine.status(coroutine_running_ret) == "dead" then
+                                return;
+                            end;
+
+                            task.spawn(coroutine_running_ret, table.unpack(u3, 1, u1));
+                        end;
+                    end);
+                    v5 = i;
+                else
+                    u2 = u2 + 1;
+                    v5 = i;
+                end;
+            end;
+
+            return coroutine.yield();
+        end;
+    end,
+
+    waitWithCallback = function(p6: number, p7: function) -- Line: 42, Name: waitWithCallback
+        -- upvalues: RunService (copy)
+        local v8 = 0;
+
+        while v8 < p6 do
+            v8 = v8 + RunService.Heartbeat:Wait();
+
+            if p7() then
+                return v8;
+            end;
+        end;
+
+        return v8;
+    end,
+
+    raceCallbacks = function(...) -- Line: 56, Name: raceCallbacks
+        local v9 = select("#", ...);
+        local coroutine_running_ret = coroutine.running();
+        local u10 = false;
+
+        if v9 ~= 0 then
+            for i = 1, v9 do
+                local u11 = select(i, ...);
+                local v12;
+
+                if u11 then
+                    task.spawn(function() -- Line: 71
+                        -- upvalues: u11 (copy), u10 (ref), coroutine_running_ret (copy)
+                        u11();
+
+                        if u10 then
+                            return;
+                        end;
+
+                        u10 = true;
+
+                        if coroutine.status(coroutine_running_ret) == "dead" then
+                            return;
+                        end;
+
+                        task.spawn(coroutine_running_ret);
+                    end);
+                    v12 = i;
+                else
+                    v12 = i;
+                end;
+            end;
+
+            return coroutine.yield();
+        end;
+    end
+};

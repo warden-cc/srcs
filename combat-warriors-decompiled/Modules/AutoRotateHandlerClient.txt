@@ -1,0 +1,589 @@
+--[[
+	NOMBRE: AutoRotateHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.AutoRotate.AutoRotateHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local HttpService = game:GetService("HttpService");
+local Players = game:GetService("Players");
+local RunService = game:GetService("RunService");
+local workspace_CurrentCamera = workspace.CurrentCamera;
+local LocalPlayer = Players.LocalPlayer;
+local Mouse = LocalPlayer:GetMouse();
+local Logger = require(game.ReplicatedStorage.Shared.Source.Log.Logger);
+local ToggleCounter = require(game.ReplicatedStorage.Shared.Vendor.ToggleCounter.ToggleCounter);
+local CharacterHandler = require(game.ReplicatedStorage.Shared.Source.Character.CharacterHandler);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local DataHandler = require(game.ReplicatedStorage.Shared.Source.Data.DataHandler);
+local HumanoidUtil = require(game.ReplicatedStorage.Shared.Source.Humanoid.HumanoidUtil);
+local CursorHandlerClient = require(game.ReplicatedStorage.Client.Source.Cursor.CursorHandlerClient);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local ToggleCountMap = require(game.ReplicatedStorage.Shared.Vendor.ToggleCounter.ToggleCountMap);
+local u1 = Logger.new(script.Name);
+local u2 = ToggleCounter.new(true, "AutoRotateToggleCounter");
+local u3 = Maid.new();
+
+local function setBGPropsToFaceMouse(p4, p5, p6, p7, p8, p9) -- Line: 38
+    -- upvalues: CursorHandlerClient (copy), workspace_CurrentCamera (copy), Mouse (copy), u1 (copy)
+    p4.P = p6;
+    p4.D = p7;
+    p4.MaxTorque = p8 or Vector3.new(0, inf, 0);
+    local v10;
+
+    if CursorHandlerClient.getShouldCursorBeCentered() then
+        v10 = workspace.CurrentCamera:ViewportPointToRay(workspace_CurrentCamera.ViewportSize.X / 2, workspace_CurrentCamera.ViewportSize.Y / 2).Direction;
+    else
+        v10 = Mouse.UnitRay.Direction;
+    end;
+
+    if not p9 then
+        v10 = v10 + Vector3.new(0, -v10.Y, 0);
+    end;
+
+    if v10.Magnitude == 0 then
+        u1:Warn("NaN BUG ENCOUNTERED: direction was zero");
+
+        return;
+    end;
+
+    local CFrame_lookAt_ret = CFrame.lookAt(p5, p5 + v10);
+
+    if CFrame_lookAt_ret == CFrame_lookAt_ret then
+        p4.CFrame = CFrame_lookAt_ret;
+
+        return;
+    end;
+
+    u1:Warn((`NaN BUG ENCOUNTERED: finalCFrame was NaN (hrp: {p5}, dir: {v10})`));
+end;
+
+local u11 = {};
+local v12 = {};
+local u13 = nil;
+local v14 = {};
+local u15 = 0;
+
+for i, v in {
+    {
+        idx = "skill",
+
+        callback = function(p16, p17, p18, p19) -- Line: 72, Name: callback
+            -- upvalues: setBGPropsToFaceMouse (copy)
+            setBGPropsToFaceMouse(p16, p18.Position, 10000, 100, Vector3.new(inf, inf, inf), not p17.skillsClient.characterRotationInfo.excludeYDirection);
+        end
+    },
+    {
+        idx = "flying",
+
+        callback = function(p20, p21, p22, p23) -- Line: 85, Name: callback
+            -- upvalues: workspace_CurrentCamera (copy)
+            p20.P = 10000;
+            p20.D = 100;
+            p20.MaxTorque = Vector3.new(inf, inf, inf);
+            p20.CFrame = CFrame.lookAt(p22.Position, p22.Position + workspace_CurrentCamera.CFrame.LookVector);
+        end
+    },
+    {
+        idx = "grappleTravel",
+
+        callback = function(p24, p25, p26, p27) -- Line: 95, Name: callback
+            p24.P = 10000;
+            p24.D = 400;
+            p24.MaxTorque = Vector3.new(inf, inf, inf);
+            local AssemblyLinearVelocity = p26.AssemblyLinearVelocity;
+
+            if AssemblyLinearVelocity.Magnitude < 8 then
+                return;
+            end;
+
+            local Unit = AssemblyLinearVelocity.Unit;
+
+            if math.abs(Unit.Y) > 0.985 then
+                return;
+            end;
+
+            p24.CFrame = CFrame.lookAt(p26.Position, p26.Position + Unit);
+        end
+    },
+    {
+        idx = "sliding",
+
+        callback = function(p28, p29, p30, p31) -- Line: 118, Name: callback
+            -- upvalues: workspace_CurrentCamera (copy)
+            p28.P = 10000;
+            p28.D = 100;
+            p28.MaxTorque = Vector3.new(0, inf, 0);
+            p28.CFrame = CFrame.lookAt(p30.Position, p30.Position + workspace_CurrentCamera.CFrame.LookVector);
+        end
+    },
+    {
+        idx = "downed",
+
+        callback = function(p32, p33, p34, p35) -- Line: 128, Name: callback
+            p32.P = 10000;
+            p32.D = 750;
+            p32.MaxTorque = Vector3.new(0, inf, 0);
+            local v36 = -p35.MoveDirection;
+
+            if v36.Magnitude > 0 then
+                p32.CFrame = CFrame.lookAt(p34.Position, p34.Position + v36);
+            end;
+        end
+    },
+    {
+        idx = "characterAboutToCarry",
+
+        callback = function(p37, p38, p39, p40) -- Line: 141, Name: callback
+            p37.P = 10000;
+            p37.D = 100;
+            p37.MaxTorque = Vector3.new(0, inf, 0);
+            p37.CFrame = CFrame.lookAt(p39.Position, p38.carry.characterAboutToCarry.HumanoidRootPart.Position);
+        end
+    },
+    {
+        idx = "healCharacterSelected",
+
+        callback = function(p41, p42, p43, p44) -- Line: 151, Name: callback
+            p41.P = 10000;
+            p41.D = 100;
+            p41.MaxTorque = Vector3.new(0, inf, 0);
+            p41.CFrame = CFrame.lookAt(p43.Position, p42.healClient.characterSelected.HumanoidRootPart.Position);
+        end
+    },
+    {
+        idx = "characterReviving",
+
+        callback = function(p45, p46, p47, p48) -- Line: 161, Name: callback
+            p45.P = 10000;
+            p45.D = 100;
+            p45.MaxTorque = Vector3.new(0, inf, 0);
+            p45.CFrame = CFrame.lookAt(p47.Position, p46.reviveClient.characterReviving.HumanoidRootPart.Position);
+        end
+    },
+    {
+        idx = "shiftLockEnabled",
+
+        callback = function(p49, p50, p51, p52) -- Line: 171, Name: callback
+            -- upvalues: setBGPropsToFaceMouse (copy)
+            setBGPropsToFaceMouse(p49, p51.Position, 10000, 100);
+        end
+    },
+    {
+        idx = "firstPersonEnabled",
+
+        callback = function(p53, p54, p55, p56) -- Line: 177, Name: callback
+            -- upvalues: setBGPropsToFaceMouse (copy)
+            setBGPropsToFaceMouse(p53, p55.Position, 10000, 100);
+        end
+    },
+    {
+        idx = "rangedRotate",
+
+        callback = function(p57, p58, p59, p60) -- Line: 183, Name: callback
+            -- upvalues: setBGPropsToFaceMouse (copy)
+            setBGPropsToFaceMouse(p57, p59.Position, 10000, 50);
+        end
+    },
+    {
+        idx = "throwableRotate",
+
+        callback = function(p61, p62, p63, p64) -- Line: 189, Name: callback
+            -- upvalues: setBGPropsToFaceMouse (copy)
+            setBGPropsToFaceMouse(p61, p63.Position, 10000, 66);
+        end
+    }
+} do
+    v.order = i;
+    u11[v.idx] = v;
+    v12[v.idx] = {
+        priority = -i
+    };
+end;
+
+local u65 = ToggleCountMap.new(v12);
+
+function v14.getAutoRotateToggleCounter() -- Line: 207
+    -- upvalues: u2 (copy)
+    return u2;
+end;
+
+local function getToggleAutoRotateFromStateChangeCallback(u66) -- Line: 211
+    -- upvalues: HttpService (copy), u65 (copy), u15 (ref), u2 (copy), u3 (copy)
+    local u67 = `{u66}_{HttpService:GenerateGUID(false)}`;
+
+    return function(p68) -- Line: 214
+        -- upvalues: u65 (ref), u66 (copy), u15 (ref), u2 (ref), u3 (ref), u67 (copy)
+        if not p68 then
+            u3[u67] = nil;
+
+            return;
+        end;
+
+        u65:add(u66);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u67] = function() -- Line: 220
+            -- upvalues: u65 (ref), u66 (ref), u15 (ref), u2 (ref)
+            u65:remove(u66);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end;
+end;
+
+local function onCharacterAdded(p69, p70) -- Line: 231
+    -- upvalues: CharacterHandler (copy), Maid (copy), u2 (copy), u15 (ref), u13 (ref), u65 (copy), u11 (copy), RunService (copy), HumanoidUtil (copy)
+    local u71 = p70(p69);
+    CharacterHandler.waitForCharacterLoaded(p69);
+    local v72 = Maid.new();
+    u71.customRotateMaid = v72;
+    local BodyGyro = Instance.new("BodyGyro");
+    v72:GiveTask(BodyGyro);
+    local HumanoidRootPart = p69.HumanoidRootPart;
+    local Humanoid = p69.Humanoid;
+
+    local function updateCustomRotateBG() -- Line: 245
+        -- upvalues: u2 (ref), u15 (ref), u13 (ref), u65 (ref), u11 (ref), BodyGyro (copy), HumanoidRootPart (copy), Humanoid (copy)
+        debug.profilebegin("heartbeat_updCustomRotBG");
+        local v73;
+
+        if (function() -- Line: 248, Name: updateCustomRotateBG
+            -- upvalues: u2 (ref), u15 (ref), u13 (ref), u65 (ref), u11 (ref), BodyGyro (ref), HumanoidRootPart (ref), Humanoid (ref)
+            if u2:getToggle() then
+                return false;
+            end;
+
+            if u2:getCount() ~= u15 then
+                return false;
+            end;
+
+            if u13:getState().waterClient.isSwimming then
+                return false;
+            end;
+
+            local _, v74 = u65:getHighestEntry();
+            u11[v74].callback(BodyGyro, u13:getState(), HumanoidRootPart, Humanoid);
+
+            return true;
+        end)() then
+            v73 = HumanoidRootPart;
+        else
+            v73 = nil;
+        end;
+
+        BodyGyro.Parent = v73;
+        debug.profileend();
+    end;
+
+    Humanoid.AutoRotate = u2:getToggle();
+    v72:GiveTask(RunService.Heartbeat:Connect(updateCustomRotateBG));
+    v72:GiveTask(HumanoidUtil.connectToDied(Humanoid, function() -- Line: 277, Name: onDied
+        -- upvalues: u71 (copy)
+        u71.customRotateMaid = nil;
+    end));
+    v72:GiveTask(u13:listenToKey("down", function(p75) -- Line: 291
+        return p75.down.isDowned;
+    end, function(p76) -- Line: 281, Name: onIsDownedChanged
+        -- upvalues: BodyGyro (copy), HumanoidRootPart (copy)
+        if p76 then
+            BodyGyro.CFrame = HumanoidRootPart.CFrame;
+        end;
+    end));
+    v72:GiveTask(u2:getToggleChangedSignal():Connect(function(p77) -- Line: 273, Name: onAutoRotateToggleChanged
+        -- upvalues: Humanoid (copy)
+        Humanoid.AutoRotate = p77;
+    end));
+end;
+
+function v14._initModule() -- Line: 297
+    -- upvalues: u13 (ref), DataHandler (copy), LocalPlayer (copy)
+    u13 = DataHandler.getSessionDataRoduxStoreForPlayer(LocalPlayer);
+end;
+
+function v14._startModule() -- Line: 301
+    -- upvalues: CharacterUtil (copy), onCharacterAdded (copy), u13 (ref), HttpService (copy), u65 (copy), u15 (ref), u2 (copy), u3 (copy)
+    CharacterUtil.hookPlayerCharacterAdded(nil, onCharacterAdded);
+    local u78 = `firstPersonEnabled_{HttpService:GenerateGUID(false)}`;
+    local u79 = "firstPersonEnabled";
+    u13:listenToKey("firstPersonClient", function(p80) -- Line: 304
+        return p80.firstPersonClient.isRotating;
+    end, function(p81) -- Line: 214
+        -- upvalues: u65 (ref), u79 (copy), u15 (ref), u2 (ref), u3 (ref), u78 (copy)
+        if not p81 then
+            u3[u78] = nil;
+
+            return;
+        end;
+
+        u65:add(u79);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u78] = function() -- Line: 220
+            -- upvalues: u65 (ref), u79 (ref), u15 (ref), u2 (ref)
+            u65:remove(u79);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u82 = `shiftLockEnabled_{HttpService:GenerateGUID(false)}`;
+    local u83 = "shiftLockEnabled";
+    u13:listenToKey("shiftLockClient", function(p84) -- Line: 307
+        return p84.shiftLockClient.enabledReal;
+    end, function(p85) -- Line: 214
+        -- upvalues: u65 (ref), u83 (copy), u15 (ref), u2 (ref), u3 (ref), u82 (copy)
+        if not p85 then
+            u3[u82] = nil;
+
+            return;
+        end;
+
+        u65:add(u83);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u82] = function() -- Line: 220
+            -- upvalues: u65 (ref), u83 (ref), u15 (ref), u2 (ref)
+            u65:remove(u83);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u86 = `downed_{HttpService:GenerateGUID(false)}`;
+    local u87 = "downed";
+    u13:listenToKey("down", function(p88) -- Line: 310
+        return p88.down.isDowned;
+    end, function(p89) -- Line: 214
+        -- upvalues: u65 (ref), u87 (copy), u15 (ref), u2 (ref), u3 (ref), u86 (copy)
+        if not p89 then
+            u3[u86] = nil;
+
+            return;
+        end;
+
+        u65:add(u87);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u86] = function() -- Line: 220
+            -- upvalues: u65 (ref), u87 (ref), u15 (ref), u2 (ref)
+            u65:remove(u87);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u90 = `throwableRotate_{HttpService:GenerateGUID(false)}`;
+    local u91 = "throwableRotate";
+    u13:listenToKey("throwableClient", function(p92) -- Line: 313
+        return p92.throwableClient.shouldRotateCharacter;
+    end, function(p93) -- Line: 214
+        -- upvalues: u65 (ref), u91 (copy), u15 (ref), u2 (ref), u3 (ref), u90 (copy)
+        if not p93 then
+            u3[u90] = nil;
+
+            return;
+        end;
+
+        u65:add(u91);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u90] = function() -- Line: 220
+            -- upvalues: u65 (ref), u91 (ref), u15 (ref), u2 (ref)
+            u65:remove(u91);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u94 = `rangedRotate_{HttpService:GenerateGUID(false)}`;
+    local u95 = "rangedRotate";
+    u13:listenToKey("rangedClient", function(p96) -- Line: 316
+        return p96.rangedClient.shouldRotateCharacter;
+    end, function(p97) -- Line: 214
+        -- upvalues: u65 (ref), u95 (copy), u15 (ref), u2 (ref), u3 (ref), u94 (copy)
+        if not p97 then
+            u3[u94] = nil;
+
+            return;
+        end;
+
+        u65:add(u95);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u94] = function() -- Line: 220
+            -- upvalues: u65 (ref), u95 (ref), u15 (ref), u2 (ref)
+            u65:remove(u95);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u98 = `grappleTravel_{HttpService:GenerateGUID(false)}`;
+    local u99 = "grappleTravel";
+    u13:listenToKey("rangedClient", function(p100) -- Line: 319
+        return p100.rangedClient.isGrappleTravelling;
+    end, function(p101) -- Line: 214
+        -- upvalues: u65 (ref), u99 (copy), u15 (ref), u2 (ref), u3 (ref), u98 (copy)
+        if not p101 then
+            u3[u98] = nil;
+
+            return;
+        end;
+
+        u65:add(u99);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u98] = function() -- Line: 220
+            -- upvalues: u65 (ref), u99 (ref), u15 (ref), u2 (ref)
+            u65:remove(u99);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u102 = `characterAboutToCarry_{HttpService:GenerateGUID(false)}`;
+    local u103 = "characterAboutToCarry";
+    u13:listenToKey("carry", function(p104) -- Line: 322
+        return p104.carry.characterAboutToCarry;
+    end, function(p105) -- Line: 214
+        -- upvalues: u65 (ref), u103 (copy), u15 (ref), u2 (ref), u3 (ref), u102 (copy)
+        if not p105 then
+            u3[u102] = nil;
+
+            return;
+        end;
+
+        u65:add(u103);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u102] = function() -- Line: 220
+            -- upvalues: u65 (ref), u103 (ref), u15 (ref), u2 (ref)
+            u65:remove(u103);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u106 = `healCharacterSelected_{HttpService:GenerateGUID(false)}`;
+    local u107 = "healCharacterSelected";
+    u13:listenToKey("healClient", function(p108) -- Line: 325
+        return p108.healClient.characterSelected;
+    end, function(p109) -- Line: 214
+        -- upvalues: u65 (ref), u107 (copy), u15 (ref), u2 (ref), u3 (ref), u106 (copy)
+        if not p109 then
+            u3[u106] = nil;
+
+            return;
+        end;
+
+        u65:add(u107);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u106] = function() -- Line: 220
+            -- upvalues: u65 (ref), u107 (ref), u15 (ref), u2 (ref)
+            u65:remove(u107);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u110 = `characterReviving_{HttpService:GenerateGUID(false)}`;
+    local u111 = "characterReviving";
+    u13:listenToKey("reviveClient", function(p112) -- Line: 328
+        return p112.reviveClient.characterReviving;
+    end, function(p113) -- Line: 214
+        -- upvalues: u65 (ref), u111 (copy), u15 (ref), u2 (ref), u3 (ref), u110 (copy)
+        if not p113 then
+            u3[u110] = nil;
+
+            return;
+        end;
+
+        u65:add(u111);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u110] = function() -- Line: 220
+            -- upvalues: u65 (ref), u111 (ref), u15 (ref), u2 (ref)
+            u65:remove(u111);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u114 = `flying_{HttpService:GenerateGUID(false)}`;
+    local u115 = "flying";
+    u13:listenToKey("fly", function(p116) -- Line: 331
+        return p116.fly.isFlying;
+    end, function(p117) -- Line: 214
+        -- upvalues: u65 (ref), u115 (copy), u15 (ref), u2 (ref), u3 (ref), u114 (copy)
+        if not p117 then
+            u3[u114] = nil;
+
+            return;
+        end;
+
+        u65:add(u115);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u114] = function() -- Line: 220
+            -- upvalues: u65 (ref), u115 (ref), u15 (ref), u2 (ref)
+            u65:remove(u115);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u118 = `sliding_{HttpService:GenerateGUID(false)}`;
+    local u119 = "sliding";
+    u13:listenToKey("slideClient", function(p120) -- Line: 334
+        return p120.slideClient.isSliding;
+    end, function(p121) -- Line: 214
+        -- upvalues: u65 (ref), u119 (copy), u15 (ref), u2 (ref), u3 (ref), u118 (copy)
+        if not p121 then
+            u3[u118] = nil;
+
+            return;
+        end;
+
+        u65:add(u119);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u118] = function() -- Line: 220
+            -- upvalues: u65 (ref), u119 (ref), u15 (ref), u2 (ref)
+            u65:remove(u119);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+    local u122 = `skill_{HttpService:GenerateGUID(false)}`;
+    local u123 = "skill";
+    u13:listenToKey("skillsClient", function(p124) -- Line: 337
+        return p124.skillsClient.characterRotationInfo;
+    end, function(p125) -- Line: 214
+        -- upvalues: u65 (ref), u123 (copy), u15 (ref), u2 (ref), u3 (ref), u122 (copy)
+        if not p125 then
+            u3[u122] = nil;
+
+            return;
+        end;
+
+        u65:add(u123);
+        u15 = u15 - 1;
+        u2:remove();
+
+        u3[u122] = function() -- Line: 220
+            -- upvalues: u65 (ref), u123 (ref), u15 (ref), u2 (ref)
+            u65:remove(u123);
+            u15 = u15 + 1;
+            u2:add();
+        end;
+    end);
+end;
+
+return v14;

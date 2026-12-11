@@ -1,0 +1,56 @@
+--[[
+	NOMBRE: Atef
+	RUTA:   ReplicatedStorage.Shared.Source.Map.MapMetadata.Metadata.Atef
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:01
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = game:GetService("RunService"):IsServer();
+local v2;
+
+if u1 then
+    v2 = game.ServerStorage.Server.Assets;
+else
+    v2 = u1;
+end;
+
+local u3;
+
+if u1 then
+    u3 = v2.MapModels;
+else
+    u3 = u1;
+end;
+
+return function() -- Line: 8
+    -- upvalues: u1 (copy), u3 (copy)
+    local v4 = {
+        displayName = "Atef",
+        displayNameShort = "A",
+        mapIcon = "rbxassetid://14174248590"
+    };
+    v4.mapModel = u1 and u3.Atef;
+    v4.gamemodes = { "ffa", "mythicalGrab" };
+    v4.discordImage = "atef";
+    v4.mainMenuCameraCFrame = CFrame.new(
+        21.9285259,
+        70.2843857,
+        -33.9217262,
+        0.0385931246,
+        0.318289995,
+        -0.94720757,
+        9.31322686e-10,
+        0.947913885,
+        0.318527251,
+        0.999255121,
+        -0.0122929625,
+        0.0365829505
+    );
+    local v5 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Weather.WeatherFSMCreators.CreateSFOTHWeatherFsmServer;
+    v4.createWeatherFsmModulePath = v5;
+
+    return v4;
+end;

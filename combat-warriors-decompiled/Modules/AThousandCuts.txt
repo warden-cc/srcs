@@ -1,0 +1,72 @@
+--[[
+	NOMBRE: AThousandCuts
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.AThousandCuts
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u2 = require(game.ReplicatedStorage.Shared.Source.KillEffect.KillEffectUtil).cloneTemplate(game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects.ThousandCutsDeath.SlashParticle, function(p1) -- Line: 5
+    p1.Anchored = true;
+    p1.CanCollide = false;
+    p1.Parent = workspace.EffectsJunk;
+end);
+
+return function() -- Line: 11
+    -- upvalues: u2 (copy)
+    return {
+        displayName = "A Thousand Cuts",
+        icon = "rbxassetid://11669336372",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+
+        apply = function(p3, p4) -- Line: 23
+            -- upvalues: u2 (ref)
+            local KillEffectsUtilClient = require(game.ReplicatedStorage.Client.Source.KillEffect.KillEffectsUtilClient);
+            local LimbDismembermentHandlerClient = require(game.ReplicatedStorage.Client.Source.LimbDismemberment.LimbDismembermentHandlerClient);
+            local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+            local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+            local Torso = p3.Torso;
+            Torso.Anchored = true;
+
+            for i = 1, 8 do
+                local CFrame2 = Torso.CFrame;
+                local CFrame_Angles = CFrame.Angles;
+                local v5 = Random.new():NextNumber(-360, 360);
+                local math_rad_ret = math.rad(v5);
+                local v6 = Random.new():NextNumber(-360, 360);
+                local math_rad_ret2 = math.rad(v6);
+                local v7 = Random.new():NextNumber(-360, 360);
+                u2.CFrame = CFrame2 * CFrame_Angles(math_rad_ret, math_rad_ret2, (math.rad(v7)));
+                local _ = i;
+
+                for _, descendant in pairs(u2:GetDescendants()) do
+                    if descendant:IsA("ParticleEmitter") then
+                        VisualEffectsUtil.emit(descendant);
+                    end;
+                end;
+
+                SoundHandler.playSound({
+                    soundObject = u2.SlashSound
+                });
+                task.wait(0.1);
+            end;
+
+            Torso.Anchored = false;
+            KillEffectsUtilClient.enableRagdoll(p3);
+            LimbDismembermentHandlerClient.handleLimbDismemberment(nil, p3, { "Head" }, "detach", nil, {
+                deathMaid = p4
+            });
+            LimbDismembermentHandlerClient.handleLimbDismemberment(nil, p3, { "Left Arm" }, "detach", nil, {
+                deathMaid = p4
+            });
+            LimbDismembermentHandlerClient.handleLimbDismemberment(nil, p3, { "Right Arm" }, "detach", nil, {
+                deathMaid = p4
+            });
+        end
+    };
+end;

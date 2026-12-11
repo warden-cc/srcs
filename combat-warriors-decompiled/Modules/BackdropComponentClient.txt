@@ -1,0 +1,76 @@
+--[[
+	NOMBRE: BackdropComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Frame.ReusableComponents.BackdropComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local Flipper = require(game.ReplicatedStorage.Shared.Vendor.Flipper);
+local RoactFlipper = require(game.ReplicatedStorage.Shared.Vendor.RoactFlipper);
+local v1 = Roact.Component:extend(script.Name);
+
+function v1.init(p2) -- Line: 10
+    -- upvalues: Flipper (copy), RoactFlipper (copy)
+    p2.backdropTransparencyMotor = Flipper.SingleMotor.new(1);
+    p2.backdropTransparencyBinding = RoactFlipper.getBinding(p2.backdropTransparencyMotor);
+end;
+
+function v1.didMount(u3) -- Line: 15
+    -- upvalues: Maid (copy), Flipper (copy)
+    local v4 = Maid.new();
+    u3._maid = v4;
+    local u5 = false;
+
+    local function onToggleBackdropChanged(p6) -- Line: 20
+        -- upvalues: u5 (ref), u3 (copy), Flipper (ref)
+        u5 = p6;
+        u3.backdropTransparencyMotor:setGoal(Flipper.Spring.new(p6 and 0 or 1));
+    end;
+
+    local function onClockTimeChanged() -- Line: 25
+        -- upvalues: u5 (ref), u3 (copy), Flipper (ref)
+        local ClockTime = game.Lighting.ClockTime;
+        local v7 = ClockTime < 6 and true or ClockTime > 18;
+
+        if v7 ~= u5 then
+            u5 = v7;
+            u3.backdropTransparencyMotor:setGoal(Flipper.Spring.new(v7 and 0 or 1));
+        end;
+    end;
+
+    local ClockTime = game.Lighting.ClockTime;
+    local v8 = ClockTime < 6 and true or ClockTime > 18;
+
+    if v8 ~= u5 then
+        u5 = v8;
+        u3.backdropTransparencyMotor:setGoal(Flipper.Spring.new(v8 and 0 or 1));
+    end;
+
+    v4:GiveTask(game.Lighting:GetPropertyChangedSignal("ClockTime"):Connect(onClockTimeChanged));
+end;
+
+function v1.willUnmount(p9) -- Line: 38
+    p9._maid:Destroy();
+end;
+
+function v1.render(p10) -- Line: 42
+    -- upvalues: Roact (copy)
+    return Roact.createElement("Frame", {
+        BorderSizePixel = 0,
+        Size = UDim2.new(1, 0, 1, 0),
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = p10.backdropTransparencyBinding
+    }, {
+        Gradient = Roact.createElement("UIGradient", {
+            Rotation = -90,
+            Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.85), NumberSequenceKeypoint.new(0.5, 0.85), NumberSequenceKeypoint.new(1, 1) })
+        })
+    });
+end;
+
+return v1;

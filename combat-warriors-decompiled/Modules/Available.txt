@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: Available
+	RUTA:   ReplicatedStorage.Client.Source.Winter2025Event.AdventCalendar.GUI.Giftbox.Appearances.Available
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:19
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+require(ReplicatedStorage.Shared.Source.Winter2025Event.AdventCalendar.AdventCalendarDefinitions);
+
+return function(p1) -- Line: 6
+    -- upvalues: RunService (copy)
+    local Container = p1.ref.Container;
+    local Background = Container.Background;
+    local u2 = 0;
+    p1.maid:GiveTask(RunService.RenderStepped:Connect(function(p3: number) -- Line: 14
+        -- upvalues: u2 (ref), Container (copy)
+        u2 = u2 + p3;
+        Container.Rotation = math.sin(u2 * 2 * 3.141592653589793 * 2) * 10;
+    end));
+    Background.Image = p1.type.ExternalAppearance;
+    Background.ImageColor3 = Color3.fromRGB(255, 255, 255);
+end;

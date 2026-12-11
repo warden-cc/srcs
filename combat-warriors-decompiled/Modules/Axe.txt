@@ -1,0 +1,32 @@
+--[[
+	NOMBRE: Axe
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponArchetypeMetadata.Axe
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+
+return {
+    id = "axe",
+    displayName = "Axe",
+    displayNamePlural = "Axes",
+    displayOrder = 3,
+    displayImage = require(ReplicatedStorage.Shared.Source.UI.UIImages).ARCHETYPE_AXE,
+    progression = {
+        WeaponIds.fireAxe,
+        WeaponIds.warAxe,
+        WeaponIds.greataxe,
+        WeaponIds.battleAxe,
+        WeaponIds.palmAxe,
+        WeaponIds.axeOfTheOldKing,
+        WeaponIds.leviathanAxe,
+        WeaponIds.dualHatchets,
+        WeaponIds.dualTomahawks
+    },
+    applicableSkills = {}
+};

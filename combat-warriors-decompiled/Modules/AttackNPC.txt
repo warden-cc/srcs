@@ -1,0 +1,33 @@
+--[[
+	NOMBRE: AttackNPC
+	RUTA:   ReplicatedStorage.Shared.Source.NPC.NpcConfigs.AttackNPC
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:02
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local ServerStorage = game:GetService("ServerStorage");
+
+return function() -- Line: 4
+    -- upvalues: RunService (copy), ServerStorage (copy)
+    local v1 = RunService:IsServer();
+    local v2 = {
+        characterSize = 1,
+        displayName = "Attacking NPC",
+        shouldCreateKillEffectOnDeath = true,
+        health = 100,
+        walkSpeed = 16,
+        hipHeight = 0
+    };
+
+    if v1 then
+        v1 = ServerStorage.Server.Assets.NPCs.TestDummy.TestDummy;
+    end;
+
+    v2.characterModel = v1;
+
+    return v2;
+end;

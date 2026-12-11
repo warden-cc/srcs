@@ -1,0 +1,47 @@
+--[[
+	NOMBRE: atom
+	RUTA:   ReplicatedStorage.Packages.Charm.src.atom
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:19
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local store = require(script.Parent.store);
+require(script.Parent.types);
+
+return function(u1, u2) -- Line: 13, Name: atom
+    -- upvalues: store (copy)
+    if u2 then
+        u2 = u2.equals;
+    end;
+
+    local function atom(...) -- Line: 16
+        -- upvalues: store (ref), atom (copy), u1 (ref), u2 (copy)
+        if select("#", ...) == 0 then
+            local index = store.capturing.index;
+
+            if index > 0 then
+                store.capturing.stack[index][atom] = true;
+            end;
+
+            return u1;
+        end;
+
+        local v3 = store.peek(..., u1);
+
+        if u1 ~= v3 and not (u2 and u2(u1, v3)) then
+            u1 = v3;
+            store.notify(atom);
+        end;
+
+        return u1;
+    end;
+
+    store.listeners[atom] = setmetatable({}, {
+        __mode = "v"
+    });
+
+    return atom;
+end;

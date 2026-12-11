@@ -1,0 +1,36 @@
+--[[
+	NOMBRE: AshesOfTheFallen
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.AshesOfTheFallen
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local AshesOfTheFallen = game.ReplicatedStorage.Shared.Assets.Cosmetics.Enchants.AshesOfTheFallen;
+
+return function() -- Line: 3
+    -- upvalues: AshesOfTheFallen (copy)
+    return {
+        displayName = "Ashes Of The Fallen",
+        icon = "rbxassetid://11868156175",
+
+        apply = function(p1) -- Line: 8
+            -- upvalues: AshesOfTheFallen (ref)
+            local EnchantsUtil = require(game.ReplicatedStorage.Shared.Source.Enchant.EnchantsUtil);
+            EnchantsUtil.runCallbackOnTaggedEnchantParts(p1, function(p2) -- Line: 11
+                -- upvalues: EnchantsUtil (copy), AshesOfTheFallen (ref)
+                EnchantsUtil.applyVisualsToPart(p2, {
+                    scale = p2.Size.Magnitude / 3
+                }, AshesOfTheFallen);
+            end);
+        end,
+
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+        caseIds = nil
+    };
+end;

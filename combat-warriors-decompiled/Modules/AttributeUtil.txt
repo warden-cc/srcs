@@ -1,0 +1,43 @@
+--[[
+	NOMBRE: AttributeUtil
+	RUTA:   ReplicatedStorage.Shared.Source.Attribute.AttributeUtil
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+
+return {
+    getAttributeValuePromise = function(u1, u2, u3) -- Line: 5, Name: getAttributeValuePromise
+        -- upvalues: Promise (copy)
+        return Promise.new(function(p4) -- Line: 6
+            -- upvalues: u1 (copy), u2 (copy), u3 (copy)
+            if u1:GetAttribute(u2) ~= u3 then
+                repeat
+                    u1:GetAttributeChangedSignal(u2):Wait();
+                until u1:GetAttribute(u2) == u3;
+            end;
+
+            p4();
+        end);
+    end,
+
+    addAttribute = function(p5, p6, p7) -- Line: 20, Name: addAttribute
+        if not p7 then
+            return;
+        end;
+
+        local Attribute = p5:GetAttribute(p6);
+
+        if Attribute then
+            p5:SetAttribute(p6, Attribute + p7);
+
+            return;
+        end;
+
+        p5:SetAttribute(p6, p7);
+    end
+};

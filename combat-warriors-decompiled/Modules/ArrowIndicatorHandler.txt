@@ -1,0 +1,51 @@
+--[[
+	NOMBRE: ArrowIndicatorHandler
+	RUTA:   ReplicatedStorage.Client.Source.ArrowIndicator.ArrowIndicatorHandler
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local HttpService = game:GetService("HttpService");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ArrowIndicatorsContainerClient = require(ReplicatedStorage.Client.Source.ArrowIndicator.ArrowIndicatorsContainerClient);
+local v1 = {};
+local u2 = {};
+u2.__index = u2;
+
+function u2.remove(p3) -- Line: 11
+    -- upvalues: ArrowIndicatorsContainerClient (copy)
+    if p3._removed then
+        return;
+    end;
+
+    p3._removed = true;
+    ArrowIndicatorsContainerClient.remove(p3._id);
+end;
+
+function v1.track(p4, p5) -- Line: 19
+    -- upvalues: HttpService (copy), ArrowIndicatorsContainerClient (copy), u2 (copy)
+    local v6 = p5 or {};
+    local v7 = HttpService:GenerateGUID(false);
+    ArrowIndicatorsContainerClient.add(v7, {
+        instance = p4,
+        image = v6.image,
+        color = v6.color,
+        size = v6.size
+    });
+
+    return setmetatable({
+        _removed = false,
+        _id = v7
+    }, u2);
+end;
+
+function v1.untrack(p8) -- Line: 33
+    if p8 then
+        p8:remove();
+    end;
+end;
+
+return v1;

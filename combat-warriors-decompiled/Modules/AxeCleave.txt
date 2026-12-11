@@ -1,0 +1,137 @@
+--[[
+	NOMBRE: AxeCleave
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.Archetypes.AxeCleave
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Workspace = game:GetService("Workspace");
+local CameraUtil = require(ReplicatedStorage.Shared.Source.Camera.CameraUtil);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = InstanceDict.new();
+local AxeCleave = ReplicatedStorage.Shared.Assets.Skills.ArchetypeSkills.AxeCleave;
+
+return {
+    vfxType = VFXTypes.Skill,
+
+    start = function(p2, p3, p4, p5) -- Line: 19, Name: start
+        -- upvalues: u1 (copy), CameraUtil (copy), SoundHandler (copy), AxeCleave (copy)
+        if u1:getValue(p3) then
+            return;
+        end;
+
+        if not CameraUtil.getShouldRender(nil, p5:GetPivot().Position, {
+            maxDistance = 50
+        }) then
+            return;
+        end;
+
+        local v6 = {
+            character = p5,
+            tool = p4,
+            root = p5:FindFirstChild("HumanoidRootPart")
+        };
+        v6.maid = u1:addKey(p3, p4, v6);
+        local v7 = SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = AxeCleave.SkillSound,
+            parent = p4.Contents.Handle
+        });
+        v6.maid:GiveTask(v7);
+    end,
+
+    Event1 = function(p8, p9, p10, p11) -- Line: 48, Name: Event1
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), AxeCleave (copy), Workspace (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p9);
+
+        if not Value then
+            return;
+        end;
+
+        local model = VisualEffectsUtil.rigVFX(Value.root, AxeCleave.Startup1, {
+            relativeRootPart = AxeCleave.Startup1.Root
+        }).model;
+        local v12 = AxeCleave.StartupVFX:Clone();
+        v12.CFrame = p11:GetPivot();
+        v12.Parent = Workspace.EffectsJunk;
+        Value.maid:GiveTask(model);
+        Value.maid:GiveTask(v12);
+        ForgeVFX.emit(model);
+        ForgeVFX.emit(v12);
+    end,
+
+    Event2 = function(p13, p14, p15, p16) -- Line: 69, Name: Event2
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), AxeCleave (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p14);
+
+        if not Value then
+            return;
+        end;
+
+        local model = VisualEffectsUtil.rigVFX(Value.root, AxeCleave.Slash, {
+            relativeRootPart = AxeCleave.Slash.Root
+        }).model;
+        Value.maid:GiveTask(model);
+        ForgeVFX.emit(model);
+    end,
+
+    Event3 = function(p17, p18, p19, p20) -- Line: 84, Name: Event3
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), AxeCleave (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p18);
+
+        if not Value then
+            return;
+        end;
+
+        local model = VisualEffectsUtil.rigVFX(Value.root, AxeCleave.Finish, {
+            relativeRootPart = AxeCleave.Finish.Root
+        }).model;
+        local Position = model.Enable2.Position;
+        Value.maid:GiveTask(model);
+        ForgeVFX.emit(model);
+        p17.runEffect("CameraShakeOnce", {
+            {
+                magnitude = 10,
+                roughness = 40,
+                fadeInTime = 0.2,
+                fadeOutTime = 0.4,
+                maxDistance = 30,
+                position = Position
+            }
+        });
+        p17.runEffect("Crater", {
+            {
+                rayDirection = Vector3.new(0, -10, 0),
+                radius = 1,
+                shouldIncludeDebris = true,
+                origin = Position
+            }
+        });
+    end,
+
+    EventCharacterHit = function(p21, p22, p23, p24, p25) -- Line: 121, Name: EventCharacterHit
+        return p21.runEffect("CameraShakeOnce", {
+            {
+                magnitude = 10,
+                roughness = 40,
+                fadeInTime = 0.2,
+                fadeOutTime = 0.4,
+                maxDistance = 30,
+                position = p25:GetPivot().Position
+            }
+        });
+    end,
+
+    destroy = function(p26, p27) -- Line: 135, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p27);
+    end
+};

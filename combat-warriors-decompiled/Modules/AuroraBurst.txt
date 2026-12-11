@@ -1,0 +1,44 @@
+--[[
+	NOMBRE: AuroraBurst
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.AuroraBurst
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = nil;
+local AuroraBurst = game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects.AuroraBurst;
+
+return function() -- Line: 8
+    -- upvalues: u1 (ref), ReplicatedStorage (copy), AuroraBurst (copy), VisualEffectsUtil (copy)
+    return {
+        displayName = "Northern Aurora Burst",
+        icon = "rbxassetid://87896133517919",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "rare",
+        caseIds = { "case16" },
+        willCharacterDisappear = true,
+
+        apply = function(p2, p3) -- Line: 22
+            -- upvalues: u1 (ref), ReplicatedStorage (ref), AuroraBurst (ref), VisualEffectsUtil (ref)
+            u1 = require(ReplicatedStorage.Client.Source.KillEffect.KillEffectsUtilClient);
+            local HumanoidRootPart = p2.HumanoidRootPart;
+            local CharacterFloor = u1.getCharacterFloor(p2);
+            local v4 = CharacterFloor and CharacterFloor.Position or HumanoidRootPart.Position + Vector3.new(0, -2.5, 0);
+            local u5 = AuroraBurst.Ground:Clone();
+            p3:GiveTask(task.delay(4, function() -- Line: 32
+                -- upvalues: u5 (copy)
+                u5:Destroy();
+            end));
+            u5.Parent = HumanoidRootPart;
+            u5.WorldPosition = v4;
+
+            return VisualEffectsUtil.emitObject(u5);
+        end
+    };
+end;
