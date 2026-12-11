@@ -1,0 +1,122 @@
+--[[
+	NOMBRE: SoftShutdownLocalScript
+	RUTA:   ReplicatedFirst.SoftShutdownLocalScript
+	CLASE:  LocalScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local LocalPlayer = game.Players.LocalPlayer;
+local TeleportService = game:GetService("TeleportService");
+local RunService = game:GetService("RunService");
+local script_CreateTeleportScreen = require(script.CreateTeleportScreen);
+local script_Videos = require(script.Videos);
+local UILibrary = require(game.ReplicatedFirst.Framework.UILibrary);
+local NumberUtil = require(game.ReplicatedFirst.Framework.NumberUtil);
+
+local function configureTeleportScreen(u1, p2, p3, p4) -- Line: 13
+    -- upvalues: script_Videos (copy), NumberUtil (copy), UILibrary (copy), LocalPlayer (copy), RunService (copy)
+    local u5 = p3 or 0;
+    local u6 = p2 == nil and true or p2;
+    local u7 = p4 == nil and true or p4;
+    local u8 = tick();
+    local u9 = 0;
+    local VideoFrame = u1.VideoFrame;
+    local Frame = VideoFrame.Frame;
+    local SecondsElapsedTextLabel = VideoFrame.SecondsElapsedTextLabel;
+    local LoadingSpinner = Frame.LoadingSpinner;
+    local PleaseWaitTextLabel = Frame.PleaseWaitTextLabel;
+
+    local function updateSecondsElapsedTextLabel() -- Line: 45
+        -- upvalues: u7 (ref), SecondsElapsedTextLabel (copy), NumberUtil (ref), u9 (ref)
+        if not u7 then
+            return;
+        end;
+
+        SecondsElapsedTextLabel.Text = string.format("%ss%s", NumberUtil.truncateNumber(u9), u9 > 8 and "\nThis is taking longer than usual" or "");
+    end;
+
+    (function() -- Line: 31, Name: setVideo
+        -- upvalues: VideoFrame (copy), script_Videos (ref)
+        VideoFrame.Video = script_Videos[Random.new():NextInteger(1, #script_Videos)];
+        VideoFrame.Looped = true;
+        VideoFrame.Volume = 0.125;
+        task.spawn(function() -- Line: 36
+            -- upvalues: VideoFrame (ref)
+            if not VideoFrame.IsLoaded then
+                VideoFrame.Loaded:Wait();
+            end;
+
+            VideoFrame:Play();
+        end);
+    end)();
+
+    if u7 then
+        SecondsElapsedTextLabel.Text = string.format("%ss%s", NumberUtil.truncateNumber(u9), u9 > 8 and "\nThis is taking longer than usual" or "");
+    end;
+
+    task.spawn(function() -- Line: 57
+        -- upvalues: UILibrary (ref), LoadingSpinner (copy), PleaseWaitTextLabel (copy), u5 (ref), u6 (ref), u1 (copy), LocalPlayer (ref)
+        UILibrary.setupLoadingSpinner(LoadingSpinner);
+        PleaseWaitTextLabel.RichText = true;
+        PleaseWaitTextLabel.Text = PleaseWaitTextLabel.Text .. string.format(" (%s/%s)", math.min(u5, 2), 2);
+
+        if u6 then
+            u1.Parent = LocalPlayer:WaitForChild("PlayerGui");
+        end;
+    end);
+    local u10 = RunService.Heartbeat:Connect(function() -- Line: 69
+        -- upvalues: u9 (ref), u8 (copy), u7 (ref), SecondsElapsedTextLabel (copy), NumberUtil (ref)
+        u9 = tick() - u8;
+
+        if not u7 then
+            return;
+        end;
+
+        SecondsElapsedTextLabel.Text = string.format("%ss%s", NumberUtil.truncateNumber(u9), u9 > 8 and "\nThis is taking longer than usual" or "");
+    end);
+    u1.AncestryChanged:Connect(function() -- Line: 75
+        -- upvalues: u1 (copy), u10 (ref)
+        if not u1:IsDescendantOf(game) and u10 then
+            u10:Disconnect();
+            u10 = nil;
+        end;
+    end);
+end;
+
+local StartShutdown = game.ReplicatedStorage:WaitForChild("StartShutdown");
+local ReturnFromSoftShutdown = game.ReplicatedStorage:WaitForChild("ReturnFromSoftShutdown");
+TeleportService.LocalPlayerArrivedFromTeleport:Connect(function(p11, p12) -- Line: 88
+    -- upvalues: TeleportService (copy), configureTeleportScreen (copy), script_CreateTeleportScreen (copy), ReturnFromSoftShutdown (copy)
+    local v13 = p12 or TeleportService:GetLocalPlayerTeleportData();
+
+    if not v13 then
+        return;
+    end;
+
+    if not v13.isSoftShutdownServer then
+        if v13.softShutdownFinished and p11 then
+            p11:Destroy();
+        end;
+
+        return;
+    end;
+
+    if p11 then
+        configureTeleportScreen(p11, true, 1);
+    end;
+
+    task.wait(5);
+    local v14 = script_CreateTeleportScreen();
+    configureTeleportScreen(v14, false, 2, false);
+    TeleportService:SetTeleportGui(v14);
+    ReturnFromSoftShutdown:FireServer();
+end);
+StartShutdown.OnClientEvent:Connect(function() -- Line: 114
+    -- upvalues: script_CreateTeleportScreen (copy), configureTeleportScreen (copy), TeleportService (copy)
+    local v15 = script_CreateTeleportScreen();
+    configureTeleportScreen(v15, true, 0);
+    TeleportService:SetTeleportGui(v15);
+end);

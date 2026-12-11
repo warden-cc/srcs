@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: PacketProfilerLocalScript
+	RUTA:   ReplicatedStorage.Shared.Assets.PacketProfiler.PacketProfilerLocalScript
+	CLASE:  LocalScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local LocalPlayer = game:GetService("Players").LocalPlayer;
+local script_Components = script.Components;
+local Packages = require(script.Modules.Packages);
+Packages.IsPlugin = false;
+local Roact = require(Packages.Directory.Roact);
+local MainPlugin = require(script_Components.MainPlugin);
+local v1 = Roact.createElement(MainPlugin);
+Roact.mount(v1, LocalPlayer.PlayerGui, "PacketProfiler");

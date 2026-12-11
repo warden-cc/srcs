@@ -1,0 +1,450 @@
+--[[
+	NOMBRE: Freecam
+	RUTA:   ReplicatedStorage.Shared.Assets.Freecam.Freecam
+	CLASE:  LocalScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local math_abs = math.abs;
+local math_clamp = math.clamp;
+local math_exp = math.exp;
+local math_rad = math.rad;
+local math_sign = math.sign;
+local math_sqrt = math.sqrt;
+local math_tan = math.tan;
+local ContextActionService = game:GetService("ContextActionService");
+local Players = game:GetService("Players");
+local RunService = game:GetService("RunService");
+local StarterGui = game:GetService("StarterGui");
+local UserInputService = game:GetService("UserInputService");
+local Workspace = game:GetService("Workspace");
+local LocalPlayer = Players.LocalPlayer;
+
+if not LocalPlayer then
+    Players:GetPropertyChangedSignal("LocalPlayer"):Wait();
+    LocalPlayer = Players.LocalPlayer;
+end;
+
+local CurrentCamera = Workspace.CurrentCamera;
+Workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function() -- Line: 29
+    -- upvalues: Workspace (copy), CurrentCamera (ref)
+    local CurrentCamera2 = Workspace.CurrentCamera;
+
+    if CurrentCamera2 then
+        CurrentCamera = CurrentCamera2;
+    end;
+end);
+local Value = Enum.ContextActionPriority.Low.Value;
+local Value2 = Enum.ContextActionPriority.High.Value;
+local u1 = { Enum.KeyCode.LeftShift, Enum.KeyCode.P };
+local u2 = Vector2.new(0.75, 1) * 8;
+local u3 = {};
+u3.__index = u3;
+
+function u3.new(p4, p5) -- Line: 57
+    -- upvalues: u3 (copy)
+    local v6 = setmetatable({}, u3);
+    v6.f = p4;
+    v6.p = p5;
+    v6.v = p5 * 0;
+
+    return v6;
+end;
+
+function u3.Update(p7, p8, p9) -- Line: 65
+    -- upvalues: math_exp (copy)
+    local v10 = p7.f * 2 * 3.141592653589793;
+    local v = p7.v;
+    local v11 = p9 - p7.p;
+    local v12 = math_exp(-v10 * p8);
+    local v13 = p9 + (v * p8 - v11 * (v10 * p8 + 1)) * v12;
+    p7.p = v13;
+    p7.v = (v10 * p8 * (v11 * v10 - v) + v) * v12;
+
+    return v13;
+end;
+
+function u3.Reset(p14, p15) -- Line: 82
+    p14.p = p15;
+    p14.v = p15 * 0;
+end;
+
+local Vector3_new_ret = Vector3.new();
+local Vector2_new_ret = Vector2.new();
+local u16 = 0;
+local u17 = u3.new(1.5, (Vector3.new()));
+local u18 = u3.new(1, Vector2.new());
+local u19 = u3.new(4, 0);
+local u20 = {};
+
+local function fCurve(p21) -- Line: 105
+    -- upvalues: math_exp (copy)
+    return (math_exp(2 * p21) - 1) / 6.38905609893065;
+end;
+
+local function fDeadzone(p22) -- Line: 109
+    -- upvalues: math_exp (copy)
+    return (math_exp(2 * ((p22 - 0.15) / 0.85)) - 1) / 6.38905609893065;
+end;
+
+local function thumbstickCurve(p23) -- Line: 113
+    -- upvalues: math_sign (copy), math_abs (copy), math_exp (copy), math_clamp (copy)
+    return math_sign(p23) * math_clamp((math_exp(2 * ((math_abs(p23) - 0.15) / 0.85)) - 1) / 6.38905609893065, 0, 1);
+end;
+
+local u24 = {
+    ButtonX = 0,
+    ButtonY = 0,
+    DPadDown = 0,
+    DPadUp = 0,
+    ButtonL2 = 0,
+    ButtonR2 = 0,
+    Thumbstick1 = Vector2.new(),
+    Thumbstick2 = Vector2.new()
+};
+local u25 = {
+    W = 0,
+    A = 0,
+    S = 0,
+    D = 0,
+    E = 0,
+    Q = 0,
+    U = 0,
+    H = 0,
+    J = 0,
+    K = 0,
+    I = 0,
+    Y = 0,
+    Up = 0,
+    Down = 0,
+    LeftShift = 0,
+    RightShift = 0
+};
+local u26 = {
+    MouseWheel = 0,
+    Delta = Vector2.new()
+};
+local u27 = Vector2.new(1, 1) * 0.04908738521234052;
+local u28 = Vector2.new(1, 1) * 0.39269908169872414;
+local u29 = 1;
+
+function u20.Vel(p30) -- Line: 164
+    -- upvalues: u29 (ref), u25 (copy), math_clamp (copy), thumbstickCurve (ref), u24 (copy), UserInputService (copy)
+    u29 = math_clamp(u29 + p30 * (u25.Up - u25.Down) * 0.75, 0.01, 4);
+    local v31 = thumbstickCurve(u24.Thumbstick1.X);
+    local v32 = thumbstickCurve(u24.ButtonR2) - thumbstickCurve(u24.ButtonL2);
+    local v33 = Vector3.new(v31, v32, thumbstickCurve(-u24.Thumbstick1.Y)) * Vector3.new(1, 1, 1);
+    local v34 = Vector3.new(u25.D - u25.A + u25.K - u25.H, u25.E - u25.Q + u25.I - u25.Y, u25.S - u25.W + u25.J - u25.U) * Vector3.new(1, 1, 1);
+    local v35 = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift);
+
+    return (v33 + v34) * (u29 * (v35 and 0.25 or 1));
+end;
+
+function u20.Pan(p36) -- Line: 184
+    -- upvalues: thumbstickCurve (ref), u24 (copy), u28 (copy), u26 (copy), u27 (copy)
+    local v37 = Vector2.new(thumbstickCurve(u24.Thumbstick2.Y), thumbstickCurve(-u24.Thumbstick2.X)) * u28;
+    local v38 = u26.Delta * u27;
+    u26.Delta = Vector2.new();
+
+    return v37 + v38;
+end;
+
+function u20.Fov(p39) -- Line: 194
+    -- upvalues: u24 (copy), u26 (copy)
+    local v40 = (u24.ButtonX - u24.ButtonY) * 0.25;
+    local v41 = u26.MouseWheel * 1;
+    u26.MouseWheel = 0;
+
+    return v40 + v41;
+end;
+
+local function Keypress(p42, p43, p44) -- Line: 202
+    -- upvalues: u25 (copy)
+    u25[p44.KeyCode.Name] = p43 == Enum.UserInputState.Begin and 1 or 0;
+
+    return Enum.ContextActionResult.Sink;
+end;
+
+local function GpButton(p45, p46, p47) -- Line: 207
+    -- upvalues: u24 (copy)
+    u24[p47.KeyCode.Name] = p46 == Enum.UserInputState.Begin and 1 or 0;
+
+    return Enum.ContextActionResult.Sink;
+end;
+
+local function MousePan(p48, p49, p50) -- Line: 212
+    -- upvalues: u26 (copy)
+    local Delta = p50.Delta;
+    u26.Delta = Vector2.new(-Delta.y, -Delta.x);
+
+    return Enum.ContextActionResult.Sink;
+end;
+
+local function Thumb(p51, p52, p53) -- Line: 218
+    -- upvalues: u24 (copy)
+    u24[p53.KeyCode.Name] = p53.Position;
+
+    return Enum.ContextActionResult.Sink;
+end;
+
+local function Trigger(p54, p55, p56) -- Line: 223
+    -- upvalues: u24 (copy)
+    u24[p56.KeyCode.Name] = p56.Position.z;
+
+    return Enum.ContextActionResult.Sink;
+end;
+
+local function MouseWheel(p57, p58, p59) -- Line: 228
+    -- upvalues: u26 (copy)
+    u26[p59.UserInputType.Name] = -p59.Position.z;
+
+    return Enum.ContextActionResult.Sink;
+end;
+
+local function Zero(p60) -- Line: 233
+    for i, v in pairs(p60) do
+        p60[i] = v * 0;
+    end;
+end;
+
+function u20.StartCapture() -- Line: 239
+    -- upvalues: ContextActionService (copy), Keypress (copy), Value2 (copy), MousePan (copy), MouseWheel (copy), GpButton (copy), Trigger (copy), Thumb (copy)
+    ContextActionService:BindActionAtPriority("FreecamKeyboard", Keypress, false, Value2, Enum.KeyCode.W, Enum.KeyCode.U, Enum.KeyCode.A, Enum.KeyCode.H, Enum.KeyCode.S, Enum.KeyCode.J, Enum.KeyCode.D, Enum.KeyCode.K, Enum.KeyCode.E, Enum.KeyCode.I, Enum.KeyCode.Q, Enum.KeyCode.Y, Enum.KeyCode.Up, Enum.KeyCode.Down);
+    ContextActionService:BindActionAtPriority("FreecamMousePan", MousePan, false, Value2, Enum.UserInputType.MouseMovement);
+    ContextActionService:BindActionAtPriority("FreecamMouseWheel", MouseWheel, false, Value2, Enum.UserInputType.MouseWheel);
+    ContextActionService:BindActionAtPriority("FreecamGamepadButton", GpButton, false, Value2, Enum.KeyCode.ButtonX, Enum.KeyCode.ButtonY);
+    ContextActionService:BindActionAtPriority("FreecamGamepadTrigger", Trigger, false, Value2, Enum.KeyCode.ButtonR2, Enum.KeyCode.ButtonL2);
+    ContextActionService:BindActionAtPriority("FreecamGamepadThumbstick", Thumb, false, Value2, Enum.KeyCode.Thumbstick1, Enum.KeyCode.Thumbstick2);
+end;
+
+function u20.StopCapture() -- Line: 256
+    -- upvalues: u29 (ref), u24 (copy), u25 (copy), u26 (copy), ContextActionService (copy)
+    u29 = 1;
+    local v61 = u24;
+
+    for i, v in pairs(v61) do
+        v61[i] = v * 0;
+    end;
+
+    local v62 = u25;
+
+    for i, v in pairs(v62) do
+        v62[i] = v * 0;
+    end;
+
+    local v63 = u26;
+
+    for i, v in pairs(v63) do
+        v63[i] = v * 0;
+    end;
+
+    ContextActionService:UnbindAction("FreecamKeyboard");
+    ContextActionService:UnbindAction("FreecamMousePan");
+    ContextActionService:UnbindAction("FreecamMouseWheel");
+    ContextActionService:UnbindAction("FreecamGamepadButton");
+    ContextActionService:UnbindAction("FreecamGamepadTrigger");
+    ContextActionService:UnbindAction("FreecamGamepadThumbstick");
+end;
+
+local function GetFocusDistance(p64) -- Line: 271
+    -- upvalues: CurrentCamera (ref), u16 (ref), math_tan (copy), Workspace (copy)
+    local ViewportSize = CurrentCamera.ViewportSize;
+    local v65 = math_tan(u16 / 2) * 2;
+    local v66 = ViewportSize.x / ViewportSize.y * v65;
+    local rightVector = p64.rightVector;
+    local upVector = p64.upVector;
+    local lookVector = p64.lookVector;
+    local Vector3_new_ret2 = Vector3.new();
+    local v67 = 512;
+
+    for i = 0, 1, 0.5 do
+        local v68 = i;
+
+        for i2 = 0, 1, 0.5 do
+            local v69 = rightVector * ((v68 - 0.5) * v66) - upVector * ((i2 - 0.5) * v65) + lookVector;
+            local v70 = p64.p + v69 * 0.1;
+            local _, v71 = Workspace:FindPartOnRay(Ray.new(v70, v69.unit * v67));
+            local magnitude = (v71 - v70).magnitude;
+            local v72;
+
+            if magnitude < v67 then
+                Vector3_new_ret2 = v69.unit;
+                v67 = magnitude;
+                v72 = i2;
+            else
+                v72 = i2;
+            end;
+        end;
+    end;
+
+    return lookVector:Dot(Vector3_new_ret2) * v67;
+end;
+
+local function StepFreecam(p73) -- Line: 303
+    -- upvalues: u17 (copy), u20 (copy), u18 (copy), u19 (copy), u16 (ref), math_rad (copy), math_tan (copy), math_sqrt (copy), math_clamp (copy), Vector2_new_ret (ref), u2 (copy), Vector3_new_ret (ref), CurrentCamera (ref), GetFocusDistance (copy)
+    local v74 = u17:Update(p73, u20.Vel(p73));
+    local v75 = u18:Update(p73, u20.Pan(p73));
+    local v76 = u19:Update(p73, u20.Fov(p73));
+    local v77 = math_sqrt(0.7002075382097097 / math_tan((math_rad(u16 / 2))));
+    u16 = math_clamp(u16 + v76 * 300 * (p73 / v77), 1, 120);
+    Vector2_new_ret = Vector2_new_ret + v75 * u2 * (p73 / v77);
+    Vector2_new_ret = Vector2.new(math_clamp(Vector2_new_ret.x, -1.5707963267948966, 1.5707963267948966), Vector2_new_ret.y % 6.283185307179586);
+    local v78 = CFrame.new(Vector3_new_ret) * CFrame.fromOrientation(Vector2_new_ret.x, Vector2_new_ret.y, 0) * CFrame.new(v74 * Vector3.new(64, 64, 64) * p73);
+    Vector3_new_ret = v78.p;
+    CurrentCamera.CFrame = v78;
+    CurrentCamera.Focus = v78 * CFrame.new(0, 0, -GetFocusDistance(v78));
+    CurrentCamera.FieldOfView = u16;
+end;
+
+local u79 = {};
+local u80 = nil;
+local u81 = nil;
+local u82 = nil;
+local u83 = nil;
+local u84 = nil;
+local u85 = nil;
+local u86 = {};
+local u87 = {
+    Backpack = true,
+    Chat = true,
+    Health = true,
+    PlayerList = true
+};
+local u88 = {
+    BadgesNotificationsActive = true,
+    PointsNotificationsActive = true
+};
+
+function u79.Push() -- Line: 344
+    -- upvalues: u87 (copy), StarterGui (copy), u88 (copy), LocalPlayer (ref), u86 (copy), u85 (ref), CurrentCamera (ref), u82 (ref), u84 (ref), u83 (ref), u81 (ref), UserInputService (copy), u80 (ref)
+    for i in pairs(u87) do
+        u87[i] = StarterGui:GetCoreGuiEnabled(Enum.CoreGuiType[i]);
+        StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType[i], false);
+    end;
+
+    for i in pairs(u88) do
+        u88[i] = StarterGui:GetCore(i);
+        StarterGui:SetCore(i, false);
+    end;
+
+    local v89 = LocalPlayer:FindFirstChildOfClass("PlayerGui");
+
+    if v89 then
+        for _, child in pairs(v89:GetChildren()) do
+            if child:IsA("ScreenGui") and child.Enabled then
+                u86[#u86 + 1] = child;
+                child.Enabled = false;
+            end;
+        end;
+    end;
+
+    u85 = CurrentCamera.FieldOfView;
+    CurrentCamera.FieldOfView = 70;
+    u82 = CurrentCamera.CameraType;
+    CurrentCamera.CameraType = Enum.CameraType.Custom;
+    u84 = CurrentCamera.CFrame;
+    u83 = CurrentCamera.Focus;
+    u81 = UserInputService.MouseIconEnabled;
+    UserInputService.MouseIconEnabled = false;
+    u80 = UserInputService.MouseBehavior;
+    UserInputService.MouseBehavior = Enum.MouseBehavior.Default;
+end;
+
+function u79.Pop() -- Line: 380
+    -- upvalues: u87 (copy), StarterGui (copy), u88 (copy), u86 (copy), CurrentCamera (ref), u85 (ref), u82 (ref), u84 (ref), u83 (ref), UserInputService (copy), u81 (ref), u80 (ref)
+    for i, v in pairs(u87) do
+        StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType[i], v);
+    end;
+
+    for i, v in pairs(u88) do
+        StarterGui:SetCore(i, v);
+    end;
+
+    for _, v in pairs(u86) do
+        if v.Parent then
+            v.Enabled = true;
+        end;
+    end;
+
+    CurrentCamera.FieldOfView = u85;
+    u85 = nil;
+    CurrentCamera.CameraType = u82;
+    u82 = nil;
+    CurrentCamera.CFrame = u84;
+    u84 = nil;
+    CurrentCamera.Focus = u83;
+    u83 = nil;
+    UserInputService.MouseIconEnabled = u81;
+    u81 = nil;
+    UserInputService.MouseBehavior = u80;
+    u80 = nil;
+end;
+
+local function StartFreecam() -- Line: 413
+    -- upvalues: CurrentCamera (ref), Vector2_new_ret (ref), Vector3_new_ret (ref), u16 (ref), u17 (copy), u18 (copy), u19 (copy), u79 (copy), RunService (copy), StepFreecam (copy), u20 (copy)
+    local CFrame2 = CurrentCamera.CFrame;
+    Vector2_new_ret = Vector2.new(CFrame2:toEulerAnglesYXZ());
+    Vector3_new_ret = CFrame2.p;
+    u16 = CurrentCamera.FieldOfView;
+    u17:Reset((Vector3.new()));
+    u18:Reset(Vector2.new());
+    u19:Reset(0);
+    u79.Push();
+    RunService:BindToRenderStep("Freecam", Enum.RenderPriority.Camera.Value, StepFreecam);
+    u20.StartCapture();
+end;
+
+local function StopFreecam() -- Line: 428
+    -- upvalues: u20 (copy), RunService (copy), u79 (copy)
+    u20.StopCapture();
+    RunService:UnbindFromRenderStep("Freecam");
+    u79.Pop();
+end;
+
+local u90 = false;
+
+local function ToggleFreecam() -- Line: 439
+    -- upvalues: u90 (ref), u20 (copy), RunService (copy), u79 (copy), StartFreecam (copy)
+    if u90 then
+        u20.StopCapture();
+        RunService:UnbindFromRenderStep("Freecam");
+        u79.Pop();
+    else
+        StartFreecam();
+    end;
+
+    u90 = not u90;
+end;
+
+local function CheckMacro(p91) -- Line: 448
+    -- upvalues: UserInputService (copy), u90 (ref), u20 (copy), RunService (copy), u79 (copy), StartFreecam (copy)
+    for i = 1, #p91 - 1 do
+        if not UserInputService:IsKeyDown(p91[i]) then
+            return;
+        end;
+
+        local _ = i;
+    end;
+
+    if u90 then
+        u20.StopCapture();
+        RunService:UnbindFromRenderStep("Freecam");
+        u79.Pop();
+    else
+        StartFreecam();
+    end;
+
+    u90 = not u90;
+end;
+
+ContextActionService:BindActionAtPriority("FreecamToggle", function(p92, p93, p94) -- Line: 457, Name: HandleActivationInput
+    -- upvalues: u1 (copy), CheckMacro (copy)
+    if p93 == Enum.UserInputState.Begin and p94.KeyCode == u1[#u1] then
+        CheckMacro(u1);
+    end;
+
+    return Enum.ContextActionResult.Pass;
+end, false, Value, u1[#u1]);

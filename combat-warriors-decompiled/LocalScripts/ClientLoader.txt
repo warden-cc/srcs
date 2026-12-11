@@ -1,0 +1,25 @@
+--[[
+	NOMBRE: ClientLoader
+	RUTA:   ReplicatedFirst.ClientLoader
+	CLASE:  LocalScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+if not game:IsLoaded() then
+    game.Loaded:Wait();
+end;
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+require(ReplicatedStorage.Client.Source.StarterGui.StarterGuiHandlerClient).init();
+local Eden = require(ReplicatedStorage.Shared.Source.Eden);
+require(ReplicatedStorage.Shared.Source.Server_.CurrentServerType).fetchCloudServerType();
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local DataHandlerClient = require(ReplicatedStorage.Client.Source.Data.DataHandlerClient);
+local CursorHandlerClient = require(ReplicatedStorage.Client.Source.Cursor.CursorHandlerClient);
+RoduxStore.init();
+DataHandlerClient.init();
+CursorHandlerClient.init();
+Eden:InitModules();

@@ -1,0 +1,11 @@
+--[[
+	NOMBRE: Animate
+	RUTA:   Workspace.PlayerCharacters.luciopapudo39.Animate
+	CLASE:  LocalScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return nil;

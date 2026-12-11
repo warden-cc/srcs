@@ -1,0 +1,11 @@
+--[[
+	NOMBRE: PlayerScriptsLoader
+	RUTA:   Players.xbox_user699.PlayerScripts.PlayerScriptsLoader
+	CLASE:  LocalScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+require(script.Parent:WaitForChild("PlayerModule"));
