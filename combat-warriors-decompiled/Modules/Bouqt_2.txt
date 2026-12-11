@@ -1,0 +1,35 @@
+--[[
+	NOMBRE: Bouqt
+	RUTA:   ReplicatedStorage.Shared.Source.GloryKill.GloryKillsConfigs.Configs.Bouqt
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:57
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Melee = game.ReplicatedStorage.Shared.Assets.Melee;
+
+return function() -- Line: 4
+    -- upvalues: Melee (copy)
+    local v3 = {
+        executorAnimationSpeed = 1.25,
+        victimAnimationSpeed = 1.25,
+        applyFloorOffsetForCFrames = true,
+        order = nil,
+        executorAnimation = Melee.Bouqt.Animations.GkExecutor,
+        victimAnimation = Melee.Bouqt.Animations.GkVictim,
+
+        getCharacterCFrames = function(p1) -- Line: 13, Name: getCharacterCFrames
+            local v2 = p1[1];
+
+            return { v2 }, { v2 };
+        end,
+
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BouqtGkClient
+    };
+    local v4 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.GloryKill.GloryKillClasses.BouqtGkServer;
+    v3.serverClassModulePath = v4;
+
+    return v3;
+end;

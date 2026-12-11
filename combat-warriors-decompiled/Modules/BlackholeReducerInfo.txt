@@ -1,0 +1,42 @@
+--[[
+	NOMBRE: BlackholeReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Blackhole.BlackholeReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer({
+        suckStartServerTime = 0,
+        isSucking = false,
+        blackholePart = nil,
+        suckingAmbienceSound = nil,
+        isInGalaxy = false
+    }, {
+        BLACKHOLE_IS_SUCKING_CHANGE = function(p1, p2) -- Line: 15
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            v3.suckStartServerTime = p2.payload.suckStartServerTime or 0;
+            v3.isSucking = p2.payload.isSucking;
+            v3.blackholePart = p2.payload.blackholePart;
+            v3.suckingAmbienceSound = p2.payload.suckingAmbienceSound;
+
+            return v3;
+        end,
+
+        BLACKHOLE_IS_IN_GALAXY_CHANGE = function(p4, p5) -- Line: 25
+            -- upvalues: TableUtil (copy)
+            local v6 = TableUtil.shallowCopyTable(p4);
+            v6.isInGalaxy = p5.payload.isInGalaxy;
+
+            return v6;
+        end
+    }),
+    key = "blackhole"
+};

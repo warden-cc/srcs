@@ -1,0 +1,24 @@
+--[[
+	NOMBRE: BloodKnight
+	RUTA:   ReplicatedStorage.Shared.Source.Bundle.BundlesConfigs.Configs.BloodKnight
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:45
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Bundles = game.ReplicatedStorage.Shared.Assets.Cosmetics.Bundles;
+
+return function() -- Line: 6
+    -- upvalues: Bundles (copy)
+    return {
+        displayName = "BloodKnight",
+        model = Bundles.BloodKnight,
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+        transparencyModifierOnViewmodel = 0.75
+    };
+end;

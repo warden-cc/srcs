@@ -1,0 +1,133 @@
+--[[
+	NOMBRE: BoStaffGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BoStaffGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local BaseDuoGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local Melee = game.ReplicatedStorage.Shared.Assets.Melee;
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(p2, p3, p4, p5, p6, p7, p8) -- Line: 10
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy)
+    local v9 = BaseDuoGkClient.new(p2, p3, p4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    u10:hookGkRE(function(p11) -- Line: 13
+        -- upvalues: u10 (copy)
+        if p11 == "kickLegs" then
+            u10:onKickLegs();
+
+            return;
+        end;
+
+        if p11 == "kickHead" then
+            u10:onKickHead();
+
+            return;
+        end;
+
+        if p11 == "kickUp" then
+            u10:onKickUp();
+
+            return;
+        end;
+
+        if p11 == "stabIn" then
+            u10:onStabIn();
+
+            return;
+        end;
+
+        if p11 == "slam" then
+            u10:onSlam();
+        end;
+    end);
+
+    return u10;
+end;
+
+function u1.onKickLegs(p12) -- Line: 30
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local Torso = p12._characterToGk.Torso;
+    p12:createGenericCharacterHitVisuals(Torso, 24, CFrame.new(0, -Torso.Size.Y / 2 + -1, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+
+    if p12._isLocalPlayerGking then
+        p12:createGenericCharacterHitScreenVisuals(24, false);
+        p12:doGenericFovImpulse();
+        p12:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onKickHead(p13) -- Line: 49
+    -- upvalues: TableUtil (copy), Melee (copy)
+    p13:createGenericCharacterHitVisuals(p13._characterToGk.Head, 24, CFrame.new(0, 0, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+
+    if p13._isLocalPlayerGking then
+        p13:createGenericCharacterHitScreenVisuals(24, false);
+        p13:doGenericFovImpulse();
+        p13:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onKickUp(p14) -- Line: 68
+    -- upvalues: TableUtil (copy), Melee (copy)
+    p14:createGenericCharacterHitVisuals(p14._characterToGk.Torso, 24, CFrame.new(0, 0, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+
+    if p14._isLocalPlayerGking then
+        p14:createGenericCharacterHitScreenVisuals(24, false);
+        p14:doGenericFovImpulse();
+        p14:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onStabIn(p15) -- Line: 87
+    p15:createGenericCharacterHitVisuals(p15._characterToGk.Torso, 24, CFrame.new(0, 0, 0), p15._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p15._isLocalPlayerGking then
+        p15:createGenericCharacterHitScreenVisuals(24, false);
+        p15:doGenericFovImpulse();
+        p15:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onSlam(u16) -- Line: 102
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local _characterToGk = u16._characterToGk;
+    u16:createGenericCharacterHitVisuals(_characterToGk.Head, _characterToGk.Humanoid.MaxHealth, CFrame.new(0, 0, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+    u16:createGenericCrater({
+        getOrigin = function(p17) -- Line: 116, Name: getOrigin
+            -- upvalues: u16 (copy)
+            return p17.Torso.Position + u16._characterGking.HumanoidRootPart.CFrame.UpVector * 2;
+        end
+    });
+
+    if u16._isLocalPlayerGking then
+        u16:createGenericCharacterHitScreenVisuals(100, false);
+        u16:doGenericFovImpulse(7.5);
+        u16:registerGenericHitmarker("crit");
+    end;
+end;
+
+return u1;

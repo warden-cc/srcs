@@ -1,0 +1,98 @@
+--[[
+	NOMBRE: BossBarGui
+	RUTA:   ReplicatedStorage.Client.Source.BossIndicator.BossBarGui
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local TweenService = game:GetService("TweenService");
+local BossBarHandlerClient = require(ReplicatedStorage.Client.Source.BossIndicator.BossBarHandlerClient);
+require(ReplicatedStorage.Client.Source.BossIndicator.BossBarObject);
+local StateHandlerClient = require(ReplicatedStorage.Client.Source.State.StateHandlerClient);
+local Charm = require(ReplicatedStorage.Packages.Charm);
+local TweenInfo_new_ret = TweenInfo.new(0.5);
+local PlayerGui = Players.LocalPlayer.PlayerGui;
+local BossHpBarGui = ReplicatedStorage.Shared.Assets.BossBar.BossHpBarGui;
+local u1 = {};
+local u2 = {};
+
+local function isBossBarVisible() -- Line: 19
+    -- upvalues: StateHandlerClient (copy)
+    return StateHandlerClient.getGlobalStore().cutscenes.activeCutscene() == nil;
+end;
+
+local function updateBossBar(u3, p4) -- Line: 29
+    -- upvalues: TweenService (copy), TweenInfo_new_ret (copy)
+    local u5, v6, v7 = p4:queryHealthInfo();
+    local v8 = p4:queryHealthColor();
+    local u9 = u3:FindFirstChild("BackgroundBar") or u3.HpBar.BarClipper.RealBar:Clone();
+    local u10 = TweenService:Create(u9, TweenInfo_new_ret, {
+        Size = UDim2.fromScale(u5, 1)
+    });
+    u3.NameText.Text = `{p4.name} ({math.round(v7)}/{math.round(v6)})`;
+    u3.HpBar.BarClipper.RealBar.Size = UDim2.fromScale(u5, 1);
+    u3.HpBar.BarClipper.RealBar.BackgroundColor3 = v8;
+    u9.Name = "BackgroundBar";
+    u9.Transparency = 0.5;
+    u9.BackgroundColor3 = v8;
+    u9.ZIndex = u3.HpBar.BarClipper.RealBar.ZIndex - 1;
+    u9.Parent = u3.HpBar.BarClipper;
+    u10:Play();
+    u10.Completed:Once(function(p11) -- Line: 48
+        -- upvalues: u10 (copy), u9 (copy), u5 (copy), u3 (copy)
+        u10:Destroy();
+
+        if p11 == Enum.PlaybackState.Completed then
+            u9:Destroy();
+        end;
+
+        if u5 <= 0 then
+            task.delay(0.5, function() -- Line: 56
+                -- upvalues: u3 (ref)
+                u3.Visible = false;
+            end);
+        end;
+    end);
+end;
+
+function u2.addBossBar(u12) -- Line: 63
+    -- upvalues: BossHpBarGui (copy), updateBossBar (copy), u1 (copy)
+    local u13 = BossHpBarGui.ListLayout.BossBar:Clone();
+    updateBossBar(u13, u12);
+    u13.Parent = BossHpBarGui;
+    u12.npc.maid:GiveTask(u13);
+    u12.npc.maid:GiveTask(u12.changed:Connect(function() -- Line: 71
+        -- upvalues: updateBossBar (ref), u13 (copy), u12 (copy)
+        updateBossBar(u13, u12);
+    end));
+    u1[u12.npc.guid] = u13;
+end;
+
+function u2.removeBossBar(p14) -- Line: 78
+    -- upvalues: u1 (copy)
+    u1[p14.npc.guid] = nil;
+end;
+
+function u2._startModule() -- Line: 82
+    -- upvalues: BossHpBarGui (copy), PlayerGui (copy), BossBarHandlerClient (copy), u2 (copy), Charm (copy), isBossBarVisible (copy)
+    BossHpBarGui.Parent = PlayerGui;
+    BossBarHandlerClient.onBossBarCreated:Connect(function(p15) -- Line: 85
+        -- upvalues: u2 (ref)
+        u2.addBossBar(p15);
+    end);
+    BossBarHandlerClient.onBossBarRemoved:Connect(function(p16) -- Line: 89
+        -- upvalues: u2 (ref)
+        u2.removeBossBar(p16);
+    end);
+    Charm.subscribe(isBossBarVisible, function(p17) -- Line: 93
+        -- upvalues: BossHpBarGui (ref)
+        BossHpBarGui.Enabled = p17;
+    end);
+end;
+
+return u2;

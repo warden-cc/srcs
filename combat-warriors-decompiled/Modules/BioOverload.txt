@@ -1,0 +1,106 @@
+--[[
+	NOMBRE: BioOverload
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.BioEffects.BioOverload
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:13
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local FOVHandlerClient = require(ReplicatedStorage.Client.Source.FOV.FOVHandlerClient);
+local WalkSpeedHandlerClient = require(ReplicatedStorage.Client.Source.Movement.WalkSpeedHandlerClient);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Utility = ReplicatedStorage.Shared.Assets.Utility;
+local LocalPlayer = Players.LocalPlayer;
+
+local function setCameraFOV(p1, p2, p3) -- Line: 15
+    -- upvalues: LocalPlayer (copy)
+    if LocalPlayer.Character == p1 and p1.Parent then
+        p3:setBaseValue(p2);
+    end;
+end;
+
+return {
+    start = function(p4, u5) -- Line: 22, Name: start
+        -- upvalues: Maid (copy), Utility (copy), WalkSpeedHandlerClient (copy), FOVHandlerClient (copy), LocalPlayer (copy), SoundHandler (copy), ForgeVFX (copy)
+        local v6 = Maid.createInstanceMaid(u5);
+        local u7 = true;
+        local Humanoid = u5.Humanoid;
+        local HumanoidRootPart = u5.HumanoidRootPart;
+        local Heartbeat = HumanoidRootPart:FindFirstChild("Heartbeat");
+
+        if Heartbeat then
+            Heartbeat:Stop();
+        end;
+
+        local v8 = Utility.StaminaGeneric.Effects.Implode:Clone();
+        v8.Parent = workspace.EffectsJunk;
+        v6:GiveTask(v8);
+        local ValueContainer = WalkSpeedHandlerClient.getValueContainer();
+        local ValueContainerByName = FOVHandlerClient.getValueContainerByName("bioOverload");
+        ValueContainerByName:setSpringProps({
+            Speed = 3,
+            Damper = 0.65
+        });
+        v6:GiveTask(function() -- Line: 46
+            -- upvalues: LocalPlayer (ref), u5 (copy), ValueContainer (copy), ValueContainerByName (copy), u7 (ref)
+            if LocalPlayer.Character == u5 then
+                ValueContainer:removeBaseValueMultiplier("BioOverload");
+                ValueContainerByName:setBaseValue(1);
+                u7 = false;
+            end;
+        end);
+
+        if LocalPlayer.Character == u5 and u5.Parent then
+            ValueContainerByName:setBaseValue(1.3);
+        end;
+
+        v6:GiveTask(SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = Utility.StaminaGeneric.Sounds.HeartbeatDistorted:Clone(),
+            parent = HumanoidRootPart,
+            props = {
+                Volume = 1
+            }
+        }));
+        task.wait(2.5);
+
+        if LocalPlayer.Character == u5 and u7 then
+            Humanoid.Animator:LoadAnimation(Utility.StaminaGeneric.Animations.Implode):Play();
+            ValueContainer:addBaseValueMultiplier("BioOverload", 0.2);
+        end;
+
+        task.wait(0.5);
+        v6:GiveTask(SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = Utility.StaminaGeneric.Sounds.HeartbeatTransition:Clone(),
+            parent = HumanoidRootPart,
+            props = {
+                Volume = 1
+            }
+        }));
+
+        if LocalPlayer.Character == u5 and u5.Parent then
+            ValueContainerByName:setBaseValue(1);
+        end;
+
+        task.wait(1.5);
+        v8.CFrame = HumanoidRootPart.CFrame;
+        ForgeVFX.emit(v8);
+        v6:GiveTask(SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = Utility.StaminaGeneric.Sounds.Implode:Clone(),
+            parent = HumanoidRootPart,
+            props = {
+                Volume = 1
+            }
+        }));
+        task.wait(0.5);
+        v6:Destroy();
+    end
+};

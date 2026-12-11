@@ -1,0 +1,204 @@
+--[[
+	NOMBRE: BottomRightViewFrameInGameHudComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.InGameHud.Components.BottomRightViewFrameInGameHudComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:51
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local CarryControlsComponentClient = require(ReplicatedStorage.Client.Source.Carry.CarryControlsComponentClient);
+local ReturnToMenuPromptComponentClient = require(ReplicatedStorage.Client.Source.ReturnToMenu.ReturnToMenuPromptComponentClient);
+local useGlobalSelector = require(ReplicatedStorage.Client.Source.Roact.Hooks.useGlobalSelector);
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local UIImages = require(game.ReplicatedStorage.Shared.Source.UI.UIImages);
+local ControlsToDisplayComponentClient = require(game.ReplicatedStorage.Client.Source.Controls.ControlsToDisplayComponentClient);
+local EquippedSkillsFrameComponentClient = require(game.ReplicatedStorage.Client.Source.Skills.EquippedSkillsFrameComponentClient);
+local SkillHandlerClient = require(game.ReplicatedStorage.Client.Source.Skills.SkillHandlerClient);
+local SkillsUtil = require(game.ReplicatedStorage.Shared.Source.Skills.SkillsUtil);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local ServerTypes = require(game.ReplicatedStorage.Shared.Source.Server_.ServerTypes);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local script_QuestBookmarkTrackerComponentClient = require(script.QuestBookmarkTrackerComponentClient);
+
+local function iconButtonComponent(p1) -- Line: 20
+    -- upvalues: Roact (copy), ButtonComponentClient (copy)
+    local onClick = p1.onClick;
+    local iconImage = p1.iconImage;
+    local v2 = p1.iconSize or UDim2.new(0.6, 0, 0.6, 0);
+    local layoutOrder = p1.layoutOrder;
+
+    return Roact.createElement(ButtonComponentClient, {
+        text = "",
+        backgroundTransparency = 1,
+        onClick = onClick,
+        size = UDim2.new(1, 0, 1, 0),
+        sizeConstraint = Enum.SizeConstraint.RelativeYY,
+        layoutOrder = layoutOrder
+    }, {
+        Icon = Roact.createElement("ImageLabel", {
+            BackgroundTransparency = 1,
+            Image = iconImage,
+            ImageColor3 = Color3.fromRGB(255, 255, 255),
+            Size = v2,
+            Position = UDim2.new(0.5, 0, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5)
+        })
+    });
+end;
+
+local script_AmmoCountComponent = require(script.AmmoCountComponent);
+local u4 = RoactRodux.connect({ "tool", "toolCountsClient" }, function(p3) -- Line: 53
+    return {
+        tool = p3.tool.equipped,
+        shouldRender = p3.toolCountsClient.clientAmmo ~= nil and true or p3.toolCountsClient.slashCount ~= nil
+    };
+end)(script_AmmoCountComponent);
+local u8 = RoactRodux.connect({ "controlsClient", "tool", "gamemodesSess", "round" }, function(p5) -- Line: 60
+    -- upvalues: SkillsUtil (copy), SkillHandlerClient (copy)
+    local equipped = p5.tool.equipped;
+    local v6 = {
+        controlsToDisplay = p5.controlsClient.controlsToDisplay
+    };
+    local v7;
+
+    if equipped == nil then
+        v7 = false;
+    else
+        v7 = SkillsUtil.getCanItemInteractWithSkills(equipped.Type, equipped.Id);
+
+        if v7 then
+            if SkillsUtil.getDoesItemHaveASkillEquipped(equipped.Type, equipped.Id, p5) == true then
+                v7 = SkillHandlerClient.areSkillsEnabled();
+            else
+                v7 = false;
+            end;
+        end;
+    end;
+
+    v6.isBesideSkills = v7;
+
+    return v6;
+end)(ControlsToDisplayComponentClient);
+
+local function render(p9) -- Line: 73
+    -- upvalues: useGlobalSelector (copy), RoduxStore (copy), ServerTypes (copy), Roact (copy), UIConstants (copy), script_QuestBookmarkTrackerComponentClient (copy), u8 (copy), EquippedSkillsFrameComponentClient (copy), CarryControlsComponentClient (copy), ReturnToMenuPromptComponentClient (copy), u4 (ref), iconButtonComponent (copy), Network (copy), UIImages (copy)
+    if not useGlobalSelector(function(p10) -- Line: 74
+        return p10.cutscenes.activeCutscene() ~= nil;
+    end) then
+        local platformType = p9.platformType;
+        local v11 = RoduxStore.store:getState().server.type == ServerTypes.rankedHub;
+        local v12 = platformType == "phone" and true or platformType == "tablet";
+        local v13 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_XS),
+                VerticalAlignment = v12 and Enum.VerticalAlignment.Top or Enum.VerticalAlignment.Bottom,
+                HorizontalAlignment = Enum.HorizontalAlignment.Right,
+                FillDirection = Enum.FillDirection.Vertical,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            Padding = Roact.createElement("UIPadding", {
+                PaddingBottom = UDim.new(0, UIConstants.PADDING),
+                PaddingRight = UDim.new(0, UIConstants.PADDING)
+            }),
+            Quests = Roact.createElement(script_QuestBookmarkTrackerComponentClient)
+        };
+        local createElement = Roact.createElement;
+        local v14 = {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.XY,
+            LayoutOrder = (platformType == "phone" or platformType == "tablet") and 3 or 0
+        };
+        local v15 = {
+            UIScale = Roact.createElement("UIScale", {
+                Scale = 1.2
+            }),
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_XS),
+                VerticalAlignment = Enum.VerticalAlignment.Bottom,
+                HorizontalAlignment = Enum.HorizontalAlignment.Right,
+                FillDirection = Enum.FillDirection.Vertical,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            })
+        };
+        local createElement2 = Roact.createElement;
+        local v16 = {
+            BackgroundTransparency = 1,
+            LayoutOrder = 1,
+            Size = UDim2.new(0, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.XY
+        };
+        local v17 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_S),
+                VerticalAlignment = Enum.VerticalAlignment.Bottom,
+                HorizontalAlignment = Enum.HorizontalAlignment.Right,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            ControlsToDisplayFrame = Roact.createElement(u8)
+        };
+        local v18 = not v12 and Roact.createElement(EquippedSkillsFrameComponentClient);
+        v17.EquippedSkillsFrame = v18;
+        v15.ControlsRow = createElement2("Frame", v16, v17);
+        v15.CarryControls = Roact.createElement(CarryControlsComponentClient, {
+            layoutOrder = 2
+        });
+        v15.ReturnToMenuPrompt = Roact.createElement(ReturnToMenuPromptComponentClient, {
+            layoutOrder = 3
+        });
+        v13.ControlsFrame = createElement("Frame", v14, v15);
+        v13.AmmoCount = Roact.createElement(u4, {
+            layoutOrder = v12 and 2 or 1
+        });
+        local v19;
+
+        if v11 then
+            v19 = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 0, 42),
+                LayoutOrder = v12 and 1 or 2
+            }, {
+                ListLayout = Roact.createElement("UIListLayout", {
+                    Padding = UDim.new(0, UIConstants.PADDING_S),
+                    VerticalAlignment = Enum.VerticalAlignment.Center,
+                    HorizontalAlignment = Enum.HorizontalAlignment.Right,
+                    FillDirection = Enum.FillDirection.Horizontal,
+                    SortOrder = Enum.SortOrder.LayoutOrder
+                }),
+                ProfileButton = Roact.createElement(iconButtonComponent, {
+                    layoutOrder = 0,
+
+                    onClick = function() -- Line: 161, Name: onClick
+                        -- upvalues: Network (ref)
+                        Network:FireServer("ViewOwnProfile");
+                    end,
+
+                    iconImage = UIImages.PROFILE
+                })
+            });
+        else
+            v19 = nil;
+        end;
+
+        v13.ButtonsFrame = v19;
+
+        return Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 1, 0),
+            Position = UDim2.new(0, 0, 0, 0)
+        }, v13);
+    end;
+end;
+
+return RoactRodux.connect({ "platformClient" }, function(p20) -- Line: 180
+    return {
+        platformType = p20.platformClient.platformType
+    };
+end)(render);

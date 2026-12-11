@@ -1,0 +1,355 @@
+--[[
+	NOMBRE: BleedHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Blood.BleedHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TweenService = game:GetService("TweenService");
+local RunService = game:GetService("RunService");
+local CollectionService = game:GetService("CollectionService");
+local LocalPlayer = game.Players.LocalPlayer;
+local workspace_CurrentCamera = workspace.CurrentCamera;
+local CameraUtil = require(game.ReplicatedStorage.Shared.Source.Camera.CameraUtil);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local PartCache = require(game.ReplicatedStorage.Shared.Vendor.PartCache);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local WaterHandler = require(game.ReplicatedStorage.Shared.Source.Water.WaterHandler);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local CharacterConstants = require(game.ReplicatedStorage.Shared.Source.Character.CharacterConstants);
+local RunServiceUtil = require(game.ReplicatedStorage.Shared.Source.RunService.RunServiceUtil);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Sounds = Assets.Sounds;
+local u1 = { Sounds.BloodDrip, Sounds.BloodDrip2 };
+local Blood = Assets.Blood;
+local BloodTrail = Blood.Parts.BloodTrail;
+BloodTrail.CanCollide = false;
+BloodTrail.Trail.Enabled = false;
+local BloodPool = Blood.Parts.BloodPool;
+BloodPool.CanCollide = false;
+BloodPool.CanQuery = false;
+BloodPool.CanTouch = false;
+BloodPool.Anchored = true;
+local Attachment = Blood.Parts.BloodLiquidHitCloud.Attachment;
+local u2 = {};
+
+local function addBloodDripSounds(p3) -- Line: 44
+    -- upvalues: u1 (copy)
+    for i, v in pairs(u1) do
+        local v4 = v:Clone();
+        v4.Name = `BloodDrip{i}`;
+        v4.Parent = p3;
+    end;
+end;
+
+addBloodDripSounds(Attachment);
+addBloodDripSounds(BloodPool);
+local u5 = {};
+local u6 = 0;
+local u7 = PartCache.new(BloodTrail, 75);
+u7:SetCacheParent(workspace.EffectsJunk.PartCache);
+local u8 = PartCache.new(BloodPool, 300);
+u8:SetCacheParent(workspace.EffectsJunk.PartCache);
+local u9 = PartCache.new(Attachment, 100, workspace.Terrain);
+local u10 = 0;
+
+function u2.addToBloodTrailsToDetect(p11, p12, p13) -- Line: 69
+    -- upvalues: WaterHandler (copy), u5 (copy)
+    local v14 = {
+        trail = p11,
+        prevPosition = p11.Position,
+        raycastParams = p12,
+        onHit = p13
+    };
+
+    if p12.IgnoreWater or not WaterHandler.getIsBoundsIsInWaterTerrain(p11.Position, Vector3.new(0.01, 0.01, 0.01)) then
+        table.insert(u5, v14);
+
+        return;
+    end;
+
+    p13(v14, nil, {
+        Position = p11.Position,
+        Normal = p11.CFrame.UpVector,
+        Material = Enum.Material.Water
+    });
+end;
+
+function u2.getCanBleed() -- Line: 92
+    -- upvalues: RoduxStore (copy), u6 (ref), u10 (ref)
+    local settingsClient = RoduxStore.store:getState().settingsClient;
+
+    if not settingsClient.EnableBlood then
+        return;
+    end;
+
+    if u6 >= settingsClient.MaxBloodTrails then
+        return;
+    end;
+
+    if u10 < settingsClient.MaxBloodPools then
+        return true;
+    end;
+end;
+
+function u2.bleedFromPosition(p15, p16) -- Line: 108
+    -- upvalues: u2 (copy), CameraUtil (copy), workspace_CurrentCamera (copy), u7 (copy), u6 (ref), RunService (copy), u9 (copy), VisualEffectsUtil (copy), u10 (ref), u1 (copy), SoundHandler (copy), u8 (copy), TweenService (copy)
+    if not u2.getCanBleed() then
+        return;
+    end;
+
+    debug.profilebegin("bleedFromPosition");
+    local shouldCheckShouldRender = p16.shouldCheckShouldRender;
+
+    if (shouldCheckShouldRender == nil and true or shouldCheckShouldRender) and not CameraUtil.getShouldRender(workspace_CurrentCamera, p15, {
+        maxDistance = 50
+    }) then
+        debug.profileend();
+
+        return;
+    end;
+
+    local damage = p16.damage;
+    local v17 = p16.minSize or 1.25;
+    local v18 = p16.maxSize or 2.25;
+    local velocity = p16.velocity;
+
+    if not velocity then
+        local v19 = Random.new():NextNumber(-20, 20);
+        local v20 = Random.new():NextNumber(0, 24);
+        local Random_new_ret = Random.new();
+        velocity = Vector3.new(v19, v20, Random_new_ret:NextNumber(-20, 20));
+    end;
+
+    local velocityMultiplier = p16.velocityMultiplier;
+
+    if velocityMultiplier then
+        velocity = velocity * velocityMultiplier;
+    end;
+
+    local hitCallback = p16.hitCallback;
+    local u21;
+
+    if damage then
+        u21 = math.clamp(damage, 5, 35) * Random.new():NextNumber(0.025, 0.05);
+    else
+        u21 = Random.new():NextNumber(v17, v18);
+    end;
+
+    local Part = u7:GetPart();
+    Part.Velocity = velocity;
+    Part.Position = p15;
+    Part.Anchored = false;
+    Part.Trail.Enabled = true;
+    local RaycastParams_new_ret = RaycastParams.new();
+    u6 = u6 + 1;
+    u2.addToBloodTrailsToDetect(Part, RaycastParams_new_ret, function(p22: any, p23: any, p24) -- Line: 156
+        -- upvalues: u6 (ref), RunService (ref), u7 (ref), u9 (ref), VisualEffectsUtil (ref), u10 (ref), u1 (ref), SoundHandler (ref), u21 (ref), u8 (ref), TweenService (ref), hitCallback (copy)
+        u6 = u6 - 1;
+        local trail = p22.trail;
+        trail.Anchored = true;
+        task.delay(trail.Trail.Lifetime, function() -- Line: 162
+            -- upvalues: trail (copy), RunService (ref), u7 (ref)
+            trail.Trail.Enabled = false;
+            RunService.Heartbeat:Wait();
+            RunService.Heartbeat:Wait();
+            u7:ReturnPart(trail);
+        end);
+
+        if not p24 then
+            return;
+        end;
+
+        local Position = p24.Position;
+
+        if p24.Material == Enum.Material.Water then
+            local Part2 = u9:GetPart();
+            Part2.Position = Position;
+            Part2.Parent = workspace.Terrain;
+            VisualEffectsUtil.emitObject(Part2);
+            u10 = u10 + 1;
+            task.delay(2.5, function() -- Line: 187
+                -- upvalues: u10 (ref), u9 (ref), Part2 (copy)
+                u10 = u10 - 1;
+                u9:ReturnPart(Part2);
+            end);
+            local v25 = Part2[`BloodDrip{Random.new():NextInteger(1, #u1)}`];
+            SoundHandler.playSound({
+                playType = "noDestroy",
+                soundObject = v25,
+                props = {
+                    PlaybackSpeed = Random.new():NextNumber(0.8, 1.2),
+                    Volume = Random.new():NextNumber(0.1, 0.3)
+                }
+            });
+        else
+            local Normal = p24.Normal;
+            u10 = u10 + 1;
+            local math_clamp_ret = math.clamp(u21 / 4, 0.05, 0.25);
+            local Part2 = u8:GetPart();
+            Part2.Size = Vector3.new(u21 * 0.4, math_clamp_ret, u21 * 0.4);
+            Part2.CFrame = CFrame.new(Position, Position + Normal) * CFrame.Angles(-1.5707963267948966, 0, 0);
+            task.delay(10, function() -- Line: 215
+                -- upvalues: u10 (ref), u8 (ref), Part2 (copy)
+                u10 = u10 - 1;
+                u8:ReturnPart(Part2);
+            end);
+            TweenService:Create(Part2, TweenInfo.new(Random.new():NextNumber(1.2, 1.8), Enum.EasingStyle.Linear, Enum.EasingDirection.Out), {
+                Size = Vector3.new(u21, 0.05, u21)
+            }):Play();
+            local v26 = Part2[`BloodDrip{Random.new():NextInteger(1, #u1)}`];
+            SoundHandler.playSound({
+                playType = "noDestroy",
+                soundObject = v26,
+                props = {
+                    PlaybackSpeed = Random.new():NextNumber(0.8, 1.2),
+                    Volume = Random.new():NextNumber(0.1, 0.3)
+                }
+            });
+        end;
+
+        if hitCallback then
+            hitCallback(p24);
+        end;
+    end);
+    debug.profileend();
+end;
+
+function u2.bleedFromCharacterPart(p27, p28, p29, p30) -- Line: 250
+    -- upvalues: LocalPlayer (copy), u2 (copy)
+    debug.profilebegin("bleedFromCharacterPart");
+    local v31 = nil;
+
+    if p28 then
+        if p27.Parent and p28.Parent then
+            v31 = p28.CFrame;
+        else
+            local RagdollClone = p27:FindFirstChild("RagdollClone");
+
+            if RagdollClone then
+                local Value = RagdollClone.Value;
+
+                if Value then
+                    local v32 = Value:FindFirstChild(p28.Name);
+
+                    if v32 then
+                        v31 = v32.CFrame;
+                    end;
+                end;
+            end;
+        end;
+    end;
+
+    if v31 then
+        local v33;
+
+        if p29 then
+            v33 = v31:ToWorldSpace(p29).Position;
+        else
+            v33 = v31.Position;
+        end;
+
+        if p30.shouldCheckShouldRender == nil and p27 == LocalPlayer.Character then
+            p30.shouldCheckShouldRender = false;
+        end;
+
+        u2.bleedFromPosition(v33, p30);
+    end;
+
+    debug.profileend();
+end;
+
+local function onSingleBloodTrailToDetectHit(p34, p35, p36) -- Line: 290
+    -- upvalues: u5 (copy)
+    u5[p34] = nil;
+    local onHit = p35.onHit;
+
+    if onHit then
+        onHit(p35, p34, p36);
+    end;
+end;
+
+local u37 = 0;
+local u38 = nil;
+
+local function detectBloodTrails() -- Line: 301
+    -- upvalues: u37 (ref), u5 (copy), u38 (ref)
+    debug.profilebegin("heartbeat_detectBloodTrails");
+
+    if tick() - u37 < 0.1 then
+        return;
+    end;
+
+    if next(u5) then
+        for i, v in pairs(u5) do
+            local trail = v.trail;
+
+            if trail and trail.Parent then
+                local startTick = v.startTick;
+
+                if not startTick then
+                    startTick = tick();
+                    v.startTick = startTick;
+                end;
+
+                if tick() - startTick >= 4 then
+                    u5[i] = nil;
+                    local onHit = v.onHit;
+
+                    if onHit then
+                        onHit(v, i, nil);
+                    end;
+                else
+                    local v39 = v.prevPosition or trail.Position;
+                    local raycastParams = v.raycastParams;
+                    raycastParams.ExcludeInstances = u38;
+                    local v40 = workspace:Raycast(v39, trail.Position - v39, raycastParams);
+
+                    if v40 and v40.Instance.Anchored then
+                        u5[i] = nil;
+                        local onHit = v.onHit;
+
+                        if onHit then
+                            onHit(v, i, v40);
+                        end;
+                    else
+                        v.prevPosition = trail.Position;
+                    end;
+                end;
+            else
+                u5[i] = nil;
+                local onHit = v.onHit;
+
+                if onHit then
+                    onHit(v, i, nil);
+                end;
+            end;
+        end;
+    end;
+
+    u37 = tick();
+    debug.profileend();
+end;
+
+function u2._startModule() -- Line: 347
+    -- upvalues: RunServiceUtil (copy), u38 (ref), CollectionService (copy), CharacterConstants (copy), RunService (copy), detectBloodTrails (copy), Network (copy), u2 (copy)
+    RunServiceUtil.bindCallbackToLoop(5, function() -- Line: 348
+        -- upvalues: u38 (ref), CollectionService (ref), CharacterConstants (ref)
+        u38 = CollectionService:GetTagged("RANGED_CASTER_IGNORE_LIST");
+
+        for _, v in pairs(CharacterConstants.CHARACTER_FOLDERS) do
+            table.insert(u38, v);
+        end;
+    end, nil, true);
+    RunService.Heartbeat:Connect(detectBloodTrails);
+    Network:BindEvents({
+        BleedFromPosition = u2.bleedFromPosition,
+        BleedFromCharacterPart = u2.bleedFromCharacterPart
+    });
+end;
+
+return u2;

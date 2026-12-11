@@ -1,0 +1,16 @@
+--[[
+	NOMBRE: BossAbilities
+	RUTA:   ReplicatedStorage.CmdrClient.Types.BossAbilities
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:36
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function(p1) -- Line: 1
+    p1:RegisterType("bossAbility", p1.Cmdr.Util.MakeEnumType(
+        "BossAbility",
+        { "Idle", "Move", "Stomp", "Punches", "HeavyPunch", "Scream", "Breath", "GiftBarrage", "IceBarrage", "SummonElves", "Snowstorm", "MegaBreath", "MegaStomp", "Death", "SecondPhase", "ReindeerTrample" }
+    ));
+end;

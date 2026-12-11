@@ -1,0 +1,367 @@
+--[[
+	NOMBRE: BlackholeHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Blackhole.BlackholeHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+local ExplosionHandlerClient = require(game.ReplicatedStorage.Client.Source.Explosion.ExplosionHandlerClient);
+local FOVHandlerClient = require(game.ReplicatedStorage.Client.Source.FOV.FOVHandlerClient);
+local BlackholeConstants = require(game.ReplicatedStorage.Shared.Source.Blackhole.BlackholeConstants);
+local UITransitionsHandlerClient = require(game.ReplicatedStorage.Client.Source.UI.UITransitionsHandlerClient);
+local lerp = require(game.ReplicatedStorage.Shared.Vendor.lerp);
+local SoundEffectsHandlerClient = require(game.ReplicatedStorage.Client.Source.Sound.SoundEffectsHandlerClient);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local CoreGuiHandlerClient = require(game.ReplicatedStorage.Client.Source.CoreGui.CoreGuiHandlerClient);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Blackhole = game.ReplicatedStorage.Shared.Assets.Disasters.Blackhole;
+local v1 = {};
+local u2 = false;
+local u3 = Maid.createStateToggler();
+
+local function onBlackholeIsSuckingChanged(p4) -- Line: 24
+    -- upvalues: u3 (copy), RoduxStore (copy), Blackhole (copy), VisualEffectsUtil (copy), VFXClient (copy), FOVHandlerClient (copy), BlackholeConstants (copy), CoreGuiHandlerClient (copy), SoundEffectsHandlerClient (copy), u2 (ref), RunService (copy), lerp (copy), UITransitionsHandlerClient (copy), ExplosionHandlerClient (copy)
+    if p4 then
+        u3:create(function(p5) -- Line: 26
+            -- upvalues: RoduxStore (ref), Blackhole (ref), VisualEffectsUtil (ref), VFXClient (ref), FOVHandlerClient (ref), BlackholeConstants (ref), CoreGuiHandlerClient (ref), SoundEffectsHandlerClient (ref), u2 (ref), RunService (ref), lerp (ref), UITransitionsHandlerClient (ref), ExplosionHandlerClient (ref)
+            local blackholePart = RoduxStore.store:getState().blackhole.blackholePart;
+            local suckingAmbienceSound = RoduxStore.store:getState().blackhole.suckingAmbienceSound;
+            local suckStartServerTime = RoduxStore.store:getState().blackhole.suckStartServerTime;
+            local u6 = Blackhole.CameraDebrisPart:Clone();
+            p5:GiveTask(u6);
+            u6.CanCollide = false;
+            u6.Anchored = true;
+            u6.Parent = workspace.EffectsJunk;
+
+            for _, child in pairs(u6:GetChildren()) do
+                if child:IsA("ParticleEmitter") then
+                    VisualEffectsUtil.emit(child, 25);
+                end;
+            end;
+
+            VFXClient.runEffect("LookAtPosition", {
+                {
+                    duration = 0.25,
+
+                    getPosition = function() -- Line: 43, Name: getPosition
+                        -- upvalues: blackholePart (copy)
+                        return blackholePart.Position;
+                    end
+                }
+            });
+            local ValueContainerByName = FOVHandlerClient.getValueContainerByName("blackhole");
+            p5:GiveTask(function() -- Line: 50
+                -- upvalues: ValueContainerByName (copy)
+                ValueContainerByName:setBaseValue(1);
+            end);
+            VFXClient.runEffect("CameraShakeOnce", {
+                {
+                    magnitude = 60,
+                    roughness = 100,
+                    fadeOutTime = 4,
+                    fadeInTime = BlackholeConstants.SUCKING_DURATION
+                }
+            });
+            CoreGuiHandlerClient.toggleResetButton(false);
+            p5:GiveTask(function() -- Line: 64
+                -- upvalues: CoreGuiHandlerClient (ref)
+                CoreGuiHandlerClient.toggleResetButton(true);
+            end);
+            SoundEffectsHandlerClient.registerEffectMutatorCallback("blackhole", 100, function(p7, p8) -- Line: 68
+                -- upvalues: u2 (ref)
+                local equalizer = p7.equalizer;
+                local v9;
+
+                if u2 then
+                    p8.AmbientReverb = Enum.ReverbType.UnderWater;
+                    v9 = -25;
+                else
+                    v9 = 0;
+                end;
+
+                equalizer.HighGain = math.min(equalizer.HighGain, v9);
+                equalizer.MidGain = math.min(equalizer.MidGain, v9);
+            end);
+            p5:GiveTask(function() -- Line: 80
+                -- upvalues: SoundEffectsHandlerClient (ref)
+                SoundEffectsHandlerClient.removeEffectMutatorCallback("blackhole");
+            end);
+            local u10 = false;
+            local u11 = 0;
+            local u12 = 0;
+            p5:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 87
+                -- upvalues: suckStartServerTime (copy), BlackholeConstants (ref), ValueContainerByName (copy), u6 (copy), lerp (ref), u11 (ref), VFXClient (ref), u12 (ref), u2 (ref), u10 (ref), UITransitionsHandlerClient (ref)
+                debug.profilebegin("heartbeat_blackholeHandlerClient");
+                local v13 = workspace:GetServerTimeNow() - suckStartServerTime;
+                local v14 = v13 / BlackholeConstants.SUCKING_DURATION;
+                local v15 = BlackholeConstants.SUCKING_DURATION - v13;
+                ValueContainerByName:setBaseValue(1 + v14 * 4);
+                u6.CFrame = workspace.CurrentCamera.CFrame;
+
+                for _, child in pairs(u6:GetChildren()) do
+                    if child:IsA("ParticleEmitter") then
+                        child.Rate = 100 + v14 * 800;
+                    end;
+                end;
+
+                if lerp(0.4, 0.2, v14) <= tick() - u11 then
+                    u11 = tick();
+                    VFXClient.runEffect("ScreenGlitch", {});
+                end;
+
+                local v16 = lerp(0.4, 0.1, v14);
+
+                if v16 <= tick() - u12 then
+                    u12 = tick();
+                    u2 = true;
+                end;
+
+                if u2 and tick() - u12 >= math.min(v16 / 2, 0.1) then
+                    u2 = false;
+                end;
+
+                if not u10 and v15 <= 4 then
+                    u10 = true;
+                    UITransitionsHandlerClient.createFlashEffect({
+                        initialTransparency = 1,
+                        fadeInTime = 4,
+                        fadeDelay = 1.5,
+                        fadeTime = 6
+                    });
+                end;
+
+                debug.profileend();
+            end));
+            p5:GiveTask(function() -- Line: 136
+                -- upvalues: u2 (ref)
+                u2 = false;
+            end);
+            p5:GiveTask(RunService.RenderStepped:Connect(function() -- Line: 140
+                -- upvalues: suckStartServerTime (copy), BlackholeConstants (ref)
+                debug.profilebegin("renderStepped_blackholeHandlerClient");
+                local v17 = (workspace:GetServerTimeNow() - suckStartServerTime) / BlackholeConstants.SUCKING_DURATION;
+                local v18 = v17 * 0.25;
+                local v19 = 1 - v17 + Random.new():NextNumber(-v18, v18);
+                local math_max_ret = math.max(v19, 0);
+                local v20 = 1 - v17 + Random.new():NextNumber(-v18, v18);
+                local math_max_ret2 = math.max(v20, 0);
+                local workspace_CurrentCamera = workspace.CurrentCamera;
+                workspace_CurrentCamera.CFrame = workspace_CurrentCamera.CFrame * CFrame.new(0, 0, 0, math_max_ret2, 0, 0, 0, math_max_ret, 0, 0, 0, 1);
+                debug.profileend();
+            end));
+            p5:GiveTask(function() -- Line: 155
+                -- upvalues: VisualEffectsUtil (ref), u6 (copy)
+                VisualEffectsUtil.destroyPartWithLifetimeInstances(u6);
+            end);
+            ExplosionHandlerClient.createExplosionDistanceEffects(0, 10000, 10000, suckingAmbienceSound, {
+                removeInMenu = false,
+                includeColorCorrectionBrightness = true,
+                includeFOV = true
+            });
+        end);
+
+        return;
+    end;
+
+    u3:destroy();
+end;
+
+local function onCharacterAdded(p21, p22) -- Line: 170
+    -- upvalues: Maid (copy), RunService (copy), RoduxStore (copy)
+    local u23 = p22(p21);
+    local HumanoidRootPart = p21:WaitForChild("HumanoidRootPart");
+
+    local function onIsInGalaxyChanged(p24) -- Line: 175
+        -- upvalues: Maid (ref), u23 (copy), HumanoidRootPart (copy), RunService (ref), RoduxStore (ref)
+        debug.profilebegin("heartbeat_blackholeHandlerClient_2");
+
+        if p24 then
+            local v25 = Maid.new();
+            u23.isInGalaxyMaid = v25;
+            local Attachment = Instance.new("Attachment");
+            v25:GiveTask(Attachment);
+            Attachment.Parent = HumanoidRootPart;
+            local LinearVelocity = Instance.new("LinearVelocity");
+            LinearVelocity.VelocityConstraintMode = Enum.VelocityConstraintMode.Vector;
+            LinearVelocity.Attachment0 = Attachment;
+            LinearVelocity.MaxForce = 1000;
+            LinearVelocity.Parent = Attachment;
+            v25:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 192
+                -- upvalues: LinearVelocity (copy)
+                LinearVelocity.VectorVelocity = workspace.CurrentCamera.CFrame.LookVector * 33;
+            end));
+            v25:GiveTask(RoduxStore.store:listenToKey("blackhole", function(p26) -- Line: 196
+                return p26.blackhole.isInGalaxy;
+            end, function() -- Line: 198
+                -- upvalues: u23 (ref)
+                u23.isInGalaxyMaid = nil;
+            end));
+        end;
+
+        debug.profileend();
+    end;
+
+    onIsInGalaxyChanged(RoduxStore.store:getState().blackhole.isInGalaxy);
+    u23:GiveTask(RoduxStore.store:listenToKey("blackhole", function(p27) -- Line: 208
+        return p27.blackhole.isInGalaxy;
+    end, onIsInGalaxyChanged));
+end;
+
+function v1._startModule() -- Line: 213
+    -- upvalues: RoduxStore (copy), u3 (copy), Blackhole (copy), VisualEffectsUtil (copy), VFXClient (copy), FOVHandlerClient (copy), BlackholeConstants (copy), CoreGuiHandlerClient (copy), SoundEffectsHandlerClient (copy), u2 (ref), RunService (copy), lerp (copy), UITransitionsHandlerClient (copy), ExplosionHandlerClient (copy), CharacterUtil (copy), onCharacterAdded (copy), onBlackholeIsSuckingChanged (copy)
+    if RoduxStore.store:getState().blackhole.isSucking then
+        u3:create(function(p28) -- Line: 26
+            -- upvalues: RoduxStore (ref), Blackhole (ref), VisualEffectsUtil (ref), VFXClient (ref), FOVHandlerClient (ref), BlackholeConstants (ref), CoreGuiHandlerClient (ref), SoundEffectsHandlerClient (ref), u2 (ref), RunService (ref), lerp (ref), UITransitionsHandlerClient (ref), ExplosionHandlerClient (ref)
+            local blackholePart = RoduxStore.store:getState().blackhole.blackholePart;
+            local suckingAmbienceSound = RoduxStore.store:getState().blackhole.suckingAmbienceSound;
+            local suckStartServerTime = RoduxStore.store:getState().blackhole.suckStartServerTime;
+            local u29 = Blackhole.CameraDebrisPart:Clone();
+            p28:GiveTask(u29);
+            u29.CanCollide = false;
+            u29.Anchored = true;
+            u29.Parent = workspace.EffectsJunk;
+
+            for _, child in pairs(u29:GetChildren()) do
+                if child:IsA("ParticleEmitter") then
+                    VisualEffectsUtil.emit(child, 25);
+                end;
+            end;
+
+            VFXClient.runEffect("LookAtPosition", {
+                {
+                    duration = 0.25,
+
+                    getPosition = function() -- Line: 43, Name: getPosition
+                        -- upvalues: blackholePart (copy)
+                        return blackholePart.Position;
+                    end
+                }
+            });
+            local ValueContainerByName = FOVHandlerClient.getValueContainerByName("blackhole");
+            p28:GiveTask(function() -- Line: 50
+                -- upvalues: ValueContainerByName (copy)
+                ValueContainerByName:setBaseValue(1);
+            end);
+            VFXClient.runEffect("CameraShakeOnce", {
+                {
+                    magnitude = 60,
+                    roughness = 100,
+                    fadeOutTime = 4,
+                    fadeInTime = BlackholeConstants.SUCKING_DURATION
+                }
+            });
+            CoreGuiHandlerClient.toggleResetButton(false);
+            p28:GiveTask(function() -- Line: 64
+                -- upvalues: CoreGuiHandlerClient (ref)
+                CoreGuiHandlerClient.toggleResetButton(true);
+            end);
+            SoundEffectsHandlerClient.registerEffectMutatorCallback("blackhole", 100, function(p30, p31) -- Line: 68
+                -- upvalues: u2 (ref)
+                local equalizer = p30.equalizer;
+                local v32;
+
+                if u2 then
+                    p31.AmbientReverb = Enum.ReverbType.UnderWater;
+                    v32 = -25;
+                else
+                    v32 = 0;
+                end;
+
+                equalizer.HighGain = math.min(equalizer.HighGain, v32);
+                equalizer.MidGain = math.min(equalizer.MidGain, v32);
+            end);
+            p28:GiveTask(function() -- Line: 80
+                -- upvalues: SoundEffectsHandlerClient (ref)
+                SoundEffectsHandlerClient.removeEffectMutatorCallback("blackhole");
+            end);
+            local u33 = false;
+            local u34 = 0;
+            local u35 = 0;
+            p28:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 87
+                -- upvalues: suckStartServerTime (copy), BlackholeConstants (ref), ValueContainerByName (copy), u29 (copy), lerp (ref), u34 (ref), VFXClient (ref), u35 (ref), u2 (ref), u33 (ref), UITransitionsHandlerClient (ref)
+                debug.profilebegin("heartbeat_blackholeHandlerClient");
+                local v36 = workspace:GetServerTimeNow() - suckStartServerTime;
+                local v37 = v36 / BlackholeConstants.SUCKING_DURATION;
+                local v38 = BlackholeConstants.SUCKING_DURATION - v36;
+                ValueContainerByName:setBaseValue(1 + v37 * 4);
+                u29.CFrame = workspace.CurrentCamera.CFrame;
+
+                for _, child in pairs(u29:GetChildren()) do
+                    if child:IsA("ParticleEmitter") then
+                        child.Rate = 100 + v37 * 800;
+                    end;
+                end;
+
+                if lerp(0.4, 0.2, v37) <= tick() - u34 then
+                    u34 = tick();
+                    VFXClient.runEffect("ScreenGlitch", {});
+                end;
+
+                local v39 = lerp(0.4, 0.1, v37);
+
+                if v39 <= tick() - u35 then
+                    u35 = tick();
+                    u2 = true;
+                end;
+
+                if u2 and tick() - u35 >= math.min(v39 / 2, 0.1) then
+                    u2 = false;
+                end;
+
+                if not u33 and v38 <= 4 then
+                    u33 = true;
+                    UITransitionsHandlerClient.createFlashEffect({
+                        initialTransparency = 1,
+                        fadeInTime = 4,
+                        fadeDelay = 1.5,
+                        fadeTime = 6
+                    });
+                end;
+
+                debug.profileend();
+            end));
+            p28:GiveTask(function() -- Line: 136
+                -- upvalues: u2 (ref)
+                u2 = false;
+            end);
+            p28:GiveTask(RunService.RenderStepped:Connect(function() -- Line: 140
+                -- upvalues: suckStartServerTime (copy), BlackholeConstants (ref)
+                debug.profilebegin("renderStepped_blackholeHandlerClient");
+                local v40 = (workspace:GetServerTimeNow() - suckStartServerTime) / BlackholeConstants.SUCKING_DURATION;
+                local v41 = v40 * 0.25;
+                local v42 = 1 - v40 + Random.new():NextNumber(-v41, v41);
+                local math_max_ret = math.max(v42, 0);
+                local v43 = 1 - v40 + Random.new():NextNumber(-v41, v41);
+                local math_max_ret2 = math.max(v43, 0);
+                local workspace_CurrentCamera = workspace.CurrentCamera;
+                workspace_CurrentCamera.CFrame = workspace_CurrentCamera.CFrame * CFrame.new(0, 0, 0, math_max_ret2, 0, 0, 0, math_max_ret, 0, 0, 0, 1);
+                debug.profileend();
+            end));
+            p28:GiveTask(function() -- Line: 155
+                -- upvalues: VisualEffectsUtil (ref), u29 (copy)
+                VisualEffectsUtil.destroyPartWithLifetimeInstances(u29);
+            end);
+            ExplosionHandlerClient.createExplosionDistanceEffects(0, 10000, 10000, suckingAmbienceSound, {
+                removeInMenu = false,
+                includeColorCorrectionBrightness = true,
+                includeFOV = true
+            });
+        end);
+    else
+        u3:destroy();
+    end;
+
+    CharacterUtil.hookPlayerCharacterAdded(nil, onCharacterAdded);
+    RoduxStore.store:listenToKey("blackhole", function(p44) -- Line: 218
+        return p44.blackhole.isSucking;
+    end, onBlackholeIsSuckingChanged);
+end;
+
+return v1;

@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: Boss
+	RUTA:   ReplicatedStorage.Shared.Source.Obtain.ObtainSourceConfigs.Configs.Boss
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:03
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Debug",
+
+        generateSourceInfo = function() -- Line: 5, Name: generateSourceInfo
+            return {};
+        end,
+
+        remove = function() -- Line: 9, Name: remove
+        end
+    };
+end;

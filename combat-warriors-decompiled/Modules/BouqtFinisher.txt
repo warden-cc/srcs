@@ -1,0 +1,97 @@
+--[[
+	NOMBRE: BouqtFinisher
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.Bouqt.BouqtFinisher
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = InstanceDict.new();
+local Bouqt = ReplicatedStorage.Shared.Assets.Melee.Bouqt;
+local VFX = Bouqt.VFX;
+
+return {
+    start = function(p2, p3, p4, p5) -- Line: 14, Name: start
+        -- upvalues: u1 (copy), SoundHandler (copy), Bouqt (copy)
+        if u1:getValue(p3) then
+            return;
+        end;
+
+        local v6 = {
+            tool = p4,
+            character = p5
+        };
+        local v7 = u1:addKey(p3, p4, v6);
+        v6.maid = v7;
+        v7:GiveTask(SoundHandler.playSound({
+            soundObject = Bouqt.Sounds.Fk,
+            parent = v6.tool.Contents.Handle
+        }));
+    end,
+
+    destroy = function(p8, p9) -- Line: 33, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p9);
+    end,
+
+    Event1 = function(p10, p11) -- Line: 37, Name: Event1
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), VFX (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p11);
+
+        if not Value then
+            return;
+        end;
+
+        local model = VisualEffectsUtil.rigVFX(Value.character.PrimaryPart, VFX.Finisher.Startup1, {
+            offsetCFrame = CFrame.new(0.250976562, 0.349575281, 2.37356949, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+            destroyCameraShake = not Value.isLocalPlayer
+        }).model;
+        ForgeVFX.emit(model).Finished:andThen(function() -- Line: 48
+            -- upvalues: model (copy)
+            model:Destroy();
+        end);
+    end,
+
+    Event2 = function(p12, p13) -- Line: 53, Name: Event2
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), VFX (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p13);
+
+        if not Value then
+            return;
+        end;
+
+        local model = VisualEffectsUtil.rigVFX(Value.character.PrimaryPart, VFX.Finisher.MegaSlash.MegaSlash, {
+            offsetCFrame = CFrame.new(
+                1.45315552,
+                -2.84351873,
+                -3.30789471,
+                -1.00000036,
+                -1.11758709e-8,
+                0,
+                0,
+                -0,
+                -1,
+                -1.11758709e-8,
+                -1.00000036,
+                0
+            ),
+            destroyCameraShake = not Value.isLocalPlayer
+        }).model;
+        local model2 = VisualEffectsUtil.rigVFX(Value.character.PrimaryPart, VFX.Finisher.MegaSlash.EtherealGrace, {
+            offsetCFrame = CFrame.new(-0.391387939, -1.01130104, 0.0852451324, 0, 1, 0, -1.00000381, 0, 0, 0, 0, 1.00000381),
+            destroyCameraShake = not Value.isLocalPlayer
+        }).model;
+        ForgeVFX.emit(model, model2).Finished:andThen(function() -- Line: 69
+            -- upvalues: model (copy), model2 (copy)
+            model:Destroy();
+            model2:Destroy();
+        end);
+    end
+};

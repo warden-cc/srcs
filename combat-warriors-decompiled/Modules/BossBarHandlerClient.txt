@@ -1,0 +1,43 @@
+--[[
+	NOMBRE: BossBarHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.BossIndicator.BossBarHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Signal = require(ReplicatedStorage.Packages.Signal);
+local BossBarObject = require(ReplicatedStorage.Client.Source.BossIndicator.BossBarObject);
+local NpcHandler = require(ReplicatedStorage.Shared.Source.NPC.NpcHandler);
+local NpcUtil = require(ReplicatedStorage.Shared.Source.NPC.NpcUtil);
+local u1 = {};
+local u2 = {
+    onBossBarCreated = Signal.new(),
+    onBossBarRemoved = Signal.new()
+};
+
+function u2._startModule() -- Line: 15
+    -- upvalues: NpcHandler (copy), NpcUtil (copy), BossBarObject (copy), u1 (copy), u2 (copy)
+    NpcHandler.onNpcAdded:Connect(function(p3) -- Line: 16
+        -- upvalues: NpcUtil (ref), BossBarObject (ref), u1 (ref), u2 (ref)
+        if not NpcUtil.getConfiguration(p3.type).bossBarVisible then
+            return;
+        end;
+
+        local u4 = BossBarObject.new(p3);
+        table.insert(u1, u4);
+        u2.onBossBarCreated:Fire(u4);
+        p3.maid:GiveTask(function() -- Line: 29
+            -- upvalues: u1 (ref), u4 (copy), u2 (ref)
+            if table.find(u1, u4) then
+                table.remove(u1, u4);
+                u2.onBossBarRemoved:Fire(u4);
+            end;
+        end);
+    end);
+end;
+
+return u2;

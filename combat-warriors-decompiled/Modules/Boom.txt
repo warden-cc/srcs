@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: Boom
+	RUTA:   ReplicatedStorage.Shared.Source.EmoteIcon.EmoteIconConfigs.Configs.Boom
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:54
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Boom",
+        rarity = "rare",
+        image = "rbxassetid://11467092560",
+        imageScale = 2
+    };
+end;

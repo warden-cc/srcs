@@ -1,0 +1,13 @@
+--[[
+	NOMBRE: BossManagementAction
+	RUTA:   ReplicatedStorage.CmdrClient.Types.BossManagementAction
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:36
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function(p1) -- Line: 1
+    p1:RegisterType("bossManagementAction", p1.Cmdr.Util.MakeEnumType("BossManagementAction", { "disable", "enable", "ability", "spawn" }));
+end;

@@ -1,0 +1,196 @@
+--[[
+	NOMBRE: BloodHit
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Blood.BloodHit
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:13
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local workspace_CurrentCamera = workspace.CurrentCamera;
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local CameraUtil = require(game.ReplicatedStorage.Shared.Source.Camera.CameraUtil);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Blood = Assets.Blood;
+local u1 = {};
+local u2 = nil;
+(function(p3) -- Line: 14, Name: setEffectTemplate
+    -- upvalues: u2 (ref), u1 (ref)
+    if u2 == p3 then
+        return;
+    end;
+
+    for _, v in u1 do
+        v:Destroy();
+    end;
+
+    u1 = {};
+    u2 = p3;
+    u2.CanCollide = false;
+    u2.CanQuery = false;
+    u2.CanTouch = false;
+    u2.Anchored = true;
+end)(Blood.Parts.BloodHit);
+local u4 = {};
+local Attachment = Blood.Parts.SlashLineAttachmentPart.Attachment;
+local u5 = Assets.Cosmetics.Bundles.ArmorHitSparks.Attachment:Clone();
+u5.Name = "ArmorHitSparksAttachment";
+u5.Parent = workspace.Terrain;
+local Children = Assets.Cosmetics.Bundles.MetalHitSounds:GetChildren();
+
+return {
+    start = function(p6, p7) -- Line: 42, Name: start
+        -- upvalues: CameraUtil (copy), workspace_CurrentCamera (copy), u1 (ref), u2 (ref), VisualEffectsUtil (copy), u5 (copy), SoundHandler (copy), TableUtil (copy), Children (copy), u4 (copy), Attachment (copy)
+        local cframe = p7.cframe;
+        local shouldCheckShouldRender = p7.shouldCheckShouldRender;
+
+        if (shouldCheckShouldRender == nil and true or shouldCheckShouldRender) and not CameraUtil.getShouldRender(workspace_CurrentCamera, cframe.Position, {
+            maxDistance = 50
+        }) then
+            return;
+        end;
+
+        local customHitVfxName = p7.customHitVfxName;
+
+        if customHitVfxName then
+            p6.runEffect(customHitVfxName, { cframe });
+        end;
+
+        local speedMultiplierMultiplier = p7.speedMultiplierMultiplier;
+        local damage = p7.damage;
+        local hitPart = p7.hitPart;
+        local v8 = damage and math.clamp(damage / 28, p7.lowestMultiplier or 0.75, p7.highestMultiplier or 1.5) or 1;
+        local v9;
+
+        if v8 > 1 then
+            v9 = 1 + v8 * 0.5;
+        else
+            v9 = 0.5 + v8 * 0.5;
+        end;
+
+        if speedMultiplierMultiplier then
+            v9 = v9 * speedMultiplierMultiplier;
+        end;
+
+        local v10 = not speedMultiplierMultiplier;
+        local v11;
+
+        if v10 then
+            v11 = u1[v8];
+        else
+            v11 = nil;
+        end;
+
+        local v12 = v11 or u2:Clone();
+
+        if v10 and not v11 then
+            u1[v8] = v12;
+            v12.Size = v12.Size * v8;
+        end;
+
+        v12.Position = cframe.Position;
+        local EmitCountOptimizeMult = VisualEffectsUtil.getEmitCountOptimizeMult(v12);
+
+        if hitPart then
+            local v13 = false;
+
+            for _, child in pairs(hitPart:GetChildren()) do
+                if child:GetAttribute("BundleId") then
+                    local BundlePieceConfig = child:FindFirstChild("BundlePieceConfig");
+
+                    if require(BundlePieceConfig).isMetal then
+                        v13 = true;
+                        break;
+                    end;
+                end;
+            end;
+
+            if v13 then
+                u5.WorldCFrame = cframe;
+
+                for _, child in u5:GetChildren() do
+                    VisualEffectsUtil.emit(child, child:GetAttribute("EmitCount") * v8 * EmitCountOptimizeMult);
+                end;
+
+                SoundHandler.playSound({
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children),
+                    parent = u5
+                });
+            end;
+        end;
+
+        local swingDir = p7.swingDir;
+
+        if swingDir then
+            local v14 = u4[v8];
+            local v15 = v14 or Attachment:Clone();
+
+            if not v14 then
+                u4[v8] = v15;
+            end;
+
+            v15.Parent = workspace.Terrain;
+            v15.WorldCFrame = CFrame.lookAt(cframe.Position, cframe.Position + swingDir);
+
+            for _, child in pairs(v15:GetChildren()) do
+                local v16;
+
+                if v14 then
+                    v16 = child;
+                else
+                    v16 = child;
+                    local v17 = {};
+
+                    for _, v in pairs(child.Size.Keypoints) do
+                        local NumberSequenceKeypoint_new_ret = NumberSequenceKeypoint.new(v.Time, v.Value * v8, v.Envelope);
+                        table.insert(v17, NumberSequenceKeypoint_new_ret);
+                    end;
+
+                    v16.Size = NumberSequence.new(v17);
+                    v16.Lifetime = NumberRange.new(v16.Lifetime.Min * v8, v16.Lifetime.Max * v8);
+                end;
+
+                VisualEffectsUtil.emit(v16, 2);
+            end;
+        end;
+
+        local v18 = not v11 and v8 ~= 1;
+
+        for _, descendant in pairs(v12:GetDescendants()) do
+            if descendant:IsA("ParticleEmitter") then
+                local v19;
+
+                if v18 then
+                    v19 = descendant;
+                    local v20 = {};
+
+                    for _, v in pairs(descendant.Size.Keypoints) do
+                        local NumberSequenceKeypoint_new = NumberSequenceKeypoint.new;
+                        local Time = v.Time;
+                        local v21 = v.Value * math.max(v8, 1);
+                        local v22 = v.Envelope * math.max(v8, 1);
+                        table.insert(v20, NumberSequenceKeypoint_new(Time, v21, v22));
+                    end;
+
+                    v19.Size = NumberSequence.new(v20);
+                    v19.Speed = NumberRange.new(v19.Speed.Min * v9, v19.Speed.Max * v9);
+                    v19.Drag = v19.Drag * v9;
+
+                    if v8 < 1 then
+                        v19:SetAttribute("EmitCount", v19:GetAttribute("EmitCount") * v8);
+                    end;
+                else
+                    v19 = descendant;
+                end;
+
+                local Attribute = v19:GetAttribute("EmitCount");
+                VisualEffectsUtil.emit(v19, Attribute * EmitCountOptimizeMult);
+            end;
+        end;
+
+        v12.Parent = workspace.EffectsJunk;
+    end
+};

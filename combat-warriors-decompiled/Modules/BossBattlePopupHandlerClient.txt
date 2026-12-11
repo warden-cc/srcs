@@ -1,0 +1,180 @@
+--[[
+	NOMBRE: BossBattlePopupHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Winter2025Event.BossBattlePopupHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:18
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local RunService = game:GetService("RunService");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local NumberUtil = require(ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local Button = require(ReplicatedStorage.Client.Source.Interface.Components.Button);
+local ToolTip = require(ReplicatedStorage.Client.Source.Interface.Components.ToolTip);
+local StateHandlerClient = require(ReplicatedStorage.Client.Source.State.StateHandlerClient);
+local ToastNotificationActionsClient = require(ReplicatedStorage.Client.Source.ToastNotification.ToastNotificationActionsClient);
+local Charm = require(ReplicatedStorage.Packages.Charm);
+local Globals = require(ReplicatedStorage.Shared.Source.Globals);
+local PartyHandler = require(ReplicatedStorage.Shared.Source.Party.PartyHandler);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local LocalFlags = require(ReplicatedStorage.Shared.Source.LocalFlag.LocalFlags);
+local StateHandler = require(ReplicatedStorage.Shared.Source.State.StateHandler);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Network = require(ReplicatedStorage.Shared.Vendor.Network);
+local u1 = ReplicatedStorage.Shared.Assets.Winter2025.BossBattlePopup:Clone();
+local PartyList = u1.Content.PartyList;
+local PartyMember = PartyList.Contents.PartyMember;
+local u2 = Charm.atom(false);
+local u3 = nil;
+local DateTime_fromUniversalTime_ret = DateTime.fromUniversalTime(2025, 12, 31, 0);
+local u4 = {
+    effects = {},
+
+    enable = function() -- Line: 32, Name: enable
+        -- upvalues: u2 (copy)
+        u2(true);
+    end,
+
+    disable = function() -- Line: 36, Name: disable
+        -- upvalues: u2 (copy)
+        u2(false);
+    end,
+
+    toggle = function() -- Line: 40, Name: toggle
+        -- upvalues: u2 (copy)
+        u2(not u2());
+    end
+};
+
+function u4.effects.partyList(p5) -- Line: 44
+    -- upvalues: u3 (ref), PartyList (copy), PartyMember (copy), u1 (copy)
+    local v6 = u3();
+    PartyList.Visible = v6 ~= nil;
+
+    if v6 then
+        for _, v in v6.members do
+            local v7 = PartyMember:Clone();
+            p5:GiveTask(v7);
+            v7.DisplayName.Text = v.DisplayName;
+            v7.UserName.Text = "@" .. v.Name;
+            v7.Avatar.Image = `rbxthumb://type=AvatarHeadShot&id={v.UserId}&w=352&h=352`;
+            v7.Visible = true;
+            v7.Parent = u1.Content.PartyList.Contents;
+        end;
+    end;
+end;
+
+function u4.effects.buttons(p8) -- Line: 62
+    -- upvalues: StateHandlerClient (copy), Button (copy), u1 (copy), u3 (ref), Network (copy), Players (copy), RoduxStore (copy), ToastNotificationActionsClient (copy), u4 (copy), Charm (copy)
+    local SessionStore = StateHandlerClient.getSessionStore();
+    local u12 = Button.wrap(u1.Content.Actions.Primary, function(p9: userdata) -- Line: 65
+        -- upvalues: u3 (ref), Network (ref), Players (ref), RoduxStore (ref), ToastNotificationActionsClient (ref)
+        if not u3() then
+            Network:InvokeServer("CreateWinterParty");
+
+            return;
+        end;
+
+        local v10, v11 = Network:InvokeServer("KickFromParty", Players.LocalPlayer);
+        RoduxStore.store:dispatch(ToastNotificationActionsClient.add(v10 and "success" or "error", (tostring(v11))));
+    end, false);
+    local u16 = Button.wrap(u1.Content.Actions.Secondary, function(p13: userdata) -- Line: 79
+        -- upvalues: SessionStore (copy), Network (ref), RoduxStore (ref), ToastNotificationActionsClient (ref)
+        if SessionStore.matchmakingV2.isMatchmaking() then
+            Network:InvokeServer("StopWinterBossMatchmaking");
+            RoduxStore.store:dispatch(ToastNotificationActionsClient.add("success", "Stopped matchmaking..."));
+
+            return;
+        end;
+
+        local v14, v15 = Network:InvokeServer("StartWinterBossMatchmaking");
+        RoduxStore.store:dispatch(ToastNotificationActionsClient.add(v14 and "success" or "error", v15));
+    end, false);
+    p8:GiveTask(u12);
+    p8:GiveTask(u16);
+    p8:GiveTask(Button.wrap(u1.Content.Actions.Tertiary, function() -- Line: 93
+        -- upvalues: RoduxStore (ref), ToastNotificationActionsClient (ref), Network (ref)
+        RoduxStore.store:dispatch(ToastNotificationActionsClient.add("success", "Started solo matchmaking..."));
+        Network:InvokeServer("SoloQueueWinterBoss");
+    end, false));
+    p8:GiveTask(Button.wrap(u1.Content.CloseButton, function() -- Line: 98
+        -- upvalues: u4 (ref)
+        u4.disable();
+    end, false));
+    p8:GiveTask(Charm.effect(function() -- Line: 102
+        -- upvalues: u3 (ref), u12 (copy)
+        local v17 = u3();
+        local v18 = u12.isLoading() and "..." or (v17 and "LEAVE PARTY" or "CREATE BATTLE PARTY");
+        u12.ref.ButtonComponentClient.TextIconFrame.TextLabel.Text = v18;
+    end));
+    p8:GiveTask(Charm.effect(function() -- Line: 117
+        -- upvalues: u12 (copy), SessionStore (copy), u16 (copy)
+        local v19 = u12.isLoading() and "..." or (SessionStore.matchmakingV2.isMatchmaking() and "CANCEL MATCHMAKING" or "START MATCHMAKING");
+        u16.ref.ButtonComponentClient.TextIconFrame.TextLabel.Text = v19;
+    end));
+end;
+
+function u4._startModule() -- Line: 130
+    -- upvalues: LocalFlags (copy), u3 (ref), Charm (copy), PartyHandler (copy), Players (copy), PartyMember (copy), u1 (copy), RunService (copy), NumberUtil (copy), DateTime_fromUniversalTime_ret (copy), Maid (copy), ToolTip (copy), StateHandler (copy), Globals (copy), u2 (copy), u4 (copy)
+    if not LocalFlags.winter2025Event then
+        return;
+    end;
+
+    u3 = Charm.computed(function() -- Line: 135
+        -- upvalues: PartyHandler (ref), Players (ref)
+        return PartyHandler.getPlayerParty(Players.LocalPlayer);
+    end);
+    PartyMember.Visible = false;
+    u1.Parent = Players.LocalPlayer:WaitForChild("PlayerGui");
+    u1.ResetOnSpawn = false;
+    u1.Enabled = false;
+    RunService.Heartbeat:Connect(function() -- Line: 145
+        -- upvalues: u1 (ref), NumberUtil (ref), DateTime_fromUniversalTime_ret (ref)
+        u1.Content.Box.TextLabel.Text = `The Boss Battle Periods Ends In: {NumberUtil.formatSeconds(DateTime_fromUniversalTime_ret.UnixTimestamp - os.time(), true, true, false)}`;
+    end);
+    local u20 = Maid.new();
+    ToolTip.wrap(u1.Content.Promotion.Luck, function() -- Line: 151
+        -- upvalues: StateHandler (ref), Globals (ref)
+        local v21 = StateHandler.getDataStore().winter2025.bossFight.wins();
+        local winter2025RemoteConfig = Globals.getEnvVariables().winter2025RemoteConfig;
+
+        return `You have an additional <b>+{math.min((winter2025RemoteConfig.EXOTIC_RARITY_BOOST_PER_WIN or 1) * v21, winter2025RemoteConfig.MAX_EXOTIC_RARITY_BOOST or 5)}%</b> chance to get the Warhammer.\n\nFight the boss for better chances, each successful boss-fight\ngives you an additional {winter2025RemoteConfig.EXOTIC_RARITY_BOOST_PER_WIN}%! <i>(only up to {winter2025RemoteConfig.MAX_EXOTIC_RARITY_BOOST or 5}%)</i>`;
+    end);
+    Charm.effect(function() -- Line: 163
+        -- upvalues: StateHandler (ref), Globals (ref), u1 (ref)
+        local v22 = StateHandler.getDataStore().winter2025.bossFight.wins();
+        local winter2025RemoteConfig = Globals.getEnvVariables().winter2025RemoteConfig;
+        local math_min_ret = math.min((winter2025RemoteConfig.EXOTIC_RARITY_BOOST_PER_WIN or 1) * v22, winter2025RemoteConfig.MAX_EXOTIC_RARITY_BOOST or 5);
+        u1.Content.Promotion.Luck.Label.Text = `+{math_min_ret}%`;
+    end);
+    Charm.effect(function() -- Line: 175
+        -- upvalues: u1 (ref), u2 (ref), u4 (ref), Maid (ref), u20 (copy), Charm (ref)
+        u1.Enabled = u2();
+
+        if u1.Enabled then
+            for _, v in u4.effects do
+                local u23 = Maid.new();
+                u20:GiveTask(u23);
+                u20:GiveTask(Charm.effect(function() -- Line: 185
+                    -- upvalues: v (copy), u23 (copy)
+                    v(u23);
+
+                    return function() -- Line: 188
+                        -- upvalues: u23 (ref)
+                        u23:DoCleaning();
+                    end;
+                end));
+            end;
+
+            return function() -- Line: 194
+                -- upvalues: u20 (ref)
+                u20:DoCleaning();
+            end;
+        end;
+    end);
+end;
+
+return u4;

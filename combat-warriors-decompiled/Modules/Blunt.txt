@@ -1,0 +1,44 @@
+--[[
+	NOMBRE: Blunt
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponArchetypeMetadata.Blunt
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local UIImages = require(ReplicatedStorage.Shared.Source.UI.UIImages);
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+
+return {
+    id = "blunt",
+    displayName = "Club",
+    displayNamePlural = "Clubs",
+    displayOrder = 4,
+    isDisabled = false,
+    displayImage = UIImages.ARCHETYPE_CLUB,
+    progression = {
+        WeaponIds.baton,
+        WeaponIds.branchBaton,
+        WeaponIds.golfClub,
+        WeaponIds.crowbar,
+        WeaponIds.pipeWrench,
+        WeaponIds.shovel,
+        WeaponIds.snowShovel,
+        WeaponIds.macuahuitl,
+        WeaponIds.kanabo,
+        WeaponIds.club,
+        WeaponIds.bat,
+        WeaponIds.metalBat,
+        WeaponIds.hammer,
+        WeaponIds.warHammer,
+        WeaponIds.dualHammers,
+        WeaponIds.stygianHammer,
+        WeaponIds.bruteMace,
+        WeaponIds.sledgehammer,
+        WeaponIds.mace
+    },
+    applicableSkills = {}
+};

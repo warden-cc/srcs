@@ -1,0 +1,45 @@
+--[[
+	NOMBRE: Blackhole
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.Blackhole
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Blackhole = game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects.Blackhole;
+
+return function() -- Line: 3
+    -- upvalues: Blackhole (copy)
+    return {
+        displayName = "Blackhole",
+        icon = "rbxassetid://9552316565",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "epic",
+        inItemShop = true,
+
+        apply = function(p1, p2) -- Line: 15
+            -- upvalues: Blackhole (ref)
+            local KillEffectsUtilClient = require(game.ReplicatedStorage.Client.Source.KillEffect.KillEffectsUtilClient);
+            local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+            local v3 = p1.HumanoidRootPart.Position + -p1.HumanoidRootPart.CFrame.LookVector * 5 + Vector3.new(0, 10, 0);
+            KillEffectsUtilClient.fadeOutCharacter(p1, {
+                newPartSize = Vector3.new(0.1, 0.1, 0.1),
+                makeInvisAfter = true,
+                tweenInfo = TweenInfo.new(4, Enum.EasingStyle.Linear),
+                newPartPosition = v3
+            });
+            local u4 = Blackhole.BlackholeParticlesContainer:Clone();
+            p2:GiveTask(u4);
+            u4.CanCollide = false;
+            u4.Position = v3;
+            u4.Parent = workspace.EffectsJunk;
+            p2:GiveTask(task.delay(4.125, function() -- Line: 39
+                -- upvalues: VisualEffectsUtil (copy), u4 (copy)
+                VisualEffectsUtil.destroyPartWithLifetimeInstances(u4);
+            end));
+        end
+    };
+end;

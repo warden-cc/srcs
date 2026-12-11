@@ -1,0 +1,621 @@
+--[[
+	NOMBRE: BodyRotationHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.BodyRotation.BodyRotationHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local LocalPlayer = game.Players.LocalPlayer;
+local u1 = nil;
+local workspace_CurrentCamera = workspace.CurrentCamera;
+local u2 = nil;
+local CharacterHandlerClient = require(game.ReplicatedStorage.Client.Source.Character.CharacterHandlerClient);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local CharacterHandler = require(game.ReplicatedStorage.Shared.Source.Character.CharacterHandler);
+local Spring = require(game.ReplicatedStorage.Packages.Spring);
+local DataHandler = require(game.ReplicatedStorage.Shared.Source.Data.DataHandler);
+local HumanoidUtil = require(game.ReplicatedStorage.Shared.Source.Humanoid.HumanoidUtil);
+local WeaponMetadata = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local PartUtil = require(game.ReplicatedStorage.Shared.Source.Part.PartUtil);
+local ToggleCounter = require(game.ReplicatedStorage.Shared.Vendor.ToggleCounter.ToggleCounter);
+local CFrameUtil = require(game.ReplicatedStorage.Shared.Source.CFrame.CFrameUtil);
+local CursorHandlerClient = require(game.ReplicatedStorage.Client.Source.Cursor.CursorHandlerClient);
+local u3 = {};
+local u4 = ToggleCounter.new(true);
+local u5 = false;
+local u6 = false;
+local u7 = ToggleCounter.new(false);
+local u8 = nil;
+local u9 = false;
+local u10 = false;
+local u11 = false;
+local u12 = false;
+local u13 = ToggleCounter.new(false);
+local u14 = nil;
+local u15 = nil;
+
+function u3.getShouldRotateToggleCounter() -- Line: 79
+    -- upvalues: u4 (copy)
+    return u4;
+end;
+
+function u3.getArmRotationRefPart() -- Line: 83
+    -- upvalues: u14 (ref)
+    return u14;
+end;
+
+function u3.toggleShouldUpdateArmRotationRef(p16) -- Line: 87
+    -- upvalues: u13 (copy)
+    if p16 then
+        u13:add();
+
+        return;
+    end;
+
+    u13:remove();
+end;
+
+function u3.setShouldAdjustArmsForTorsoAngXOffset(p17) -- Line: 95
+    -- upvalues: u9 (ref)
+    u9 = p17;
+end;
+
+function u3.getShouldAdjustArmsForTorsoAngXOffset() -- Line: 98
+    -- upvalues: u2 (ref), u9 (ref)
+    if u2:getState().dashClient.isDashing then
+        return false;
+    end;
+
+    return u9;
+end;
+
+function u3.setShouldAdjustArmsForTorsoAngYOffset(p18) -- Line: 106
+    -- upvalues: u10 (ref)
+    u10 = p18;
+end;
+
+function u3.getShouldAdjustArmsForTorsoAngYOffset() -- Line: 109
+    -- upvalues: u2 (ref), u10 (ref)
+    if u2:getState().dashClient.isDashing then
+        return false;
+    end;
+
+    return u10;
+end;
+
+function u3.setShouldAdjustArmsForTorsoAngZOffset(p19) -- Line: 117
+    -- upvalues: u11 (ref)
+    u11 = p19;
+end;
+
+function u3.getShouldAdjustArmsForTorsoAngZOffset() -- Line: 120
+    -- upvalues: u2 (ref), u11 (ref)
+    if u2:getState().dashClient.isDashing then
+        return false;
+    end;
+
+    return u11;
+end;
+
+function u3.setShouldAdjustHeadForTorsoAngXOffset(p20) -- Line: 128
+    -- upvalues: u12 (ref)
+    u12 = p20;
+end;
+
+function u3.getShouldAdjustHeadForTorsoAngXOffset() -- Line: 131
+    -- upvalues: u2 (ref), u12 (ref)
+    if u2:getState().dashClient.isDashing then
+        return false;
+    end;
+
+    return u12;
+end;
+
+function u3.setShouldRotateArms(p21: boolean) -- Line: 139
+    -- upvalues: u5 (ref), u6 (ref)
+    u5 = p21;
+    u6 = p21;
+end;
+
+function u3.getShouldRotateArms() -- Line: 144
+    -- upvalues: u5 (ref), u6 (ref)
+    return u5 or u6;
+end;
+
+function u3.getArmRotationHoldCounter() -- Line: 148
+    -- upvalues: u7 (copy)
+    return u7;
+end;
+
+function u3.setLeftArmAim(p22: userdata?) -- Line: 154
+    -- upvalues: u8 (ref)
+    u8 = p22;
+end;
+
+local function getAimRay() -- Line: 159
+    -- upvalues: CursorHandlerClient (copy), workspace_CurrentCamera (copy), u1 (ref)
+    if CursorHandlerClient.getShouldCursorBeCentered() then
+        return workspace.CurrentCamera:ViewportPointToRay(workspace_CurrentCamera.ViewportSize.X / 2, workspace_CurrentCamera.ViewportSize.Y / 2);
+    end;
+
+    return u1.UnitRay;
+end;
+
+local function onCharacterAdded(u23, p24) -- Line: 236
+    -- upvalues: CharacterHandlerClient (copy), CharacterHandler (copy), Maid (copy), Spring (copy), workspace_CurrentCamera (copy), u15 (ref), u14 (ref), u2 (ref), u13 (copy), u4 (copy), WeaponMetadata (copy), u6 (ref), u5 (ref), u7 (copy), u3 (copy), CursorHandlerClient (copy), u1 (ref), u8 (ref), CFrameUtil (copy), RunService (copy), HumanoidUtil (copy)
+    local u25 = p24(u23);
+    u25:GiveTask(task.spawn(function() -- Line: 239
+        -- upvalues: CharacterHandlerClient (ref), CharacterHandler (ref), u23 (copy), Maid (ref), u25 (copy), Spring (ref), workspace_CurrentCamera (ref), u15 (ref), u14 (ref), u2 (ref), u13 (ref), u4 (ref), WeaponMetadata (ref), u6 (ref), u5 (ref), u7 (ref), u3 (ref), CursorHandlerClient (ref), u1 (ref), u8 (ref), CFrameUtil (ref), RunService (ref), HumanoidUtil (ref)
+        CharacterHandlerClient.waitForOriginalCharacterWeldOffsetsRecorded();
+        CharacterHandler.waitForCharacterLoaded(u23);
+        local u26 = Maid.new();
+        u25.bodyRotationMaid = u26;
+        local HumanoidRootPart = u23.HumanoidRootPart;
+        local RootJoint = HumanoidRootPart.RootJoint;
+        local Humanoid = u23.Humanoid;
+        local Torso = u23.Torso;
+        local u27 = u23["Left Arm"];
+        local Neck = Torso.Neck;
+        local u28 = Torso["Left Shoulder"];
+        local u29 = Torso["Right Shoulder"];
+        local OriginalCharacterWeldOffsets = CharacterHandlerClient.getOriginalCharacterWeldOffsets();
+        local C0 = OriginalCharacterWeldOffsets.Neck.C0;
+        local C02 = OriginalCharacterWeldOffsets["Left Shoulder"].C0;
+        local C03 = OriginalCharacterWeldOffsets["Right Shoulder"].C0;
+        local C04 = OriginalCharacterWeldOffsets.RootJoint.C0;
+        local u30 = Spring.new(Vector3.new(0, 0, 0));
+        u30.Speed = 24;
+        u30.Damper = 1;
+
+        local function getShoulderC0OrientationSpring() -- Line: 267
+            -- upvalues: Spring (ref)
+            local v31 = Spring.new(Vector3.new(0, 0, 0));
+            v31.Speed = 24;
+            v31.Damper = 1;
+
+            return v31;
+        end;
+
+        local u32 = Spring.new(Vector3.new(0, 0, 0));
+        u32.Speed = 24;
+        u32.Damper = 1;
+        local u33 = Spring.new(Vector3.new(0, 0, 0));
+        u33.Speed = 24;
+        u33.Damper = 1;
+        local u34 = Spring.new(Vector3.new(0, 0, 0));
+        u34.Speed = 24;
+        u34.Damper = 1;
+        local u35 = Spring.new(Vector3.new(0, 0, 0));
+        local u36 = Spring.new(Vector3.new(0, 0, 0));
+        local u37 = Spring.new(Vector3.new(0, 0, 0));
+        local u38 = Spring.new(0);
+        local u39 = Spring.new(0);
+        local u40 = Spring.new(0);
+        u40.Speed = 20;
+        u40.Damper = 1;
+        local CFrame_identity = CFrame.identity;
+        local u41 = nil;
+        local u42 = C03;
+        local u43 = {};
+        local u44 = {};
+
+        local function getAnimatedTransform(p45: userdata) -- Line: 302
+            -- upvalues: u44 (copy), u43 (copy)
+            local Transform = p45.Transform;
+
+            if u44[p45] == Transform then
+                return u43[p45];
+            end;
+
+            return Transform;
+        end;
+
+        local function applyJointRotation(p46: userdata, p47, p48) -- Line: 311
+            -- upvalues: u44 (copy), u43 (copy)
+            local Transform = p46.Transform;
+
+            if u44[p46] == Transform then
+                Transform = u43[p46];
+            end;
+
+            local v49 = p47:Inverse() * p48 * Transform;
+            p46.Transform = v49;
+            u43[p46] = Transform;
+            u44[p46] = v49;
+        end;
+
+        local function updateArmRotationRefPart(p50) -- Line: 320
+            -- upvalues: workspace_CurrentCamera (ref), u15 (ref), u42 (ref)
+            if p50 then
+                local v51 = workspace_CurrentCamera.CFrame:ToEulerAnglesYXZ();
+                u15.C0 = CFrame.fromEulerAnglesXYZ(v51, 0, 0);
+
+                return;
+            end;
+
+            local v52 = u42:ToEulerAnglesXYZ();
+            u15.C0 = CFrame.fromEulerAnglesXYZ(v52, 0, 0);
+        end;
+
+        local function onShouldArmRotationRefChanged(p53) -- Line: 332
+            -- upvalues: u14 (ref), u15 (ref), updateArmRotationRefPart (copy), u2 (ref)
+            if not p53 then
+                u15.Enabled = false;
+                u14.Anchored = true;
+
+                return;
+            end;
+
+            u14.Anchored = false;
+            u15.Enabled = true;
+            updateArmRotationRefPart(u2:getState().firstPersonClient.isIn);
+        end;
+
+        u15.Part0 = HumanoidRootPart;
+
+        if u13:getToggle() then
+            u14.Anchored = false;
+            u15.Enabled = true;
+            updateArmRotationRefPart(u2:getState().firstPersonClient.isIn);
+        else
+            u15.Enabled = false;
+            u14.Anchored = true;
+        end;
+
+        u26:GiveTask(u13:getToggleChangedSignal():Connect(onShouldArmRotationRefChanged));
+        local CFrame2 = HumanoidRootPart.CFrame;
+
+        local function updateBodyRotation(p54) -- Line: 349
+            -- upvalues: u2 (ref), workspace_CurrentCamera (ref), HumanoidRootPart (copy), u4 (ref), Torso (copy), WeaponMetadata (ref), u38 (copy), u39 (copy), u6 (ref), u5 (ref), u7 (ref), u3 (ref), CursorHandlerClient (ref), u1 (ref), u36 (copy), u35 (copy), u34 (copy), u37 (copy), C0 (copy), u30 (copy), Humanoid (copy), CFrame2 (ref), C04 (copy), u32 (copy), C02 (copy), u8 (ref), u28 (copy), u44 (copy), u43 (copy), u27 (copy), CFrameUtil (ref), CFrame_identity (ref), u41 (ref), u40 (copy), u33 (copy), C03 (copy), Neck (copy), u29 (copy), RootJoint (copy), u42 (ref), u13 (ref), updateArmRotationRefPart (copy)
+            debug.profilebegin("preSimulation_updBodyRotation");
+
+            if u2:getState().mainMenuClient.isIn then
+                return;
+            end;
+
+            if p54 <= 0 then
+                return;
+            end;
+
+            if p54 ~= p54 then
+                return;
+            end;
+
+            local u55 = 1 / p54;
+            local LookVector = workspace_CurrentCamera.CFrame.LookVector;
+            local u56 = LookVector:Cross(HumanoidRootPart.CFrame.LookVector);
+            local State = u2:getState();
+            local u57 = State.ragdollClient.isRagdolled or (State.gk.isBeingGked or State.gk.isGking or (State.finishClient.isFinishing or State.parry.isParried) or (State.carry.isBeingCarried or State.skillsClient.disableBodyRotation or (State.charge.isBeingCharged or not u4:getToggle())));
+            local u58, _, u59 = Torso.CFrame:ToObjectSpace(HumanoidRootPart.CFrame):ToEulerAnglesXYZ();
+            local equipped = State.tool.equipped;
+            local v60 = false;
+            local u61;
+
+            if equipped and equipped.Type == "weapon" then
+                u61 = WeaponMetadata[equipped.Id];
+
+                if u61.class == "ranged" then
+                    v60 = true;
+                end;
+            else
+                u61 = nil;
+            end;
+
+            local u62 = nil;
+            local u63 = nil;
+
+            if v60 then
+                if u2:getState().sprintClient.isSprinting then
+                    local v64 = u61.shoulderSprintOffsetInfo or {};
+                    local v65 = v64.speed or 18;
+                    local v66 = v64.damper or 0.66;
+                    local v67 = v64.positionSpeed or 18;
+                    local v68 = v64.positionDamper or 0.66;
+                    u38.Target = 1;
+                    u38.Speed = v65;
+                    u38.Damper = v66;
+                    u39.Target = 1;
+                    u39.Speed = v67;
+                    u39.Damper = v68;
+                else
+                    u38.Target = 0;
+                    u39.Target = 0;
+                end;
+
+                u62 = u38.Position;
+                u63 = u39.Position;
+            else
+                u38.Target = 0;
+                u38.Position = 0;
+                u39.Target = 0;
+                u39.Position = 0;
+            end;
+
+            local function getShoulderRotationAngle(p69, p70, p71) -- Line: 433
+                -- upvalues: u57 (copy), u6 (ref), u5 (ref), u7 (ref), u62 (ref), u3 (ref), u58 (copy), u59 (copy), CursorHandlerClient (ref), workspace_CurrentCamera (ref), u1 (ref), u36 (ref), u35 (ref), u61 (ref), u63 (ref)
+                if u57 then
+                    p69.Target = Vector3.new(0, 0, 0);
+                    p69.Position = Vector3.new(0, 0, 0);
+                elseif (u6 or u5) and not (u7:getToggle() or u62 and u62 > 0.1) then
+                    local v72 = u3.getShouldAdjustArmsForTorsoAngXOffset() and u58 or 0;
+                    local v73 = u3.getShouldAdjustArmsForTorsoAngZOffset() and u59 or 0;
+                    local v74;
+
+                    if CursorHandlerClient.getShouldCursorBeCentered() then
+                        v74 = workspace.CurrentCamera:ViewportPointToRay(workspace_CurrentCamera.ViewportSize.X / 2, workspace_CurrentCamera.ViewportSize.Y / 2);
+                    else
+                        v74 = u1.UnitRay;
+                    end;
+
+                    local v75 = math.asin(v74.Direction.Y * 0.875) * p71 + v72 * p71;
+                    p69.Target = Vector3.new(0, v73, v75);
+                else
+                    p69.Target = Vector3.new(0, 0, 0);
+                end;
+
+                local Position = p69.Position;
+                local Position2 = u36.Position;
+                local v76 = p70 * CFrame.Angles(Position2.X, Position2.Y, Position2.Z) * CFrame.Angles(Position.X, Position.Y, Position.Z) + u35.Position;
+
+                if u62 then
+                    local v77;
+
+                    if p71 == 1 then
+                        v77 = u61.shoulderRightSprintOffsetInfo;
+                    else
+                        v77 = u61.shoulderLeftSprintOffsetInfo;
+                    end;
+
+                    local v78 = (Vector3.new(0, 0, 0)):Lerp(v77 and v77.offset or Vector3.new(0, 0, 0), u62);
+                    v76 = v76 * CFrame.fromOrientation(v78.X, v78.Y, v78.Z);
+                end;
+
+                if u63 then
+                    local v79;
+
+                    if p71 == 1 then
+                        v79 = u61.shoulderRightSprintOffsetInfo;
+                    else
+                        v79 = u61.shoulderLeftSprintOffsetInfo;
+                    end;
+
+                    v76 = v76 + (Vector3.new(0, 0, 0)):Lerp(v79 and v79.positionOffset or Vector3.new(0, 0, 0), u63);
+                end;
+
+                return v76;
+            end;
+
+            local function getRootJointRotationAngle() -- Line: 508
+                -- upvalues: u57 (copy), u30 (ref), HumanoidRootPart (ref), Humanoid (ref), CFrame2 (ref), u55 (copy), C04 (ref)
+                if u57 then
+                    u30.Target = Vector3.new(0, 0, 0);
+                    u30.Position = Vector3.new(0, 0, 0);
+                else
+                    local v80 = HumanoidRootPart.CFrame:VectorToObjectSpace(Humanoid.MoveDirection);
+                    local v81 = HumanoidRootPart.CFrame:VectorToObjectSpace(HumanoidRootPart.Velocity);
+                    local v82 = math.abs(v81.X) * 0.006;
+                    local math_clamp_ret = math.clamp(v82, 0, 0.2);
+                    local v83 = math.abs(v81.Z) * 0.003;
+                    local math_clamp_ret2 = math.clamp(v83, 0, 0.2);
+                    local Vector3_new_ret = Vector3.new(math_clamp_ret, 0, math_clamp_ret2);
+                    local v84 = v80.X * Vector3_new_ret.X;
+                    local v85 = v80.Z * Vector3_new_ret.Z;
+                    local _, v86, _ = (HumanoidRootPart.CFrame * CFrame2:Inverse()):ToEulerAnglesXYZ();
+                    local v87 = v86 * u55 * 0.01;
+                    local math_sign_ret = math.sign(v87);
+                    local math_abs_ret = math.abs(v87);
+
+                    if math_abs_ret < 0.05 then
+                        v87 = 0;
+                    elseif math_abs_ret >= 0.15 then
+                        v87 = math_sign_ret * 0.15;
+                    end;
+
+                    u30.Target = Vector3.new(-v85, -(v84 + v87), 0);
+                end;
+
+                local Position = u30.Position;
+
+                return C04 * CFrame.Angles(Position.X, Position.Y, Position.Z);
+            end;
+
+            local v91 = (function() -- Line: 485, Name: getNeckRotationAngle
+                -- upvalues: u57 (copy), u34 (ref), u3 (ref), u58 (copy), LookVector (copy), u56 (copy), u37 (ref), C0 (ref)
+                if u57 then
+                    u34.Target = Vector3.new(0, 0, 0);
+                    u34.Position = Vector3.new(0, 0, 0);
+                else
+                    local v88 = u3.getShouldAdjustHeadForTorsoAngXOffset() and -u58 or 0;
+                    local v89 = -math.asin(LookVector.Y * 0.875) + v88;
+                    local v90 = -math.asin(u56.Y);
+                    local math_clamp_ret = math.clamp(v90, -1, 1);
+                    u34.Target = Vector3.new(v89, 0, math_clamp_ret);
+                end;
+
+                local Position = u34.Position;
+                local Position2 = u37.Position;
+
+                return C0 * CFrame.Angles(Position2.X, Position2.Y, Position2.Z) * CFrame.Angles(Position.X, Position.Y, Position.Z);
+            end)();
+            local v92 = getShoulderRotationAngle(u32, C02, -1) or C02;
+
+            if u8 and not (u57 or State.firstPersonClient.isIn) then
+                local v93 = u28;
+                local Transform = v93.Transform;
+
+                if u44[v93] == Transform then
+                    Transform = u43[v93];
+                end;
+
+                local v94 = v92 * Transform;
+                local v95 = v94 * u28.C1:Inverse();
+                local Position = v94.Position;
+                local v96 = v95 * u27.CFrame:PointToObjectSpace(u8.WorldPosition);
+                local v97;
+
+                if CursorHandlerClient.getShouldCursorBeCentered() then
+                    v97 = workspace.CurrentCamera:ViewportPointToRay(workspace_CurrentCamera.ViewportSize.X / 2, workspace_CurrentCamera.ViewportSize.Y / 2);
+                else
+                    v97 = u1.UnitRay;
+                end;
+
+                local v98 = Torso.CFrame:PointToObjectSpace(v97.Origin + v97.Direction * 50);
+                local RotationBetween = CFrameUtil.getRotationBetween(v95:VectorToWorldSpace(Vector3.new(0, -1, 0)), (v98 - v96).Unit);
+                CFrame_identity = CFrame.new(Position) * RotationBetween * CFrame.new(-Position);
+                u41 = equipped;
+                u40.Target = 1;
+            else
+                u40.Target = 0;
+            end;
+
+            if u41 ~= equipped or u57 then
+                u40.Position = 0;
+                u40.Velocity = 0;
+            end;
+
+            local Position = u40.Position;
+
+            if Position > 0.001 then
+                v92 = CFrame.identity:Lerp(CFrame_identity, Position) * v92;
+            end;
+
+            local v99 = getShoulderRotationAngle(u33, C03, 1) or C03;
+            local v100 = getRootJointRotationAngle();
+
+            if State.firstPersonClient.isIn then
+                v91 = C0;
+                v92 = C02;
+                v99 = C03;
+                v100 = C04;
+            end;
+
+            local v101 = Neck;
+            local Transform = v101.Transform;
+
+            if u44[v101] == Transform then
+                Transform = u43[v101];
+            end;
+
+            local v102 = C0:Inverse() * v91 * Transform;
+            v101.Transform = v102;
+            u43[v101] = Transform;
+            u44[v101] = v102;
+            local v103 = u28;
+            local Transform2 = v103.Transform;
+
+            if u44[v103] == Transform2 then
+                Transform2 = u43[v103];
+            end;
+
+            local v104 = C02:Inverse() * v92 * Transform2;
+            v103.Transform = v104;
+            u43[v103] = Transform2;
+            u44[v103] = v104;
+            local v105 = u29;
+            local Transform3 = v105.Transform;
+
+            if u44[v105] == Transform3 then
+                Transform3 = u43[v105];
+            end;
+
+            local v106 = C03:Inverse() * v99 * Transform3;
+            v105.Transform = v106;
+            u43[v105] = Transform3;
+            u44[v105] = v106;
+            local v107 = RootJoint;
+            local Transform4 = v107.Transform;
+
+            if u44[v107] == Transform4 then
+                Transform4 = u43[v107];
+            end;
+
+            local v108 = C04:Inverse() * v100 * Transform4;
+            v107.Transform = v108;
+            u43[v107] = Transform4;
+            u44[v107] = v108;
+            u42 = v99;
+
+            if u13:getToggle() then
+                updateArmRotationRefPart(State.firstPersonClient.isIn);
+            end;
+
+            CFrame2 = HumanoidRootPart.CFrame;
+            debug.profileend();
+        end;
+
+        u26:GiveTask(u2:listenToKey("rangedClient", function(p109) -- Line: 609
+            return p109.rangedClient.currAimInfo;
+        end, function(p110) -- Line: 611
+            -- upvalues: u35 (copy), u36 (copy), u37 (copy)
+            if p110 then
+                local bodyRotationSpeed = p110.bodyRotationSpeed;
+                local bodyRotationDamper = p110.bodyRotationDamper;
+
+                if bodyRotationSpeed then
+                    u35.Speed = bodyRotationSpeed;
+                    u36.Speed = bodyRotationSpeed;
+                    u37.Speed = bodyRotationSpeed;
+                end;
+
+                if bodyRotationDamper then
+                    u35.Damper = bodyRotationDamper;
+                    u36.Damper = bodyRotationDamper;
+                    u37.Damper = bodyRotationSpeed;
+                end;
+            end;
+
+            if not (p110 and p110.isAiming) then
+                u35.Target = Vector3.new(0, 0, 0);
+                u36.Target = Vector3.new(0, 0, 0);
+                u37.Target = Vector3.new(0, 0, 0);
+
+                return;
+            end;
+
+            local shoulderOffset = p110.shoulderOffset;
+            local v111 = p110.headOffset or Vector3.new(0, -0.43633232, 0);
+            local Position = shoulderOffset.Position;
+            local Vector3_new_ret = Vector3.new(shoulderOffset:ToEulerAnglesXYZ());
+            u35.Target = Position;
+            u36.Target = Vector3_new_ret;
+            u37.Target = v111;
+        end));
+        u26:GiveTask(RunService.PreSimulation:Connect(updateBodyRotation));
+        u26:GiveTask(HumanoidUtil.connectToDied(Humanoid, function() -- Line: 650
+            -- upvalues: u26 (copy)
+            u26:Destroy();
+        end));
+        u26:GiveTask(u23.AncestryChanged:Connect(function() -- Line: 653
+            -- upvalues: u23 (ref), u26 (copy)
+            if not u23:IsDescendantOf(game) then
+                u26:Destroy();
+            end;
+        end));
+    end));
+end;
+
+function u3._initModule() -- Line: 661
+    -- upvalues: u1 (ref), LocalPlayer (copy), u2 (ref), DataHandler (copy), u14 (ref), PartUtil (copy), u15 (ref)
+    u1 = LocalPlayer:GetMouse();
+    u2 = DataHandler.getSessionDataRoduxStoreForPlayer(LocalPlayer);
+    u14 = PartUtil.createInvisiblePart();
+    u14.Name = "ArmRotationRefPart";
+    u14.Anchored = true;
+    u14.Size = Vector3.new(1, 1, 4);
+    u14.Parent = workspace.EffectsJunk;
+    u15 = Instance.new("Weld");
+    u15.Part1 = u14;
+    u15.Parent = u14;
+end;
+
+function u3._startModule() -- Line: 677
+    -- upvalues: CharacterUtil (copy), onCharacterAdded (copy)
+    CharacterUtil.hookPlayerCharacterAdded(nil, onCharacterAdded);
+end;
+
+return u3;

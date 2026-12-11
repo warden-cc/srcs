@@ -1,0 +1,186 @@
+--[[
+	NOMBRE: BoostedBackflipEmoteAnimation
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.BoostedBackflipEmoteAnimation
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local TweenService = game:GetService("TweenService");
+local Assets = ReplicatedStorage.Shared.Assets;
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local BoostedBackflip = Assets.Cosmetics.Emote.BoostedBackflip;
+local u1 = {};
+
+return {
+    start = function(p2, p3) -- Line: 17, Name: start
+        -- upvalues: u1 (copy), Maid (copy), SoundHandler (copy), BoostedBackflip (copy)
+        if u1[p3.player] then
+            return;
+        end;
+
+        local v4 = Maid.new();
+        local v5 = {
+            maid = v4,
+            root = p3.player.Character.HumanoidRootPart
+        };
+        u1[p3.player] = v5;
+        v4:GiveTask((SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = BoostedBackflip.Sounds.Full,
+            parent = v5.root
+        })));
+    end,
+
+    destroy = function(p6, p7) -- Line: 38, Name: destroy
+        -- upvalues: u1 (copy)
+        if u1[p7.player] then
+            u1[p7.player].maid:Destroy();
+            u1[p7.player] = nil;
+        end;
+    end,
+
+    DustStart = function(p8, p9) -- Line: 45, Name: DustStart
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), BoostedBackflip (copy), TweenService (copy)
+        local v10 = u1[p9.player];
+
+        if not v10 then
+            return;
+        end;
+
+        local u11 = VisualEffectsUtil.createRelativeVfx(v10.root, BoostedBackflip.Effects.RootPart, BoostedBackflip.Effects.FloorDust1);
+        VisualEffectsUtil.toggleObject(u11, true);
+        local u12 = TweenService:Create(u11, TweenInfo.new(0.38), {
+            CFrame = u11.CFrame * CFrame.new(0, 0, -11.8)
+        });
+        u12:Play();
+
+        function v10.maid.dustStop() -- Line: 60
+            -- upvalues: VisualEffectsUtil (ref), u11 (copy), u12 (copy)
+            VisualEffectsUtil.toggleObject(u11, false);
+            task.wait(2);
+            u11:Destroy();
+            u12:Destroy();
+        end;
+    end,
+
+    DustEnd = function(p13, p14) -- Line: 70, Name: DustEnd
+        -- upvalues: u1 (copy)
+        local v15 = u1[p14.player];
+
+        if not v15 then
+            return;
+        end;
+
+        v15.maid.dustStop = nil;
+    end,
+
+    TrailStart = function(p16, p17) -- Line: 79, Name: TrailStart
+        -- upvalues: u1 (copy), BoostedBackflip (copy)
+        local v18 = u1[p17.player];
+
+        if not v18 then
+            return;
+        end;
+
+        local u19 = {};
+
+        for _, child in BoostedBackflip.Effects.Trail:Clone():GetChildren() do
+            child.Parent = p17.player.Character:FindFirstChild("Right Arm");
+            table.insert(u19, child);
+        end;
+
+        for _, child in BoostedBackflip.Effects.Trail:Clone():GetChildren() do
+            child.Parent = p17.player.Character:FindFirstChild("Left Arm");
+            table.insert(u19, child);
+        end;
+
+        for _, v in u19 do
+            if v:IsA("Trail") then
+                v.Enabled = true;
+            end;
+        end;
+
+        function v18.maid.trailStop() -- Line: 103
+            -- upvalues: u19 (copy)
+            for _, v in u19 do
+                if v:IsA("Trail") then
+                    v.Enabled = false;
+                end;
+            end;
+
+            task.wait(2);
+
+            for _, v in u19 do
+                v:Destroy();
+            end;
+        end;
+    end,
+
+    TrailEnd = function(p20, p21) -- Line: 118, Name: TrailEnd
+        -- upvalues: u1 (copy)
+        local v22 = u1[p21.player];
+
+        if not v22 then
+            return;
+        end;
+
+        v22.maid.trailStop = nil;
+    end,
+
+    Event1 = function(p23, p24) -- Line: 127, Name: Event1
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), BoostedBackflip (copy), ForgeVFX (copy)
+        local v25 = u1[p24.player];
+
+        if not v25 then
+            return;
+        end;
+
+        local u26 = VisualEffectsUtil.createRelativeVfx(v25.root, BoostedBackflip.Effects.RootPart, BoostedBackflip.Effects.FlipDust);
+        ForgeVFX.emit(u26).Finished:andThen(function() -- Line: 134
+            -- upvalues: u26 (copy)
+            u26:Destroy();
+        end);
+    end,
+
+    Event2 = function(p27, p28) -- Line: 139, Name: Event2
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), BoostedBackflip (copy), ForgeVFX (copy)
+        local v29 = u1[p28.player];
+
+        if not v29 then
+            return;
+        end;
+
+        local u30 = VisualEffectsUtil.createRelativeVfx(v29.root, BoostedBackflip.Effects.RootPart, BoostedBackflip.Effects.ThrowUpmesh);
+        ForgeVFX.emit(u30).Finished:andThen(function() -- Line: 146
+            -- upvalues: u30 (copy)
+            u30:Destroy();
+        end);
+        local u31 = VisualEffectsUtil.createRelativeVfx(v29.root, BoostedBackflip.Effects.RootPart, BoostedBackflip.Effects.SpecThrow);
+        ForgeVFX.emit(u31).Finished:andThen(function() -- Line: 151
+            -- upvalues: u31 (copy)
+            u31:Destroy();
+        end);
+    end,
+
+    Event3 = function(p32, p33) -- Line: 156, Name: Event3
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), BoostedBackflip (copy), ForgeVFX (copy)
+        local v34 = u1[p33.player];
+
+        if not v34 then
+            return;
+        end;
+
+        local u35 = VisualEffectsUtil.createRelativeVfx(v34.root, BoostedBackflip.Effects.RootPart, BoostedBackflip.Effects["Land Dust"]);
+        ForgeVFX.emit(u35).Finished:andThen(function() -- Line: 163
+            -- upvalues: u35 (copy)
+            u35:Destroy();
+        end);
+    end
+};

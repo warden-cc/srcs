@@ -1,0 +1,187 @@
+--[[
+	NOMBRE: BoundLinkCollection
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.Collection.BoundLinkCollection
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local Signal = require(game.ReplicatedStorage.Packages.Signal);
+local u1 = {
+    ClassName = "BoundLinkCollection"
+};
+u1.__index = u1;
+
+function u1.new(p2, p3, p4) -- Line: 15
+    -- upvalues: u1 (copy), Maid (copy), Signal (copy)
+    local u5 = setmetatable({}, u1);
+    u5._maid = Maid.new();
+    u5._linkName = p3 or error("No linkName");
+    u5._binder = p2 or error("No binder");
+    u5.ClassAdded = Signal.new();
+    u5.ClassRemoved = Signal.new();
+    u5._classes = {};
+    u5._canidates = {};
+    u5._linkCanidate = {};
+    u5._linkValues = {};
+    u5._maid:GiveTask(u5._binder:GetClassAddedSignal():Connect(function(...) -- Line: 31
+        -- upvalues: u5 (copy)
+        u5:_handleNewClassBound(...);
+    end));
+    u5._maid:GiveTask(u5._binder:GetClassRemovingSignal():Connect(function(p6) -- Line: 34
+        -- upvalues: u5 (copy)
+        u5:_removeClass(p6);
+    end));
+    u5:TrackParent(p4);
+
+    return u5;
+end;
+
+function u1.GetClasses(p7) -- Line: 43
+    local v8 = {};
+
+    for i, _ in pairs(p7._classes) do
+        table.insert(v8, i);
+    end;
+
+    return v8;
+end;
+
+function u1.HasClass(p9, p10) -- Line: 51
+    return p9._classes[p10] ~= nil;
+end;
+
+function u1.TrackParent(u11, p12) -- Line: 55
+    assert(p12);
+    u11._maid:GiveTask(p12.ChildAdded:Connect(function(p13) -- Line: 58
+        -- upvalues: u11 (copy)
+        if p13:IsA("ObjectValue") and p13.Name == u11._linkName then
+            u11:_handleNewLink(p13);
+        end;
+    end));
+    u11._maid:GiveTask(p12.ChildRemoved:Connect(function(p14) -- Line: 64
+        -- upvalues: u11 (copy)
+        u11:_removeLink(p14);
+    end));
+
+    for _, child in pairs(p12:GetChildren()) do
+        if child:IsA("ObjectValue") and child.Name == u11._linkName then
+            u11:_handleNewLink(child);
+        end;
+    end;
+end;
+
+function u1._removeLink(p15, p16) -- Line: 75
+    p15._maid[p16] = nil;
+end;
+
+function u1._handleNewLink(u17, u18) -- Line: 79
+    -- upvalues: Maid (copy)
+    local v19 = Maid.new();
+    v19:GiveTask(u18.Changed:Connect(function() -- Line: 82
+        -- upvalues: u17 (copy), u18 (copy)
+        u17:_handleLinkChanged(u18);
+    end));
+    v19:GiveTask(function() -- Line: 86
+        -- upvalues: u17 (copy), u18 (copy)
+        u17:_removeLinkCanidates(u18);
+    end);
+    u17._maid[u18] = v19;
+    u17:_handleLinkChanged(u18);
+end;
+
+function u1._handleLinkChanged(p20, p21) -- Line: 95
+    p20:_removeLinkCanidates(p21);
+
+    if p21.Value then
+        p20:_addCanidate(p21, p21.Value);
+    end;
+end;
+
+function u1._removeLinkCanidates(p22, p23) -- Line: 103
+    local v24 = p22._linkCanidate[p23];
+
+    if not v24 then
+        return;
+    end;
+
+    p22._linkCanidate[p23] = nil;
+
+    if not p22._canidates[v24] then
+        error("[BoundLinkCollection] - Got link canidate that isn\'\'t real. This shouldn\'t happen.");
+
+        return;
+    end;
+
+    local v25 = p22._canidates[v24];
+    v25[p23] = nil;
+
+    if not next(v25) then
+        p22:_removeCanidate(v24);
+    end;
+end;
+
+function u1._removeCanidate(p26, p27) -- Line: 124
+    p26._canidates[p27] = nil;
+    local v28 = p26._binder:Get(p27);
+
+    if not v28 then
+        return;
+    end;
+
+    p26:_removeClass(v28);
+end;
+
+function u1._addCanidate(p29, p30, p31) -- Line: 135
+    assert(not p29._linkCanidate[p30], "Should not have existing canidate set for link");
+    p29._linkCanidate[p30] = p31;
+
+    if not p29._canidates[p31] then
+        p29._canidates[p31] = {};
+    end;
+
+    p29._canidates[p31][p30] = true;
+    local v32 = p29._binder:Get(p31);
+
+    if not v32 then
+        return;
+    end;
+
+    p29:_addClass(v32);
+end;
+
+function u1._removeClass(p33, p34) -- Line: 152
+    if not p33._classes[p34] then
+        return;
+    end;
+
+    p33._classes[p34] = nil;
+    p33.ClassRemoved:Fire(p34);
+end;
+
+function u1._addClass(p35, p36) -- Line: 161
+    if p35._classes[p36] then
+        return;
+    end;
+
+    p35._classes[p36] = true;
+    p35.ClassAdded:Fire(p36);
+end;
+
+function u1._handleNewClassBound(p37, p38, p39) -- Line: 170
+    if not p37._canidates[p39] then
+        return;
+    end;
+
+    p37:_addClass(p38);
+end;
+
+function u1.Destroy(p40) -- Line: 178
+    p40._maid:Destroy();
+    setmetatable(p40, nil);
+end;
+
+return u1;

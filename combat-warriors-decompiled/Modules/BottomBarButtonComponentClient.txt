@@ -1,0 +1,149 @@
+--[[
+	NOMBRE: BottomBarButtonComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Button.ReusableComponents.BottomBarButtonComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIImages = require(game.ReplicatedStorage.Shared.Source.UI.UIImages);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local ButtonHandlerClient = require(game.ReplicatedStorage.Client.Source.Button.ButtonHandlerClient);
+local v1 = Roact.Component:extend(script.Name);
+v1.defaultProps = {
+    font = Enum.Font.SourceSansSemibold
+};
+
+function v1.init(p2) -- Line: 14
+    -- upvalues: Maid (copy), Roact (copy)
+    p2._maid = Maid.new();
+    local v3, v4 = Roact.createBinding(1);
+    p2.bottomBarTransparencyBinding = v3;
+    p2.updateBottomBarTransparencyBinding = v4;
+    local v5, v6 = Roact.createBinding(1);
+    p2.bottomBarYSize = v5;
+    p2.updateBottomBarYSize = v6;
+    local v7, v8 = Roact.createBinding(Vector2.new());
+    p2.textSizeBinding = v7;
+    p2.updateTextSizeBinding = v8;
+end;
+
+function v1.willUnmount(p9) -- Line: 24
+    p9._maid:Destroy();
+end;
+
+function v1.render(u10) -- Line: 28
+    -- upvalues: Roact (copy), UIImages (copy), ButtonHandlerClient (copy)
+    local props = u10.props;
+    local text = props.text;
+    local ySize = props.ySize;
+    local position = props.position;
+    local anchorPoint = props.anchorPoint;
+    local layoutOrder = props.layoutOrder;
+    local isSelected = props.isSelected;
+    local font = props.font;
+    local onClick = props.onClick;
+    local fontSize = props.fontSize;
+    local isDisabled = props.isDisabled;
+    local v14 = {
+        BottomBar = Roact.createElement("ImageLabel", {
+            Image = "",
+            BorderSizePixel = 0,
+            BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+            BackgroundTransparency = isSelected and 0 or u10.bottomBarTransparencyBinding,
+            Size = u10.bottomBarYSize:map(function(p11) -- Line: 49
+                return UDim2.new(1, 0, 0, p11);
+            end),
+            Position = u10.bottomBarYSize:map(function(p12) -- Line: 52
+                return UDim2.new(0, 0, 1, -p12);
+            end)
+        }),
+        TextLabel = Roact.createElement("TextLabel", {
+            Font = font,
+            BackgroundTransparency = 1,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.new(0.5, 0, 0.5, 0),
+            TextScaled = false,
+            TextColor3 = isDisabled and Color3.fromRGB(110, 110, 110) or Color3.fromRGB(255, 255, 255),
+            TextTransparency = isDisabled and 0.4 or 0,
+            Size = UDim2.new(0, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.XY,
+            TextSize = fontSize,
+            Text = string.upper(text),
+
+            [Roact.Change.AbsoluteSize] = function(p13) -- Line: 68
+                -- upvalues: u10 (copy)
+                u10.updateTextSizeBinding(p13.AbsoluteSize);
+            end
+        })
+    };
+
+    if isSelected then
+        u10.updateBottomBarYSize(2);
+        u10.updateBottomBarTransparencyBinding(0);
+        v14.TopTriangle = Roact.createElement("ImageLabel", {
+            BackgroundTransparency = 1,
+            Rotation = 180,
+            Size = UDim2.new(0.15, 0, 0.15, 0),
+            ImageColor3 = Color3.fromRGB(255, 255, 255),
+            Image = UIImages.WIDTH_DOMINANT_TRIANGLE_IMAGE,
+            ScaleType = Enum.ScaleType.Slice,
+            SliceCenter = UIImages.WIDTH_DOMINANT_TRIANGLE_IMAGE_SLICE_CENTER,
+            AnchorPoint = Vector2.new(0.5, 0),
+            Position = UDim2.new(0.5, 0, 0, 0)
+        }, {
+            aspectRatioConstraint = Roact.createElement("UIAspectRatioConstraint")
+        });
+    else
+        u10.updateBottomBarYSize(1);
+        u10.updateBottomBarTransparencyBinding(1);
+    end;
+
+    return Roact.createElement("ImageButton", {
+        Image = "",
+        BackgroundTransparency = 1,
+        Size = u10.textSizeBinding:map(function(p15) -- Line: 102
+            -- upvalues: ySize (copy)
+            return UDim2.new(UDim.new(0, p15.X), ySize);
+        end),
+        Position = position,
+        AnchorPoint = anchorPoint,
+        LayoutOrder = layoutOrder,
+
+        [Roact.Event.Activated] = function() -- Line: 109
+            -- upvalues: isDisabled (copy), ButtonHandlerClient (ref), onClick (copy)
+            if isDisabled then
+                return;
+            end;
+
+            ButtonHandlerClient.playButtonClickSound();
+            ButtonHandlerClient.createButtonClickEffect();
+
+            if onClick then
+                onClick();
+            end;
+        end,
+
+        [Roact.Event.MouseEnter] = function() -- Line: 121
+            -- upvalues: isDisabled (copy), ButtonHandlerClient (ref), u10 (copy)
+            if isDisabled then
+                return;
+            end;
+
+            ButtonHandlerClient.playButtonHoverSound();
+            u10.updateBottomBarTransparencyBinding(0);
+        end,
+
+        [Roact.Event.MouseLeave] = function() -- Line: 130
+            -- upvalues: isSelected (copy), u10 (copy)
+            if not isSelected then
+                u10.updateBottomBarTransparencyBinding(1);
+            end;
+        end
+    }, v14);
+end;
+
+return v1;

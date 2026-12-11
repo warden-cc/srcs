@@ -1,0 +1,63 @@
+--[[
+	NOMBRE: BoundAncestorTracker
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.Trackers.BoundAncestorTracker
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:24
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local BaseObject = require(game.ReplicatedStorage.Shared.Vendor.BaseObject);
+local ValueObject = require(game.ReplicatedStorage.Shared.Vendor.ValueObject);
+local BinderUtil = require(game.ReplicatedStorage.Shared.Vendor.Binder.BinderUtil);
+local u1 = setmetatable({}, BaseObject);
+u1.ClassName = "BoundAncestorTracker";
+u1.__index = u1;
+
+function u1.new(p2, p3) -- Line: 16
+    -- upvalues: u1 (copy), BaseObject (copy), ValueObject (copy)
+    local table_clone_ret = table.clone(u1);
+    local v4 = {
+        __index = BaseObject.new()
+    };
+    local u5 = setmetatable(table_clone_ret, v4);
+    u5._child = p3 or error("No child");
+    u5._binder = p2 or error("No binder");
+    u5.Class = ValueObject.new();
+    u5.maid:GiveTask(u5.Class);
+    u5.maid:GiveTask(u5._binder:GetClassRemovingSignal():Connect(function(p6) -- Line: 27
+        -- upvalues: u5 (copy)
+        if p6 == u5.Class.Value then
+            u5.Class.Value = nil;
+        end;
+    end));
+    u5.maid:GiveTask(u5._binder:GetClassAddedSignal():Connect(function(p7, p8) -- Line: 33
+        -- upvalues: u5 (copy)
+        if u5._child:IsDescendantOf(p8) then
+            u5:_update();
+        end;
+    end));
+    u5.maid:GiveTask(u5._child.AncestryChanged:Connect(function() -- Line: 40
+        -- upvalues: u5 (copy)
+        u5:_update();
+    end));
+    u5:_update();
+
+    return u5;
+end;
+
+function u1._update(p9) -- Line: 48
+    -- upvalues: BinderUtil (copy)
+    local Parent = p9._child.Parent;
+
+    if Parent then
+        p9.Class.Value = BinderUtil.findFirstAncestor(p9._binder, Parent);
+
+        return;
+    end;
+
+    p9.Class.Value = nil;
+end;
+
+return u1;

@@ -1,0 +1,23 @@
+--[[
+	NOMBRE: BigUGCSupporter
+	RUTA:   ReplicatedStorage.Shared.Source.ChatTag.ChatTagsMetadata.Configs.BigUGCSupporter
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Big UGC Supporter",
+        chatTagDisplayText = "💸💸Big UGC Supporter💸💸",
+        chatTagColor = Color3.fromRGB(255, 255, 255),
+        chatTagFont = Enum.Font.SourceSansBold,
+        chatNameColor = Color3.fromRGB(255, 255, 255),
+        chatNameFont = Enum.Font.SourceSansSemibold,
+        chatTextColor = Color3.fromRGB(255, 255, 255),
+        chatTextFont = Enum.Font.SourceSansSemibold,
+        rarity = "exotic"
+    };
+end;

@@ -1,0 +1,30 @@
+--[[
+	NOMBRE: boostedBackflip
+	RUTA:   ReplicatedStorage.Shared.Source.Emote.EmotesMetadata.Configs.boostedBackflip
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:52
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Emote = game:GetService("ReplicatedStorage").Shared.Assets.Cosmetics.Emote;
+
+return function() -- Line: 7
+    -- upvalues: Emote (copy)
+    return {
+        icon = "rbxassetid://111265424700521",
+        displayName = "Boosted Backflip (2p)",
+        traversable = false,
+        anchored = true,
+        preloadFolder = Emote.BoostedBackflip,
+        serverImplementation = "BoostedBackflipServerEmote",
+        clientImplementation = "BoostedBackflipClientEmote",
+        introAnimation = Emote.BoostedBackflip.Animations.Transition,
+        animation = Emote.BoostedBackflip.Animations.Emote,
+        rarity = "legendary",
+        caseIds = {},
+        offsale = true,
+        order = nil
+    };
+end;

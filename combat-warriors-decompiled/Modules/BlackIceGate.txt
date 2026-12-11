@@ -1,0 +1,76 @@
+--[[
+	NOMBRE: BlackIceGate
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.BlackIceGate
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TweenService = game:GetService("TweenService");
+local KillEffectUtil = require(game.ReplicatedStorage.Shared.Source.KillEffect.KillEffectUtil);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local KillEffects = game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects;
+local u1 = { KillEffectUtil.createPartCacheFromTemplate(KillEffects.BlackIceGate.IceGate, 8), KillEffectUtil.createPartCacheFromTemplate(KillEffects.BlackIceGate.IceGate2, 8), KillEffectUtil.createPartCacheFromTemplate(KillEffects.BlackIceGate.IceGate3, 8) };
+
+return function() -- Line: 16
+    -- upvalues: u1 (copy), KillEffectUtil (copy), TweenService (copy), SoundHandler (copy), NumberUtil (copy), VisualEffectsUtil (copy)
+    local function createBlackIceGate(p2, p3, u4, p5) -- Line: 17
+        -- upvalues: u1 (ref), KillEffectUtil (ref), TweenService (ref), SoundHandler (ref), NumberUtil (ref), VisualEffectsUtil (ref)
+        local v6 = p3 * CFrame.new(0, 18, 0);
+        local v7 = p5 or 0.075;
+        local u8, u9 = KillEffectUtil.borrowPart(u1[u4], p2);
+        p2:GiveTask(task.delay(6, function() -- Line: 24
+            -- upvalues: u9 (copy)
+            u9();
+        end));
+        u8.CFrame = v6;
+        local v10 = p3 * CFrame.new(0, u8.Size.Y / 2, 0);
+        local v11 = TweenService:Create(u8, TweenInfo.new(v7, Enum.EasingStyle.Linear), {
+            CFrame = v10
+        });
+        p2:GiveTask(v11);
+        v11:Play();
+        p2:GiveTask(task.delay(v7 - 0.1, function() -- Line: 38
+            -- upvalues: SoundHandler (ref), NumberUtil (ref), u4 (copy), u8 (copy)
+            SoundHandler.playSound({
+                playType = "noDestroy",
+                props = {
+                    Volume = NumberUtil.mapClamp(u4, 1, 3, 0.8, 1.2)
+                },
+                soundObject = u8.Sound
+            });
+        end));
+        v11.Completed:Once(function() -- Line: 48
+            -- upvalues: VisualEffectsUtil (ref), u8 (copy)
+            VisualEffectsUtil.emitObject(u8.Attachment);
+        end);
+    end;
+
+    return {
+        displayName = "Hell Ice Gate",
+        icon = "rbxassetid://94541305659019",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "epic",
+        inItemShop = true,
+
+        apply = function(p12, p13) -- Line: 64
+            -- upvalues: createBlackIceGate (copy)
+            local KillEffectsUtilClient = require(game.ReplicatedStorage.Client.Source.KillEffect.KillEffectsUtilClient);
+            local HumanoidRootPart = p12.HumanoidRootPart;
+            local CharacterFloor = KillEffectsUtilClient.getCharacterFloor(p12);
+            local v14 = CharacterFloor and CharacterFloor.Position or HumanoidRootPart.Position + Vector3.new(0, -2, 0);
+            HumanoidRootPart.Anchored = true;
+            local CFrame_new_ret = CFrame.new(v14);
+            createBlackIceGate(p13, CFrame_new_ret * CFrame.Angles(0, 0.7853981633974483, 0), 1, 0.125);
+            task.wait(0.5);
+            createBlackIceGate(p13, CFrame_new_ret * CFrame.Angles(0, 1.5707963267948966, 0), 2);
+            task.wait(0.5);
+            createBlackIceGate(p13, CFrame_new_ret * CFrame.Angles(0, 2.356194490192345, 0), 3);
+        end
+    };
+end;

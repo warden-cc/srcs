@@ -1,0 +1,37 @@
+--[[
+	NOMBRE: BottomLeftViewMainMenuComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.MainMenu.Components.BottomLeftViewMainMenuComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:54
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIScalerComponentClient = require(game.ReplicatedStorage.Client.Source.UIScale.UIScalerComponentClient);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local v1 = Roact.Component:extend(script.Name);
+local script_ItemsFrameContainerComponent = require(script.ItemsFrameContainerComponent);
+
+function v1.render(p2) -- Line: 8
+    -- upvalues: Roact (copy), UIScalerComponentClient (copy), script_ItemsFrameContainerComponent (copy)
+    if p2.props.shouldRender then
+        local v3 = {
+            Scaler = Roact.createElement(UIScalerComponentClient),
+            ItemsFrameContainer = Roact.createElement(script_ItemsFrameContainerComponent)
+        };
+
+        return Roact.createElement("ScreenGui", {
+            ResetOnSpawn = false,
+            IgnoreGuiInset = true,
+            ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        }, v3);
+    end;
+end;
+
+return RoactRodux.connect({ "mainMenuClient" }, function(p4) -- Line: 27
+    return {
+        shouldRender = p4.mainMenuClient.page ~= "PlayPage"
+    };
+end)(v1);

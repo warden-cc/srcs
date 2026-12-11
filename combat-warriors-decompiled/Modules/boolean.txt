@@ -1,0 +1,11 @@
+--[[
+	NOMBRE: Boolean
+	RUTA:   ReplicatedStorage.Packages.React.Packages.LuauPolyfill.Boolean
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:26
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(script.Parent.Packages.Boolean);

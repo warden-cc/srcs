@@ -1,0 +1,44 @@
+--[[
+	NOMBRE: BossFights
+	RUTA:   ReplicatedStorage.Shared.Source.Server_.ServerTypesConfigs.Configs.BossFights
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:07
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local PlaceIds = require(ReplicatedStorage.Shared.Source.Place.PlaceIds);
+
+return function() -- Line: 6
+    -- upvalues: WeaponIds (copy), PlaceIds (copy)
+    return {
+        displayName = "Boss Fights",
+        description = "Regular players getting too easy? Team up with different players to take down unique bosses for exclusive rewards.",
+        iconImage = "rbxassetid://11760755967",
+        isMapVotingDisabled = true,
+        disableServerListPopup = true,
+        disableRandomInitialMap = true,
+        areAirdropsDisabled = true,
+        isSingleRound = true,
+        isRejoinDisabled = true,
+        spectatingEnabled = true,
+        mapId = "northPole",
+        scoreLockConfig = nil,
+        limitedLives = {
+            defaultLives = 2,
+            maxBoughtLives = 4,
+            robuxProduct = 3475249421,
+            meltCosts = { 250, 500, 1000, 2000 }
+        },
+        damageMultipliers = {
+            [WeaponIds.longbow] = 0.5,
+            [WeaponIds.crossbow] = 0.5,
+            [WeaponIds.heavyBow] = 0.5
+        },
+        placeId = PlaceIds.BOSS_FIGHTS,
+        allowedGamemodeTypes = { "bossFight" }
+    };
+end;

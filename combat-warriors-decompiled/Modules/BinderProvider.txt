@@ -1,0 +1,87 @@
+--[[
+	NOMBRE: BinderProvider
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.BinderProvider
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local NevermorePromise = require(game.ReplicatedStorage.Shared.Vendor.NevermorePromise.NevermorePromise);
+local u1 = {
+    ClassName = "BinderProvider"
+};
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 13
+    -- upvalues: u1 (copy), NevermorePromise (copy)
+    local v3 = setmetatable({}, u1);
+    v3.BindersAddedPromise = NevermorePromise.new();
+    v3.AfterInitPromise = NevermorePromise.new();
+    v3._initMethod = p2 or error("No initMethod");
+    v3._afterInit = false;
+    v3._binders = {};
+
+    return v3;
+end;
+
+function u1.PromiseBinder(u4, u5) -- Line: 27
+    -- upvalues: NevermorePromise (copy)
+    if not u4.BindersAddedPromise:IsFulfilled() then
+        return u4.BindersAddedPromise:Then(function() -- Line: 37
+            -- upvalues: u4 (copy), u5 (copy), NevermorePromise (ref)
+            return u4:Get(u5) or NevermorePromise.rejected();
+        end);
+    end;
+
+    local v6 = u4:Get(u5);
+
+    if v6 then
+        return NevermorePromise.resolved(v6);
+    end;
+
+    return NevermorePromise.rejected();
+end;
+
+function u1.Init(p7) -- Line: 47
+    p7:_initMethod(p7);
+    p7.BindersAddedPromise:Resolve();
+    p7:AfterInit();
+end;
+
+function u1.AfterInit(p8) -- Line: 53
+    p8._afterInit = true;
+
+    for _, v in pairs(p8._binders) do
+        v:Init();
+    end;
+
+    p8.AfterInitPromise:Resolve();
+end;
+
+function u1.__index(p9, p10) -- Line: 63
+    -- upvalues: u1 (copy)
+    if u1[p10] then
+        return u1[p10];
+    end;
+
+    error(("%q Not a valid index"):format((tostring(p10))));
+end;
+
+function u1.Get(p11, p12) -- Line: 71
+    local v13 = type(p12) == "string";
+    assert(v13, "tagName must be a string");
+
+    return rawget(p11, p12);
+end;
+
+function u1.Add(p14, p15) -- Line: 76
+    assert(not p14._afterInit, "Already inited");
+    local v16 = not p14:Get(p15:GetTag());
+    assert(v16);
+    table.insert(p14._binders, p15);
+    p14[p15:GetTag()] = p15;
+end;
+
+return u1;

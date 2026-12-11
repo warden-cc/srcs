@@ -1,0 +1,70 @@
+--[[
+	NOMBRE: BouqtFlourish
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.Bouqt.BouqtFlourish
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = InstanceDict.new();
+local Bouqt = ReplicatedStorage.Shared.Assets.Melee.Bouqt;
+local VFX = Bouqt.VFX;
+
+return {
+    start = function(p2, p3, p4, p5) -- Line: 14, Name: start
+        -- upvalues: u1 (copy), SoundHandler (copy), Bouqt (copy)
+        if u1:getValue(p3) then
+            return;
+        end;
+
+        local v6 = {
+            tool = p4,
+            character = p5
+        };
+        local v7 = u1:addKey(p3, p4, v6);
+        v6.maid = v7;
+        v7:GiveTask(SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = Bouqt.Sounds.Flourish,
+            parent = v6.tool.Contents.Handle
+        }));
+    end,
+
+    destroy = function(p8, p9) -- Line: 34, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p9);
+    end,
+
+    Event1 = function(p10, p11) -- Line: 38, Name: Event1
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), VFX (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p11);
+
+        if not Value then
+            return;
+        end;
+
+        local PrimaryPart = Value.character.PrimaryPart;
+        local model = VisualEffectsUtil.rigVFX(PrimaryPart, VFX.Flourish.Start, {
+            weldToRoot = true,
+            offsetCFrame = CFrame.new(0.121017456, -0.349575281, -1.03680038, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+            destroyCameraShake = not Value.isLocalPlayer
+        }).model;
+        local model2 = VisualEffectsUtil.rigVFX(PrimaryPart, VFX.Flourish.Aura, {
+            weldToRoot = true,
+            offsetCFrame = CFrame.new(-0.649414062, 2.27164769, 0.0146179199, 1, 0, 0, 0, 1, 0, 0, 0, 1),
+            destroyCameraShake = not Value.isLocalPlayer
+        }).model;
+        ForgeVFX.emit(model, model2).Finished:andThen(function() -- Line: 58
+            -- upvalues: model (copy), model2 (copy)
+            model:Destroy();
+            model2:Destroy();
+        end);
+    end
+};

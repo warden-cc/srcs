@@ -1,0 +1,31 @@
+--[[
+	NOMBRE: BlackIce
+	RUTA:   ReplicatedStorage.Shared.Source.Skin.SkinsMetadata.Configs.BlackIce
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:11
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Hell Ice",
+
+        apply = function(p1) -- Line: 5
+            local function modifyPart(p2) -- Line: 8
+                p2.Reflectance = 1;
+                p2.Material = Enum.Material.Ice;
+                p2.Transparency = 0.1;
+                p2.Color = Color3.fromRGB(54, 68, 70);
+            end;
+
+            require(game.ReplicatedStorage.Shared.Source.Skin.SkinUtil).runCallbackOnTaggedSkinParts(p1, modifyPart, modifyPart, modifyPart);
+        end,
+
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = false
+    };
+end;

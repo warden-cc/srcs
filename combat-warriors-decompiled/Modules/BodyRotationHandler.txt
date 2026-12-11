@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: BodyRotationHandler
+	RUTA:   ReplicatedStorage.Shared.Source.BodyRotation.BodyRotationHandler
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+
+return {
+    getReplicationInterval = function() -- Line: 5, Name: getReplicationInterval
+        -- upvalues: NumberUtil (copy)
+        return NumberUtil.mapClamp(#game.Players:GetPlayers() / 100, 0, 1, 0.5, 1.5);
+    end
+};

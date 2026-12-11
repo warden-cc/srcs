@@ -1,0 +1,86 @@
+--[[
+	NOMBRE: BodyFlicker
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Character.BodyFlicker
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Character = game.ReplicatedStorage.Shared.Assets.Character;
+local u1 = {};
+
+return {
+    start = function(p2, p3, u4, p5, p6) -- Line: 11, Name: start
+        -- upvalues: u1 (copy), Maid (copy), CharacterUtil (copy), Character (copy), VisualEffectsUtil (copy)
+        if p5 == nil and true or p5 then
+            p2.runEffect("CharacterLand", { u4 });
+        end;
+
+        local v7 = u1[u4];
+
+        if not v7 then
+            v7 = {};
+            u1[u4] = v7;
+        end;
+
+        local maid = v7.maid;
+
+        if not maid then
+            maid = Maid.new();
+            v7.maid = maid;
+            maid:GiveTask(function() -- Line: 31
+                -- upvalues: u1 (ref), u4 (copy)
+                u1[u4] = nil;
+            end);
+            maid:GiveTask(u4.AncestryChanged:Connect(function() -- Line: 35
+                -- upvalues: u4 (copy), maid (ref)
+                if not u4:IsDescendantOf(game) then
+                    maid:Destroy();
+                end;
+            end));
+        end;
+
+        local v8 = v7[p3];
+
+        if not v8 then
+            v8 = {};
+            v7[p3] = v8;
+
+            for _, child in pairs(u4:GetChildren()) do
+                if CharacterUtil.getIsCharacterPart(child) and not CharacterUtil.getIsHumanoidRootPart(child) then
+                    local v9 = Character.BodyFlicker[p3].CharacterPartAssets[child.Name];
+                    v8[child] = {};
+                    local v10 = child;
+
+                    for _, child2 in pairs(v9:GetChildren()) do
+                        local v11 = child2:Clone();
+                        table.insert(v8[v10], { v11, v11.Lifetime });
+                        maid:GiveTask(v11);
+                        v11.Color = ColorSequence.new(v10.Color);
+                        v11.Parent = v10;
+                    end;
+                end;
+            end;
+        end;
+
+        for _, v in pairs(v8) do
+            for _, v2 in pairs(v) do
+                local v12 = v2[1];
+                local v13 = v2[2];
+
+                if p6 then
+                    v12.Lifetime = NumberRange.new(v13.Min * p6, v13.Max * p6);
+                else
+                    v12.Lifetime = v13;
+                end;
+
+                VisualEffectsUtil.emit(v12);
+            end;
+        end;
+    end
+};

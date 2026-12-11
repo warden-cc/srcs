@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: Bonk
+	RUTA:   ReplicatedStorage.Shared.Source.EmoteIcon.EmoteIconConfigs.Configs.Bonk
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:54
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Bonk",
+        rarity = "rare",
+        image = "rbxassetid://11464552136",
+        imageScale = 1
+    };
+end;

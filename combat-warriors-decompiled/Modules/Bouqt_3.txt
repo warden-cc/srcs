@@ -1,0 +1,154 @@
+--[[
+	NOMBRE: Bouqt
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.Bouqt
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local ServerStorage = game:GetService("ServerStorage");
+local CurrencyTypes = require(ReplicatedStorage.Shared.Source.Currency.CurrencyTypes);
+local GloryKillsIds = require(ReplicatedStorage.Shared.Source.GloryKill.GloryKillsIds);
+local LocalFlags = require(ReplicatedStorage.Shared.Source.LocalFlag.LocalFlags);
+local Hammer = require(ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.Hammer);
+local TableUtil = require(ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Weapons = Assets.Items.Weapons;
+local Melee = Assets.Melee;
+local Children = Melee.Mace.Sounds.Hits:GetChildren();
+local Children2 = Melee.IronSword.Sounds.Slashes:GetChildren();
+
+local function getRandomHitSound() -- Line: 20
+    -- upvalues: TableUtil (copy), Children (copy)
+    return TableUtil.chooseRandomValueFromArray(Children);
+end;
+
+local function getRandomSlashSound() -- Line: 24
+    -- upvalues: TableUtil (copy), Children2 (copy)
+    return TableUtil.chooseRandomValueFromArray(Children2);
+end;
+
+local function getSlashTrailInfo(p1) -- Line: 28
+    return {
+        partsToApplyTo = { p1.Contents.Handle.WeldParts.Blade }
+    };
+end;
+
+return function() -- Line: 38
+    -- upvalues: Hammer (copy), Weapons (copy), CurrencyTypes (copy), LocalFlags (copy), Melee (copy), GloryKillsIds (copy), getSlashTrailInfo (copy), TableUtil (copy), Children2 (copy), Children (copy), RunService (copy), ServerStorage (copy)
+    local v2 = Hammer();
+    v2.displayName = "Bouquet of Roses";
+    v2.tool = Weapons.Bouqt;
+    v2.rarity = "legendary";
+    v2.icon = "rbxassetid://137559038964690";
+    v2.priceCurrency = CurrencyTypes.valentines2026Event;
+    v2.price = 700;
+    v2.offsale = LocalFlags.isInProd and not LocalFlags.valentines2026Event;
+    v2.offsaleReason = "Can only be bought during the Valentine update";
+    v2.isPadlocked = true;
+    v2.clientClassModulePath = game.ReplicatedStorage.Client.Source.Melee.MeleeClientClasses.Bouqt;
+    v2.flourishMetadata.animation = Melee.Bouqt.Animations.Flourish;
+    v2.finishMetadata.animation = Melee.Bouqt.Animations.Fk;
+    v2.gkConfig = {
+        hitType = "blunt",
+        gkId = GloryKillsIds.bouqt,
+        getSlashTrailInfo = getSlashTrailInfo,
+
+        getSlashSoundInfo = function(p3) -- Line: 62, Name: getSlashSoundInfo
+            -- upvalues: TableUtil (ref), Children2 (ref)
+            local Hitboxes = p3.Hitboxes;
+
+            return {
+                soundsToPlay = {
+                    {
+                        soundObject = TableUtil.chooseRandomValueFromArray(Children2),
+                        parent = Hitboxes.Hitbox
+                    }
+                }
+            };
+        end,
+
+        getStabInSoundsToPlay = function() -- Line: 78, Name: getStabInSoundsToPlay
+            -- upvalues: TableUtil (ref), Children (ref)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children)
+                }
+            };
+        end,
+
+        getStabOutSoundsToPlay = function() -- Line: 85, Name: getStabOutSoundsToPlay
+            -- upvalues: TableUtil (ref), Children (ref)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children)
+                }
+            };
+        end
+    };
+    local finishMetadata = v2.finishMetadata;
+    local v4 = RunService:IsServer() and ServerStorage.Server.Source.Melee.MeleeFinishServerCallbackConfigs.BouqtFinisherServerCallbackConfigs;
+    finishMetadata.finishServerCallbackConfigsModulePath = v4;
+
+    function v2.finishMetadata.finishClientClassCreatedCallback(u5) -- Line: 97
+        local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+        local _character = u5._character;
+        local _maid = u5._maid;
+        local model = u5.model;
+
+        local function runAndReplicateVfxYield(p6, p7) -- Line: 120
+            -- upvalues: u5 (copy), VFXClient (copy)
+            local v8 = u5:getFinishRemotePromise():timeout(1):expect();
+            VFXClient.runEffect("BouqtFinisher", p6, p7);
+            v8:FireServer(p7, p6);
+        end;
+
+        _maid:GiveTask((function(u9: userdata, u10: function, u11: function) -- Line: 110, Name: animationLifecycleEvents
+            return u9:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 111
+                -- upvalues: u9 (copy), u10 (copy), u11 (copy)
+                if u9.IsPlaying then
+                    u10();
+
+                    return;
+                end;
+
+                u11();
+            end);
+        end)(u5.animations.finish, function() -- Line: 128
+            -- upvalues: model (copy), _character (copy), u5 (copy), VFXClient (copy)
+            local v12 = { model, model, _character };
+            local v13 = u5:getFinishRemotePromise():timeout(1):expect();
+            VFXClient.runEffect("BouqtFinisher", v12, "start");
+            v13:FireServer("start", v12);
+        end, function() -- Line: 130
+            -- upvalues: model (copy), _character (copy), u5 (copy), VFXClient (copy)
+            local v14 = { model, model, _character };
+            local v15 = u5:getFinishRemotePromise():timeout(1):expect();
+            VFXClient.runEffect("BouqtFinisher", v14, "destroy");
+            v15:FireServer("destroy", v14);
+        end));
+
+        local function bindAnimationMarker(p16: userdata, p17: string, p18: function) -- Line: 106
+            return p16:GetMarkerReachedSignal(p17):Connect(p18);
+        end;
+
+        for i = 1, 2 do
+            local u19 = `Event{i}`;
+            _maid:GiveTask(bindAnimationMarker(u5.animations.finish, u19, function() -- Line: 137
+                -- upvalues: model (copy), _character (copy), u19 (copy), u5 (copy), VFXClient (copy)
+                local v20 = { model, model, _character };
+                local v21 = u19;
+                local v22 = u5:getFinishRemotePromise():timeout(1):expect();
+                VFXClient.runEffect("BouqtFinisher", v20, v21);
+                v22:FireServer(v21, v20);
+            end));
+            local _ = i;
+        end;
+    end;
+
+    return v2;
+end;

@@ -1,0 +1,155 @@
+--[[
+	NOMBRE: BinderUtil
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.BinderUtil
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CollectionService = game:GetService("CollectionService");
+local u26 = {
+    findFirstAncestor = function(p1, p2) -- Line: 9, Name: findFirstAncestor
+        local v3 = type(p1) == "table";
+        assert(v3, "Binder must be binder");
+        local v4 = typeof(p2) == "Instance";
+        assert(v4, "Child parameter must be instance");
+        local Parent = p2.Parent;
+
+        while Parent do
+            local v5 = p1:Get(Parent);
+
+            if v5 then
+                return v5;
+            end;
+
+            Parent = Parent.Parent;
+        end;
+
+        return nil;
+    end,
+
+    findFirstChild = function(p6, p7) -- Line: 24, Name: findFirstChild
+        local v8 = type(p6) == "table";
+        assert(v8, "Binder must be binder");
+        local v9 = typeof(p7) == "Instance";
+        assert(v9, "Parent parameter must be instance");
+
+        for _, child in pairs(p7:GetChildren()) do
+            local v10 = p6:Get(child);
+
+            if v10 then
+                return v10;
+            end;
+        end;
+
+        return nil;
+    end,
+
+    getChildren = function(p11, p12) -- Line: 38, Name: getChildren
+        local v13 = type(p11) == "table";
+        assert(v13, "Binder must be binder");
+        local v14 = typeof(p12) == "Instance";
+        assert(v14, "Parent parameter must be instance");
+        local v15 = {};
+
+        for _, child in pairs(p12:GetChildren()) do
+            local v16 = p11:Get(child);
+
+            if v16 then
+                table.insert(v15, v16);
+            end;
+        end;
+
+        return v15;
+    end,
+
+    mapBinderListToTable = function(p17) -- Line: 52, Name: mapBinderListToTable
+        local v18 = type(p17) == "table";
+        assert(v18, "bindersList must be a table of binders");
+        local v19 = {};
+
+        for _, v in pairs(p17) do
+            v19[v:GetTag()] = v;
+        end;
+
+        return v19;
+    end,
+
+    getMappedFromList = function(p20, p21) -- Line: 62, Name: getMappedFromList
+        -- upvalues: CollectionService (copy)
+        local v22 = {};
+
+        for _, v in pairs(p21) do
+            local v23 = v;
+
+            for _, v2 in pairs(CollectionService:GetTags(v)) do
+                local v24 = p20[v2];
+
+                if v24 then
+                    local v25 = v24:Get(v23);
+
+                    if v25 then
+                        table.insert(v22, v25);
+                    end;
+                end;
+            end;
+        end;
+
+        return v22;
+    end
+};
+
+function u26.getChildrenOfBinders(p27, p28) -- Line: 80
+    -- upvalues: u26 (copy)
+    local v29 = type(p27) == "table";
+    assert(v29, "bindersList must be a table of binders");
+    local v30 = typeof(p28) == "Instance";
+    assert(v30, "Parent parameter must be instance");
+    local v31 = u26.mapBinderListToTable(p27);
+
+    return u26.getMappedFromList(v31, p28:GetChildren());
+end;
+
+function u26.getLinkedChildren(p32, p33, p34) -- Line: 88
+    local v35 = {};
+    local v36 = {};
+
+    for _, child in pairs(p34:GetChildren()) do
+        if child.Name == p33 and (child:IsA("ObjectValue") and child.Value) then
+            local v37 = p32:Get(child.Value);
+
+            if v37 then
+                if v35[v37] then
+                    warn(("[BinderUtils.getLinkedChildren] - Double linked children at %q"):format(child:GetFullName()));
+                else
+                    v35[v37] = true;
+                    table.insert(v36, v37);
+                end;
+            end;
+        end;
+    end;
+
+    return v36;
+end;
+
+function u26.getDescendants(p38, p39) -- Line: 107
+    local v40 = type(p38) == "table";
+    assert(v40, "Binder must be binder");
+    local v41 = typeof(p39) == "Instance";
+    assert(v41, "Parent parameter must be instance");
+    local v42 = {};
+
+    for _, descendant in pairs(p39:GetDescendants()) do
+        local v43 = p38:Get(descendant);
+
+        if v43 then
+            table.insert(v42, v43);
+        end;
+    end;
+
+    return v42;
+end;
+
+return u26;

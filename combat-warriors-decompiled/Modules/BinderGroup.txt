@@ -1,0 +1,34 @@
+--[[
+	NOMBRE: BinderGroup
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.BinderGroup
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {
+    ClassName = "BinderGroup"
+};
+u1.__index = u1;
+
+function u1.new(p2, p3) -- Line: 9
+    -- upvalues: u1 (copy)
+    local v4 = setmetatable({}, u1);
+    v4._binders = p2 or error("No binders");
+
+    if p3 then
+        for _, v in pairs(v4._binders) do
+            assert(p3(v:GetConstructor()));
+        end;
+    end;
+
+    return v4;
+end;
+
+function u1.GetBinders(p5) -- Line: 25
+    return p5._binders;
+end;
+
+return u1;

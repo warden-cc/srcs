@@ -1,0 +1,232 @@
+--[[
+	NOMBRE: BottomStatusIndicatorsComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.InGameHud.Components.BottomStatusIndicatorsComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:51
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local ParryActionCooldownComponentClient = require(game.ReplicatedStorage.Client.Source.ActionCooldown.Components.ParryActionCooldownComponentClient);
+local ItemProgressFrameComponentClient = require(game.ReplicatedStorage.Client.Source.Item.Components.ItemProgressFrameComponentClient);
+local DownedActionsComponentClient = require(game.ReplicatedStorage.Client.Source.InGameHud.Components.DownedActionsComponentClient);
+local BeingHealedNotifierComponentClient = require(game.ReplicatedStorage.Client.Source.Health.Components.BeingHealedNotifierComponentClient);
+local DeferredDeathNotifierComponentClient = require(game.ReplicatedStorage.Client.Source.SelfReset.Components.DeferredDeathNotifierComponentClient);
+local KillIconsFrameComponentClient = require(game.ReplicatedStorage.Client.Source.KillIcons.KillIconsFrameComponentClient);
+local FastRespawnComponentClient = require(game.ReplicatedStorage.Client.Source.FastRespawn.FastRespawnComponentClient);
+local FastRespawnLoadingComponentClient = require(game.ReplicatedStorage.Client.Source.FastRespawn.FastRespawnLoadingComponentClient);
+local BackpackComponentClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackComponentClient);
+local BackpackConstantsClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient);
+local React = require(game.ReplicatedStorage.Packages.React);
+local AirHandlerClient = require(game.ReplicatedStorage.Client.Source.Air.AirHandlerClient);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local useSessionSelector = require(game.ReplicatedStorage.Client.Source.Roact.Hooks.useSessionSelector);
+local DeathScreenClient = require(game.ReplicatedStorage.Client.Source.DeathScreen.DeathScreenClient);
+local useAtom = require(game.ReplicatedStorage.Client.Source.Roact.Hooks.useAtom);
+local v1 = Roact.Component:extend(script.Name);
+local script_AirBubblesComponent = require(script.AirBubblesComponent);
+local script_PuckCooldownComponent = require(script.PuckCooldownComponent);
+local script_BarsComponent = require(script.BarsComponent);
+
+local function selectIsInUtilityRecharge(p2) -- Line: 30
+    return p2.utilityRecharge.isInTreatment() == true;
+end;
+
+local function bottomPaddingComponent() -- Line: 35
+    -- upvalues: useSessionSelector (copy), selectIsInUtilityRecharge (copy), React (copy), BackpackConstantsClient (copy), UIConstants (copy)
+    local v3 = useSessionSelector(selectIsInUtilityRecharge);
+    local createElement = React.createElement;
+    local v4 = {};
+    local UDim_new = UDim.new;
+    local v5;
+
+    if v3 then
+        v5 = math.ceil(BackpackConstantsClient.RECHARGE_BADGE_HEIGHT / 2) + UIConstants.PADDING_XS;
+    else
+        v5 = UIConstants.PADDING_S;
+    end;
+
+    v4.PaddingBottom = UDim_new(0, v5);
+
+    return createElement("UIPadding", v4);
+end;
+
+local function airBubblesFrameComponent() -- Line: 43
+    -- upvalues: React (copy), Maid (copy), AirHandlerClient (copy), NumberUtil (copy), Roact (copy), script_AirBubblesComponent (copy)
+    local v6, u7 = React.useState(0);
+    React.useEffect(function() -- Line: 47
+        -- upvalues: Maid (ref), AirHandlerClient (ref), NumberUtil (ref), u7 (copy)
+        local u8 = Maid.new();
+        local AirStamina = AirHandlerClient.getAirStamina();
+        local u9 = nil;
+        local u10 = nil;
+        local u11 = nil;
+
+        local function onNextStep() -- Line: 56
+            -- upvalues: u10 (ref), u11 (ref)
+            u10 = nil;
+            u11();
+        end;
+
+        u11 = function() -- Line: 61, Name: updateAirBubbleAmountToShow
+            -- upvalues: u10 (ref), AirStamina (copy), NumberUtil (ref), u9 (ref), u7 (ref), onNextStep (copy)
+            if u10 then
+                task.cancel(u10);
+                u10 = nil;
+            end;
+
+            local MaxStamina = AirStamina:getMaxStamina();
+            local v12 = NumberUtil.truncateNumber(AirStamina:getStamina() / MaxStamina * 5, 0.1);
+            local v13 = v12 ~= v12 and 5 or v12;
+
+            if v13 ~= u9 then
+                u7(v13);
+                u9 = v13;
+            end;
+
+            local SecondsUntilStepChange = AirStamina:getSecondsUntilStepChange(MaxStamina / 5 * 0.1);
+
+            if SecondsUntilStepChange then
+                u10 = task.delay(SecondsUntilStepChange + 0.001, onNextStep);
+            end;
+        end;
+
+        u11();
+        u8:GiveTask(function() -- Line: 88
+            -- upvalues: u10 (ref)
+            if u10 then
+                task.cancel(u10);
+            end;
+        end);
+        u8:GiveTask(AirStamina:getStaminaChangedSignal():Connect(u11));
+        u8:GiveTask(AirStamina:getMaxStaminaChangedSignal():Connect(u11));
+
+        return function() -- Line: 97
+            -- upvalues: u8 (copy)
+            u8:Destroy();
+        end;
+    end, { u7 });
+
+    return Roact.createElement(script_AirBubblesComponent, {
+        airBubbleAmount = 5,
+        layoutOrder = 0,
+        airBubbleAmountToShow = v6
+    });
+end;
+
+local u17 = RoactRodux.connect({ "down", "health" }, function(p14) -- Line: 109
+    local v15 = {};
+    v15.shouldRender = not p14.down.isDowned and p14.health.current > 0;
+
+    return v15;
+end)(function(p16) -- Line: 113
+    -- upvalues: Roact (copy), UIConstants (copy), ParryActionCooldownComponentClient (copy)
+    if p16.shouldRender then
+        return Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 1, 0)
+        }, {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_S),
+                VerticalAlignment = Enum.VerticalAlignment.Bottom,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            ParryActionCooldown = Roact.createElement(ParryActionCooldownComponentClient)
+        });
+    end;
+end);
+local u20 = RoactRodux.connect({ "inGameHudUIScale" }, function(p18) -- Line: 135
+    return {
+        uiScale = p18.inGameHudUIScale
+    };
+end)(function(p19) -- Line: 139
+    -- upvalues: Roact (copy)
+    return Roact.createElement("UIScale", {
+        Scale = p19.uiScale
+    });
+end);
+
+function v1.render(p21) -- Line: 147
+    -- upvalues: Roact (copy), UIConstants (copy), React (copy), bottomPaddingComponent (copy), u20 (copy), script_PuckCooldownComponent (copy), airBubblesFrameComponent (copy), u17 (copy), ItemProgressFrameComponentClient (copy), DownedActionsComponentClient (copy), DeferredDeathNotifierComponentClient (copy), FastRespawnComponentClient (copy), FastRespawnLoadingComponentClient (copy), BeingHealedNotifierComponentClient (copy), KillIconsFrameComponentClient (copy), script_BarsComponent (copy), BackpackComponentClient (copy)
+    local props = p21.props;
+
+    if props.shouldRender then
+        local v22 = {
+            FrameContainer = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 1, 0)
+            }, {
+                ListLayout = Roact.createElement("UIListLayout", {
+                    Padding = UDim.new(0, UIConstants.PADDING_S),
+                    VerticalAlignment = Enum.VerticalAlignment.Bottom,
+                    HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                    FillDirection = Enum.FillDirection.Vertical,
+                    SortOrder = Enum.SortOrder.LayoutOrder
+                }),
+                Padding = React.createElement(bottomPaddingComponent),
+                FirstRowFrame = Roact.createElement("Frame", {
+                    BackgroundTransparency = 1,
+                    LayoutOrder = 0,
+                    ZIndex = -1,
+                    Size = UDim2.new(1, 0, 0, 30),
+                    AnchorPoint = Vector2.new(0.5, 0.5)
+                }, {
+                    UIScale = Roact.createElement(u20),
+                    PuckCooldownFrame = Roact.createElement(script_PuckCooldownComponent)
+                }),
+                SecondRowFrame = Roact.createElement("Frame", {
+                    BackgroundTransparency = 1,
+                    LayoutOrder = 1,
+                    Size = UDim2.new(1, 0, 0, 30),
+                    AnchorPoint = Vector2.new(0.5, 0.5)
+                }, {
+                    UIScale = Roact.createElement(u20),
+                    AirBubblesFrame = Roact.createElement(airBubblesFrameComponent),
+                    ActionCooldownsFrame = Roact.createElement(u17),
+                    ItemProgressFrame = Roact.createElement(ItemProgressFrameComponentClient),
+                    DownedActionsFrame = Roact.createElement(DownedActionsComponentClient),
+                    DeferredDeathNotifierFrame = Roact.createElement(DeferredDeathNotifierComponentClient),
+                    FastRespawnFrame = Roact.createElement(FastRespawnComponentClient),
+                    FastRespawnLoadingFrame = Roact.createElement(FastRespawnLoadingComponentClient),
+                    BeingHealedNotifierFrame = Roact.createElement(BeingHealedNotifierComponentClient),
+                    KillIconsFrame = Roact.createElement(KillIconsFrameComponentClient)
+                }),
+                Bars = Roact.createElement(script_BarsComponent, {
+                    layoutOrder = 2
+                }),
+                BackpackFrame = Roact.createElement(BackpackComponentClient, {
+                    layoutOrder = 3
+                })
+            })
+        };
+
+        return Roact.createElement("ScreenGui", {
+            ResetOnSpawn = false,
+            IgnoreGuiInset = true,
+            ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
+            Enabled = not props.isHidden
+        }, v22);
+    end;
+end;
+
+local u24 = RoactRodux.connect({ "mainMenuClient" }, function(p23) -- Line: 214
+    return {
+        shouldRender = not p23.mainMenuClient.isIn
+    };
+end)(v1);
+
+return function() -- Line: 220
+    -- upvalues: useAtom (copy), DeathScreenClient (copy), Roact (copy), u24 (copy)
+    local v25 = useAtom(DeathScreenClient.getIsOldScreenHidden);
+
+    return Roact.createElement(u24, {
+        isHidden = v25
+    });
+end;

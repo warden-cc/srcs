@@ -1,0 +1,312 @@
+--[[
+	NOMBRE: Binder
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.Binder
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local CollectionService = game:GetService("CollectionService");
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local Signal = require(game.ReplicatedStorage.Packages.Signal);
+local u1 = {};
+u1.__index = u1;
+u1.ClassName = "Binder";
+
+function u1.new(p2, p3) -- Line: 44
+    -- upvalues: u1 (copy), Maid (copy)
+    local v4 = setmetatable({}, u1);
+    v4._maid = Maid.new();
+    v4._tagName = p2 or error("Bad argument \'tagName\', expected string");
+    v4._constructor = p3 or error("Bad argument \'constructor\', expected table or function");
+    v4._instToClass = {};
+    v4._allClassSet = {};
+    v4._pendingInstSet = {};
+    v4._listeners = {};
+
+    return v4;
+end;
+
+function u1.isBinder(p5) -- Line: 63
+    local v6;
+
+    if type(p5) == "table" then
+        v6 = p5.ClassName == "Binder";
+    else
+        v6 = false;
+    end;
+
+    return v6;
+end;
+
+function u1.Init(u7) -- Line: 68
+    -- upvalues: CollectionService (copy)
+    if u7._loaded then
+        return;
+    end;
+
+    u7._loaded = true;
+
+    for _, v in pairs(CollectionService:GetTagged(u7._tagName)) do
+        task.spawn(function() -- Line: 75
+            -- upvalues: u7 (copy), v (copy)
+            u7:_add(v);
+        end);
+    end;
+
+    u7._maid:GiveTask(CollectionService:GetInstanceAddedSignal(u7._tagName):Connect(function(p8) -- Line: 80
+        -- upvalues: u7 (copy)
+        u7:_add(p8);
+    end));
+    u7._maid:GiveTask(CollectionService:GetInstanceRemovedSignal(u7._tagName):Connect(function(p9) -- Line: 83
+        -- upvalues: u7 (copy)
+        u7:_remove(p9);
+    end));
+end;
+
+function u1.GetTag(p10) -- Line: 89
+    return p10._tagName;
+end;
+
+function u1.GetConstructor(p11) -- Line: 94
+    return p11._constructor;
+end;
+
+function u1.ObserveInstance(u12, u13, u14) -- Line: 99
+    u12._listeners[u13] = u12._listeners[u13] or {};
+    u12._listeners[u13][u14] = true;
+
+    return function() -- Line: 103
+        -- upvalues: u12 (copy), u13 (copy), u14 (copy)
+        if not u12._listeners[u13] then
+            return;
+        end;
+
+        u12._listeners[u13][u14] = nil;
+
+        if not next(u12._listeners[u13]) then
+            u12._listeners[u13] = nil;
+        end;
+    end;
+end;
+
+function u1.GetClassAddedSignal(p15) -- Line: 128
+    -- upvalues: Signal (copy)
+    if p15._classAddedSignal then
+        return p15._classAddedSignal;
+    end;
+
+    p15._classAddedSignal = Signal.new();
+    p15._maid:GiveTask(p15._classAddedSignal);
+
+    return p15._classAddedSignal;
+end;
+
+function u1.GetClassRemovingSignal(p16) -- Line: 139
+    -- upvalues: Signal (copy)
+    if p16._classRemovingSignal then
+        return p16._classRemovingSignal;
+    end;
+
+    p16._classRemovingSignal = Signal.new();
+    p16._maid:GiveTask(p16._classRemovingSignal);
+
+    return p16._classRemovingSignal;
+end;
+
+function u1.GetAll(p17) -- Line: 165
+    local v18 = {};
+
+    for i, _ in pairs(p17._allClassSet) do
+        v18[#v18 + 1] = i;
+    end;
+
+    return v18;
+end;
+
+function u1.GetAllSet(p19) -- Line: 189
+    return p19._allClassSet;
+end;
+
+function u1.Bind(p20, p21) -- Line: 197
+    -- upvalues: RunService (copy), CollectionService (copy)
+    if RunService:IsClient() then
+        warn(("[Binder.Bind] - Bindings \'%s\' done on the client! Will be disrupted upon server replication!"):format(p20._tagName));
+    end;
+
+    CollectionService:AddTag(p21, p20._tagName);
+
+    return p20:Get(p21);
+end;
+
+function u1.Unbind(p22, p23) -- Line: 207
+    -- upvalues: RunService (copy), CollectionService (copy)
+    local v24 = typeof(p23) == "Instance";
+    assert(v24);
+
+    if RunService:IsClient() then
+        warn(("[Binder.Bind] - Unbinding \'%s\' done on the client! Might be disrupted upon server replication!"):format(p22._tagName));
+    end;
+
+    CollectionService:RemoveTag(p23, p22._tagName);
+end;
+
+function u1.BindClient(p25, p26) -- Line: 220
+    -- upvalues: RunService (copy), CollectionService (copy)
+    if not RunService:IsClient() then
+        warn(("[Binder.BindClient] - Bindings \'%s\' done on the server! Will be replicated!"):format(p25._tagName));
+    end;
+
+    CollectionService:AddTag(p26, p25._tagName);
+
+    return p25:Get(p26);
+end;
+
+function u1.UnbindClient(p27, p28) -- Line: 230
+    -- upvalues: CollectionService (copy)
+    local v29 = typeof(p28) == "Instance";
+    assert(v29);
+    CollectionService:RemoveTag(p28, p27._tagName);
+end;
+
+function u1.Get(p30, p31) -- Line: 236
+    local v32 = typeof(p31) == "Instance";
+    assert(v32, "Argument \'inst\' is not an Instance");
+
+    return p30._instToClass[p31];
+end;
+
+function u1._add(p33, p34) -- Line: 241
+    local v35 = typeof(p34) == "Instance";
+    assert(v35, "Argument \'inst\' is not an Instance");
+
+    if p33._instToClass[p34] then
+        return;
+    end;
+
+    if p33._pendingInstSet[p34] == true then
+        warn("[Binder._add] - Reentered add. Still loading, probably caused by error in constructor.");
+
+        return;
+    end;
+
+    p33._pendingInstSet[p34] = true;
+    local u36;
+
+    if type(p33._constructor) == "function" then
+        u36 = p33._constructor(p34);
+    elseif p33._constructor.Create then
+        u36 = p33._constructor:Create(p34);
+    else
+        u36 = p33._constructor.new(p34);
+    end;
+
+    if p33._pendingInstSet[p34] ~= true then
+        local l_warn = warn;
+        local FullName = p34:GetFullName();
+        local v37 = type(p33._constructor) == "table" and p33._constructor.ClassName or p33._constructor;
+        l_warn(("[Binder._add] - Failed to load instance %q of %q, removed while loading! Will now defer and destroy class object"):format(FullName, (tostring(v37))));
+
+        if u36.Destroy then
+            task.defer(function() -- Line: 276
+                -- upvalues: u36 (ref)
+                u36:Destroy();
+            end);
+        end;
+
+        return;
+    end;
+
+    p33._pendingInstSet[p34] = nil;
+
+    if not u36 then
+        return;
+    end;
+
+    if type(u36) ~= "table" or type(u36.Destroy) ~= "function" then
+        warn(("[Binder._add] - Bad class constructed for tag %q"):format(p33._tagName));
+
+        return;
+    end;
+
+    assert(p33._instToClass[p34] == nil, "Overwrote");
+    p33._allClassSet[u36] = true;
+    p33._instToClass[p34] = u36;
+    local v38 = p33._listeners[p34];
+
+    if v38 then
+        local BindableEvent = Instance.new("BindableEvent");
+
+        for i, _ in pairs(v38) do
+            local v39 = BindableEvent.Event:Connect(function() -- Line: 307
+                -- upvalues: i (copy), u36 (ref)
+                i(u36);
+            end);
+            BindableEvent:Fire();
+            v39:Disconnect();
+        end;
+
+        BindableEvent:Destroy();
+    end;
+
+    if p33._classAddedSignal then
+        p33._classAddedSignal:Fire(u36, p34);
+    end;
+end;
+
+function u1._remove(p40, p41) -- Line: 323
+    p40._pendingInstSet[p41] = nil;
+    local v42 = p40._instToClass[p41];
+
+    if v42 == nil then
+        return;
+    end;
+
+    if p40._classRemovingSignal then
+        p40._classRemovingSignal:Fire(v42, p41);
+    end;
+
+    p40._instToClass[p41] = nil;
+    p40._allClassSet[v42] = nil;
+    local v43 = p40._listeners[p41];
+
+    if v43 then
+        local BindableEvent = Instance.new("BindableEvent");
+
+        for i, _ in pairs(v43) do
+            local v44 = BindableEvent.Event:Connect(function() -- Line: 346
+                -- upvalues: i (copy)
+                i(nil);
+            end);
+            BindableEvent:Fire();
+            v44:Disconnect();
+        end;
+
+        BindableEvent:Destroy();
+    end;
+
+    if v42.Destroy then
+        v42:Destroy();
+
+        return;
+    end;
+
+    warn(("[Binder._remove] - Class %q no longer has destroy, something destroyed it!"):format((tostring(p40._tagName))));
+end;
+
+function u1.Destroy(p45) -- Line: 366
+    local v46, v47 = next(p45._instToClass);
+
+    while v47 ~= nil do
+        p45:_remove(v47);
+        assert(p45._instToClass[v46] == nil);
+        v46, v47 = next(p45._instToClass);
+    end;
+
+    p45._maid:DoCleaning();
+end;
+
+return u1;

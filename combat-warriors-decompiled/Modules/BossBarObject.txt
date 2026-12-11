@@ -1,0 +1,45 @@
+--[[
+	NOMBRE: BossBarObject
+	RUTA:   ReplicatedStorage.Client.Source.BossIndicator.BossBarObject
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+require(ReplicatedStorage.Client.Source.NPC.NpcObjectClient);
+local NpcUtil = require(ReplicatedStorage.Shared.Source.NPC.NpcUtil);
+local BaseObject = require(ReplicatedStorage.Shared.Vendor.BaseObject);
+local Color3_fromRGB_ret = Color3.fromRGB(40, 204, 40);
+local Color3_fromRGB_ret2 = Color3.fromRGB(204, 40, 40);
+local u3 = {
+    queryHealthInfo = function(p1) -- Line: 12, Name: queryHealthInfo
+        local Humanoid = p1.npc.character.Humanoid;
+
+        return Humanoid.Health / Humanoid.MaxHealth, Humanoid.MaxHealth, Humanoid.Health;
+    end,
+
+    queryHealthColor = function(p2) -- Line: 18, Name: queryHealthColor
+        -- upvalues: Color3_fromRGB_ret2 (copy), Color3_fromRGB_ret (copy)
+        return Color3_fromRGB_ret2:Lerp(Color3_fromRGB_ret, (p2:queryHealthInfo()));
+    end
+};
+
+function u3.new(p4) -- Line: 24
+    -- upvalues: u3 (copy), BaseObject (copy), NpcUtil (copy)
+    local table_clone_ret = table.clone(u3);
+    local v5 = {
+        __index = BaseObject.new()
+    };
+    local v6 = setmetatable(table_clone_ret, v5);
+    local Configuration = NpcUtil.getConfiguration(p4.type);
+    v6.npc = p4;
+    v6.changed = v6.npc.character.Humanoid.HealthChanged;
+    v6.name = `{Configuration.displayName}`;
+
+    return v6;
+end;
+
+return u3;

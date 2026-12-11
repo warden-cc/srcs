@@ -1,0 +1,31 @@
+--[[
+	NOMBRE: BlinkCommand
+	RUTA:   ReplicatedStorage.CmdrClient.Commands.BlinkCommand
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:36
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+
+return {
+    Name = "blink",
+    Description = "Teleports you to where your mouse is hovering.",
+    Aliases = { "b" },
+    Group = require(ReplicatedStorage.Shared.Source.Cmdr.CmdrConstants).PRIVATE_SERVER_GROUP,
+    Args = {},
+
+    ClientRun = function(p1) -- Line: 12, Name: ClientRun
+        local Executor = p1.Executor;
+        local Mouse = Executor:GetMouse();
+        local Character = Executor.Character;
+
+        if not Character then
+            return "You don\'t have a character.";
+        end;
+
+        Character:MoveTo(Mouse.Hit.p);
+    end
+};

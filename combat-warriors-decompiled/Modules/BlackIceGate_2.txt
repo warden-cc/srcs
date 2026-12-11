@@ -1,0 +1,41 @@
+--[[
+	NOMBRE: BlackIceGate
+	RUTA:   ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConfigs.Configs.BlackIceGate
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:03
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ParryShield = game.ReplicatedStorage.Shared.Assets.Cosmetics.ParryShield;
+
+return function() -- Line: 4
+    -- upvalues: ParryShield (copy)
+    return {
+        displayName = "Hell Ice Gate",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "epic",
+        inItemShop = false,
+        shieldInstance = ParryShield.Shields.BlackIceGate,
+        characterC1 = CFrame.new(0, 0.5, 2.5),
+
+        onToggleChanged = function(p1, p2, p3) -- Line: 18, Name: onToggleChanged
+            require(game.ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryToggle", {
+                p1,
+                p2,
+                {
+                    onTransparency = 0,
+                    instanceModifyBlacklist = {
+                        [p1.PrimaryPart.WeldParts.EnchantPart] = true
+                    }
+                }
+            }, nil, p3);
+        end,
+
+        onParried = function(p4, p5, p6) -- Line: 36, Name: onParried
+            require(game.ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryHit", { p4, p6, p5 });
+        end
+    };
+end;

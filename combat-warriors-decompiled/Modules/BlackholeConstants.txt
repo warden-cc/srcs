@@ -1,0 +1,13 @@
+--[[
+	NOMBRE: BlackholeConstants
+	RUTA:   ReplicatedStorage.Shared.Source.Blackhole.BlackholeConstants
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    SUCKING_DURATION = 30
+};

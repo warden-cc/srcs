@@ -1,0 +1,133 @@
+--[[
+	NOMBRE: BoundChildCollection
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.Collection.BoundChildCollection
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local BaseObject = require(game.ReplicatedStorage.Shared.Vendor.BaseObject);
+local Signal = require(game.ReplicatedStorage.Packages.Signal);
+local u1 = setmetatable({}, BaseObject);
+u1.ClassName = "BoundChildCollection";
+u1.__index = u1;
+
+function u1.new(p2, p3) -- Line: 14
+    -- upvalues: u1 (copy), BaseObject (copy), Signal (copy)
+    local table_clone_ret = table.clone(u1);
+    local v4 = {
+        __index = BaseObject.new()
+    };
+    local u5 = setmetatable(table_clone_ret, v4);
+    u5._binder = p2 or error("No binder");
+    u5._parent = p3 or error("No parent");
+    u5.ClassAdded = Signal.new();
+    u5.maid:GiveTask(u5.ClassAdded);
+    u5.ClassRemoved = Signal.new();
+    u5.maid:GiveTask(u5.ClassRemoved);
+    u5._classes = {};
+    u5._size = 0;
+    u5.maid:GiveTask(u5._binder:GetClassAddedSignal():Connect(function(...) -- Line: 31
+        -- upvalues: u5 (copy)
+        u5:_handleNewClassBound(...);
+    end));
+    u5.maid:GiveTask(u5._binder:GetClassRemovingSignal():Connect(function(p6) -- Line: 34
+        -- upvalues: u5 (copy)
+        u5:_removeClass(p6);
+    end));
+    u5:_startTracking();
+
+    return u5;
+end;
+
+function u1.HasClass(p7, p8) -- Line: 45
+    return p7._classes[p8];
+end;
+
+function u1.GetSize(p9) -- Line: 49
+    return p9._size;
+end;
+
+function u1.GetSet(p10) -- Line: 55
+    return p10._classes;
+end;
+
+function u1.GetClasses(p11) -- Line: 61
+    local v12 = {};
+
+    for i, _ in pairs(p11._classes) do
+        table.insert(v12, i);
+    end;
+
+    return v12;
+end;
+
+function u1._startTracking(u13) -- Line: 69
+    u13.maid:GiveTask(u13._parent.ChildAdded:Connect(function(p14) -- Line: 70
+        -- upvalues: u13 (copy)
+        u13:_addChild(p14);
+    end));
+    u13.maid:GiveTask(u13._parent.ChildRemoved:Connect(function(p15) -- Line: 74
+        -- upvalues: u13 (copy)
+        u13:_removeChild(p15);
+    end));
+
+    for _, child in pairs(u13._parent:GetChildren()) do
+        u13:_addChild(child, true);
+    end;
+end;
+
+function u1._addChild(p16, p17, p18) -- Line: 84
+    local v19 = p16._binder:Get(p17);
+
+    if not v19 then
+        return;
+    end;
+
+    p16:_addClass(v19, p18);
+end;
+
+function u1._handleNewClassBound(p20, p21, p22) -- Line: 93
+    if p22.Parent ~= p20._parent then
+        return;
+    end;
+
+    p20:_addClass(p21);
+end;
+
+function u1._removeChild(p23, p24) -- Line: 101
+    local v25 = p23._binder:Get(p24);
+
+    if not v25 then
+        return;
+    end;
+
+    p23:_removeClass(v25);
+end;
+
+function u1._addClass(p26, p27, p28) -- Line: 110
+    if p26._classes[p27] then
+        return;
+    end;
+
+    p26._classes[p27] = true;
+    p26._size = p26._size + 1;
+
+    if not p28 then
+        p26.ClassAdded:Fire(p27);
+    end;
+end;
+
+function u1._removeClass(p29, p30) -- Line: 122
+    if not p29._classes[p30] then
+        return;
+    end;
+
+    p29._classes[p30] = nil;
+    p29._size = p29._size - 1;
+    p29.ClassRemoved:Fire(p30);
+end;
+
+return u1;

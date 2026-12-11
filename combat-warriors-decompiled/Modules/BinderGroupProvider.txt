@@ -1,0 +1,59 @@
+--[[
+	NOMBRE: BinderGroupProvider
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.BinderGroupProvider
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:23
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {
+    ClassName = "BinderGroupProvider"
+};
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 9
+    -- upvalues: u1 (copy)
+    local v3 = setmetatable({}, u1);
+    v3._initMethod = p2 or error("No initMethod");
+    v3._afterInit = false;
+    v3._binderGroups = {};
+
+    return v3;
+end;
+
+function u1.Init(p4) -- Line: 20
+    p4:_initMethod(p4);
+    p4._afterInit = true;
+end;
+
+function u1.__index(p5, p6) -- Line: 25
+    -- upvalues: u1 (copy)
+    if u1[p6] then
+        return u1[p6];
+    end;
+
+    error(("%q Not a valid index"):format((tostring(p6))));
+end;
+
+function u1.Get(p7, p8) -- Line: 33
+    local v9 = type(p8) == "string";
+    assert(v9, "tagName must be a string");
+
+    return rawget(p7, p8);
+end;
+
+function u1.Add(p10, p11, p12) -- Line: 38
+    local v13 = type(p11) == "string";
+    assert(v13);
+    local v14 = type(p12) == "table";
+    assert(v14);
+    assert(not p10._afterInit, "Already inited");
+    local v15 = not p10:Get(p11);
+    assert(v15, "Duplicate groupName");
+    table.insert(p10._binderGroups, p12);
+    p10[p11] = p12;
+end;
+
+return u1;

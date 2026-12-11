@@ -1,0 +1,56 @@
+--[[
+	NOMBRE: BoundParentTracker
+	RUTA:   ReplicatedStorage.Shared.Vendor.Binder.Trackers.BoundParentTracker
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:24
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local BaseObject = require(game.ReplicatedStorage.Shared.Vendor.BaseObject);
+local ValueObject = require(game.ReplicatedStorage.Shared.Vendor.ValueObject);
+local u1 = {
+    ClassName = "BoundParentTracker"
+};
+u1.__index = u1;
+
+function u1.new(p2, p3) -- Line: 15
+    -- upvalues: u1 (copy), BaseObject (copy), ValueObject (copy)
+    local table_clone_ret = table.clone(u1);
+    local v4 = {
+        __index = BaseObject.new()
+    };
+    local u5 = setmetatable(table_clone_ret, v4);
+    u5._child = p3 or error("No child");
+    u5._binder = p2 or error("No binder");
+    u5.Class = ValueObject.new();
+    u5.maid:GiveTask(u5.Class);
+    u5.maid:GiveTask(u5._binder:GetClassRemovingSignal():Connect(function(p6) -- Line: 26
+        -- upvalues: u5 (copy)
+        if p6 == u5.Class.Value then
+            u5.Class.Value = nil;
+        end;
+    end));
+    u5.maid:GiveTask(u5._child:GetPropertyChangedSignal("Parent"):Connect(function() -- Line: 33
+        -- upvalues: u5 (copy)
+        u5:_update();
+    end));
+    u5:_update();
+
+    return u5;
+end;
+
+function u1._update(p7) -- Line: 41
+    local Parent = p7._child.Parent;
+
+    if Parent then
+        p7.Class.Value = p7._binder:Get(Parent);
+
+        return;
+    end;
+
+    p7.Class.Value = nil;
+end;
+
+return u1;

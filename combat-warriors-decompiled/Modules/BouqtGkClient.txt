@@ -1,0 +1,41 @@
+--[[
+	NOMBRE: BouqtGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BouqtGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local VFXClient = require(ReplicatedStorage.Client.Source.VFX.VFXClient);
+local BaseDuoGkClient = require(ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local Bouqt = ReplicatedStorage.Shared.Assets.Melee.Bouqt;
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(u2, p3, p4, p5, p6, p7, p8) -- Line: 11
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy), VFXClient (copy), Bouqt (copy)
+    local v9 = BaseDuoGkClient.new(u2, p3, p4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    VFXClient.runEffect("BouqtGloryKill", { u2, u2, p3 }, "start");
+    u10:createSyncedAudioTracks({ Bouqt.Sounds.Gk }, {});
+    u10._maid:GiveTask(function() -- Line: 18
+        -- upvalues: VFXClient (ref), u2 (copy)
+        VFXClient.runEffect("BouqtGloryKill", { u2 }, "destroy");
+    end);
+    u10:hookGkRE(function(p11) -- Line: 22
+        -- upvalues: u10 (copy), VFXClient (ref), u2 (copy)
+        local Torso = u10._victims[1]:FindFirstChild("Torso");
+        VFXClient.runEffect("BouqtGloryKill", { u2 }, p11);
+
+        if Torso then
+            u10:createGenericCharacterHitVisuals(Torso, 24, CFrame.new(0, 0, 0), u10._itemConfigs[1].gkConfig.getStabInSoundsToPlay());
+        end;
+    end);
+
+    return u10;
+end;
+
+return u1;
