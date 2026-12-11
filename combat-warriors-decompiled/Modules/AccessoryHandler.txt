@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: AccessoryHandler
+	RUTA:   ReplicatedStorage.Shared.Source.Accessory.AccessoryHandler
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+
+return {
+    removeBlacklistedAccessoriesPromise = function(p1) -- Line: 13, Name: removeBlacklistedAccessoriesPromise
+        -- upvalues: Promise (copy)
+        return Promise.resolve();
+    end
+};

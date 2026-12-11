@@ -1,0 +1,23 @@
+--[[
+	NOMBRE: ActionPromptsUIClient
+	RUTA:   ReplicatedStorage.Client.Source.ActionPrompts.ActionPromptsUIClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ActionPromptsComponentClient = require(ReplicatedStorage.Client.Source.ActionPrompts.Components.ActionPromptsComponentClient);
+local React = require(ReplicatedStorage.Packages.React);
+local ThreeDUIHandlerClient = require(ReplicatedStorage.Client.Source.UI.ThreeDUIHandlerClient);
+local UIHandler = require(ReplicatedStorage.Shared.Source.UI.UIHandler);
+
+function v1._startModule() -- Line: 21
+    -- upvalues: UIHandler (copy), React (copy), ActionPromptsComponentClient (copy), ThreeDUIHandlerClient (copy)
+    UIHandler.mount(React.createElement(ActionPromptsComponentClient), ThreeDUIHandlerClient.getThreeDUiScreenGui(), "ActionPrompts");
+end;
+
+return v1;

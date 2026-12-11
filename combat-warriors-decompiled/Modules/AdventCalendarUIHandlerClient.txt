@@ -1,0 +1,167 @@
+--[[
+	NOMBRE: AdventCalendarUIHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Winter2025Event.AdventCalendar.GUI.AdventCalendarUIHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:19
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Assets = ReplicatedStorage.Shared.Assets;
+local Charm = require(ReplicatedStorage.Packages.Charm);
+local ButtonHandlerClient = require(ReplicatedStorage.Client.Source.Button.ButtonHandlerClient);
+local LocalFlags = require(ReplicatedStorage.Shared.Source.LocalFlag.LocalFlags);
+local StateHandler = require(ReplicatedStorage.Shared.Source.State.StateHandler);
+require(ReplicatedStorage.Shared.Source.Winter2025Event.AdventCalendar.AdventCalendarDefinitions);
+local AdventCalendarMetadata = require(ReplicatedStorage.Shared.Source.Winter2025Event.AdventCalendar.AdventCalendarMetadata);
+local Giftbox = require(script.Parent.Giftbox);
+local AdventCalendar = Assets.Winter2025.UI.Screens.AdventCalendar;
+local LocalPlayer = Players.LocalPlayer;
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui");
+local u1 = {
+    _calendar = nil,
+    _screen = AdventCalendar
+};
+
+function u1.onCalendarGiftBoxRequiresRefresh(p2: number) -- Line: 26
+    -- upvalues: u1 (copy), Giftbox (copy)
+    local Grid = u1._screen.AdventCalendarPage.Grid;
+    local v3 = Giftbox.new(u1._calendar, p2);
+
+    if Grid:FindFirstChild(p2) then
+        Grid:FindFirstChild(p2):Destroy();
+    end;
+
+    v3.Name = tostring(p2);
+    v3.LayoutOrder = p2;
+    v3.Parent = Grid;
+end;
+
+function u1.onCalendarGridRequiresRefresh() -- Line: 45
+    -- upvalues: AdventCalendarMetadata (copy), u1 (copy)
+    for i = 1, math.floor((AdventCalendarMetadata.endsAt.UnixTimestamp - AdventCalendarMetadata.startsAt.UnixTimestamp) / 86400) do
+        u1.onCalendarGiftBoxRequiresRefresh(i);
+        local _ = i;
+    end;
+end;
+
+function u1.onCalendarMidbarRequiresRefresh() -- Line: 57
+    -- upvalues: u1 (copy)
+    u1._screen.AdventCalendarPage.Midbar.Visible = false;
+end;
+
+function u1.onCalendarInfoRequiresRefresh() -- Line: 75
+    -- upvalues: u1 (copy), StateHandler (copy), LocalPlayer (copy), AdventCalendarMetadata (copy)
+    local Information = u1._screen.AdventCalendarPage.Information;
+    local SessionStore = StateHandler.getSessionStore(LocalPlayer);
+    local v4 = SessionStore.winter2025.adventCalendar.streak();
+    local v5 = SessionStore.winter2025.adventCalendar.bonus();
+    local UnixTimestamp = AdventCalendarMetadata.startsAt.UnixTimestamp;
+    local UnixTimestamp2 = AdventCalendarMetadata.endsAt.UnixTimestamp;
+    local math_floor_ret = math.floor((UnixTimestamp2 - UnixTimestamp) / 86400);
+    local v6 = os.difftime(os.time(), UnixTimestamp) / 86400;
+    local math_floor_ret2 = math.floor(v6);
+    local v7 = math.max(math_floor_ret2, 0) + 1;
+    local v8 = os.difftime(UnixTimestamp2, os.time()) / 86400;
+    local math_floor_ret3 = math.floor(v8);
+    local math_clamp_ret = math.clamp(math_floor_ret3, 0, math_floor_ret);
+    Information.DayLeft.Text = string.format("Days Left: %d", math_clamp_ret);
+    Information.CurrentDay.Text = string.format("Day: %d", v7);
+    Information.Bonus.Text = string.format("Bonus: %d%%", v5 * 100);
+    Information.Streak.Text = string.format("Streak: %d", v4);
+end;
+
+function u1.onCalendarRequiresRefresh() -- Line: 96
+    -- upvalues: StateHandler (copy), LocalPlayer (copy), u1 (copy)
+    u1._calendar = StateHandler.getSessionStore(LocalPlayer).winter2025.adventCalendar.data();
+    u1.onCalendarInfoRequiresRefresh();
+    u1.onCalendarMidbarRequiresRefresh();
+    u1.onCalendarGridRequiresRefresh();
+end;
+
+function u1.onCalendarRequiresCleanup() -- Line: 107
+    -- upvalues: u1 (copy)
+    for _, child in u1._screen.AdventCalendarPage.Grid:GetChildren() do
+        if child:IsA("Frame") then
+            child:Destroy();
+        end;
+    end;
+end;
+
+function u1.onCalenderOpened() -- Line: 123
+    -- upvalues: u1 (copy)
+    local _screen = u1._screen;
+    local AdventCalendarPage = _screen.AdventCalendarPage;
+    local AdventCalendarRewindTime = _screen.AdventCalendarRewindTime;
+    local AdventCalendarBackdrop = _screen.AdventCalendarBackdrop;
+    _screen.Enabled = true;
+    AdventCalendarPage.Visible = true;
+    AdventCalendarBackdrop.Visible = true;
+    AdventCalendarBackdrop.Active = true;
+    AdventCalendarRewindTime.Visible = false;
+
+    return u1.onCalendarRequiresRefresh();
+end;
+
+function u1.onCalendarClosed() -- Line: 138
+    -- upvalues: u1 (copy)
+    local _screen = u1._screen;
+    local AdventCalendarPage = _screen.AdventCalendarPage;
+    local AdventCalendarRewindTime = _screen.AdventCalendarRewindTime;
+    local AdventCalendarBackdrop = _screen.AdventCalendarBackdrop;
+    _screen.Enabled = false;
+    AdventCalendarPage.Visible = false;
+    AdventCalendarRewindTime.Visible = false;
+    AdventCalendarBackdrop.Visible = false;
+    AdventCalendarBackdrop.Active = false;
+
+    return u1.onCalendarRequiresCleanup();
+end;
+
+function u1.onCalendarOpenStateChanged() -- Line: 153
+    -- upvalues: StateHandler (copy), LocalPlayer (copy), u1 (copy)
+    if StateHandler.getSessionStore(LocalPlayer).winter2025.isCalendarOpen() then
+        return u1.onCalenderOpened();
+    end;
+
+    return u1.onCalendarClosed();
+end;
+
+function u1._initPersistentConnections() -- Line: 164
+    -- upvalues: StateHandler (copy), LocalPlayer (copy), u1 (copy), ButtonHandlerClient (copy)
+    local isCalendarOpen = StateHandler.getSessionStore(LocalPlayer).winter2025.isCalendarOpen;
+    local v9 = u1._screen:FindFirstChild("AdventCalendarPage"):FindFirstChild("Close"):FindFirstChildWhichIsA("ImageButton", true);
+    v9.Activated:Connect(function(p10: userdata) -- Line: 174
+        -- upvalues: ButtonHandlerClient (ref), isCalendarOpen (copy)
+        ButtonHandlerClient.playButtonClickSound();
+        ButtonHandlerClient.createButtonClickEffect(UDim2.fromOffset(p10.Position.X, p10.Position.Y));
+
+        return isCalendarOpen(false);
+    end);
+    v9.MouseEnter:Connect(function() -- Line: 181
+        -- upvalues: ButtonHandlerClient (ref)
+        ButtonHandlerClient.playButtonHoverSound();
+    end);
+end;
+
+function u1._initModule() -- Line: 186
+    -- upvalues: LocalFlags (copy), StateHandler (copy), LocalPlayer (copy), u1 (copy), AdventCalendar (copy), PlayerGui (copy), Charm (copy)
+    if LocalFlags.winter2025Event then
+        local SessionStore = StateHandler.getSessionStore(LocalPlayer);
+        u1._screen = AdventCalendar:Clone();
+        u1._screen.ResetOnSpawn = false;
+        u1._screen.Enabled = false;
+        u1._screen.DisplayOrder = 10;
+        u1._screen.Parent = PlayerGui;
+        Charm.subscribe(SessionStore.winter2025.isCalendarOpen, u1.onCalendarOpenStateChanged);
+        Charm.subscribe(SessionStore.winter2025.adventCalendar.data, u1.onCalendarRequiresRefresh);
+        Charm.subscribe(SessionStore.winter2025.adventCalendar.bonus, u1.onCalendarInfoRequiresRefresh);
+
+        return u1._initPersistentConnections();
+    end;
+end;
+
+return u1;

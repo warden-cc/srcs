@@ -1,0 +1,75 @@
+--[[
+	NOMBRE: AddAccessory
+	RUTA:   ReplicatedStorage.Shared.Source.Accessory.AddAccessory
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+
+local function weldAttachments(p1, p2, p3) -- Line: 3
+    local AccessoryWeld = p3:FindFirstChild("AccessoryWeld");
+
+    if AccessoryWeld then
+        AccessoryWeld.Part1 = p1.Parent;
+        AccessoryWeld.C1 = p1.CFrame;
+
+        return AccessoryWeld;
+    end;
+
+    local Weld = Instance.new("Weld");
+    Weld.Name = "AccessoryWeld";
+    Weld.Part1 = p1.Parent;
+    Weld.Part0 = p2.Parent;
+    Weld.C1 = p1.CFrame;
+    Weld.C0 = p2.CFrame;
+    Weld.Parent = p3;
+
+    return Weld;
+end;
+
+local function findFirstMatchingAttachment(p4, p5) -- Line: 21
+    -- upvalues: CharacterUtil (copy)
+    for _, child in ipairs(p4:GetChildren()) do
+        if CharacterUtil.getIsCharacterPart(child) then
+            local v6 = child:FindFirstChild(p5);
+
+            if v6 then
+                return v6;
+            end;
+        end;
+    end;
+end;
+
+return function(p7, p8) -- Line: 32
+    -- upvalues: findFirstMatchingAttachment (copy)
+    p8.Parent = p7;
+    local Handle = p8:FindFirstChild("Handle");
+
+    if Handle then
+        local v9 = Handle:FindFirstChildOfClass("Attachment");
+        local v10 = v9 and findFirstMatchingAttachment(p7, v9.Name);
+
+        if v10 then
+            local AccessoryWeld = Handle:FindFirstChild("AccessoryWeld");
+
+            if AccessoryWeld then
+                AccessoryWeld.Part1 = v10.Parent;
+                AccessoryWeld.C1 = v10.CFrame;
+
+                return;
+            end;
+
+            local Weld = Instance.new("Weld");
+            Weld.Name = "AccessoryWeld";
+            Weld.Part1 = v10.Parent;
+            Weld.Part0 = v9.Parent;
+            Weld.C1 = v10.CFrame;
+            Weld.C0 = v9.CFrame;
+            Weld.Parent = Handle;
+        end;
+    end;
+end;

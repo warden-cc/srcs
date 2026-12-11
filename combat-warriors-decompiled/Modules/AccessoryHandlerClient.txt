@@ -1,0 +1,220 @@
+--[[
+	NOMBRE: AccessoryHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Accessory.AccessoryHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local LocalPlayer = game.Players.LocalPlayer;
+local CharacterHandler = require(game.ReplicatedStorage.Shared.Source.Character.CharacterHandler);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local v1 = {};
+
+local function getHasRangedWeaponEquippedFromState(p2) -- Line: 10
+    local equipped = p2.tool.equipped;
+
+    if equipped then
+        return equipped:GetState("IsRangedWeapon") == true;
+    end;
+
+    return false;
+end;
+
+local function onCharacterAdded(p3, p4) -- Line: 20
+    -- upvalues: CharacterHandler (copy), NumberUtil (copy), LocalPlayer (copy), RoduxStore (copy), getHasRangedWeaponEquippedFromState (copy)
+    local v5 = p4(p3);
+    CharacterHandler.waitForCharacterLoaded(p3);
+    local u6 = {};
+    local u7 = false;
+    local u8 = 0;
+
+    local function getBackAccessoryTransparency() -- Line: 29
+        -- upvalues: u8 (ref), u7 (ref), NumberUtil (ref)
+        local v9 = u8;
+
+        if u7 then
+            v9 = NumberUtil.getTransparencyAfterTransparencyModifier(v9, 0.5);
+        end;
+
+        return v9;
+    end;
+
+    local function updateBackAccessories() -- Line: 39
+        -- upvalues: LocalPlayer (ref), u8 (ref), u7 (ref), NumberUtil (ref), u6 (copy)
+        if not LocalPlayer.Character then
+            return;
+        end;
+
+        local v10 = u8;
+
+        if u7 then
+            v10 = NumberUtil.getTransparencyAfterTransparencyModifier(v10, 0.5);
+        end;
+
+        for _, v in pairs(u6) do
+            v.Transparency = v10;
+        end;
+    end;
+
+    local function onChildAdded(u11) -- Line: 52
+        -- upvalues: u6 (copy), u8 (ref), u7 (ref), NumberUtil (ref)
+        task.spawn(function() -- Line: 53
+            -- upvalues: u11 (copy), u6 (ref), u8 (ref), u7 (ref), NumberUtil (ref)
+            if not u11:IsA("Accessory") then
+                return;
+            end;
+
+            local Handle = u11:WaitForChild("Handle", 5);
+
+            if not Handle then
+                return;
+            end;
+
+            if not Handle:FindFirstChild("BodyBackAttachment") then
+                return;
+            end;
+
+            table.insert(u6, Handle);
+            local v12 = u8;
+
+            if u7 then
+                v12 = NumberUtil.getTransparencyAfterTransparencyModifier(v12, 0.5);
+            end;
+
+            Handle.Transparency = v12;
+        end);
+    end;
+
+    local function onBackAccessoryTransparencySettingChanged(p13) -- Line: 74
+        -- upvalues: u8 (ref), LocalPlayer (ref), u7 (ref), NumberUtil (ref), u6 (copy)
+        u8 = p13;
+
+        if not LocalPlayer.Character then
+            return;
+        end;
+
+        local v14 = u8;
+
+        if u7 then
+            v14 = NumberUtil.getTransparencyAfterTransparencyModifier(v14, 0.5);
+        end;
+
+        for _, v in pairs(u6) do
+            v.Transparency = v14;
+        end;
+    end;
+
+    local function onHasRangedWeaponEquippedChanged(p15) -- Line: 80
+        -- upvalues: u7 (ref), LocalPlayer (ref), u8 (ref), NumberUtil (ref), u6 (copy)
+        u7 = p15;
+
+        if not LocalPlayer.Character then
+            return;
+        end;
+
+        local v16 = u8;
+
+        if u7 then
+            v16 = NumberUtil.getTransparencyAfterTransparencyModifier(v16, 0.5);
+        end;
+
+        for _, v in pairs(u6) do
+            v.Transparency = v16;
+        end;
+    end;
+
+    for _, child in pairs(p3:GetChildren()) do
+        task.spawn(function() -- Line: 53
+            -- upvalues: child (copy), u6 (copy), u8 (ref), u7 (ref), NumberUtil (ref)
+            if not child:IsA("Accessory") then
+                return;
+            end;
+
+            local Handle = child:WaitForChild("Handle", 5);
+
+            if not Handle then
+                return;
+            end;
+
+            if not Handle:FindFirstChild("BodyBackAttachment") then
+                return;
+            end;
+
+            table.insert(u6, Handle);
+            local v17 = u8;
+
+            if u7 then
+                v17 = NumberUtil.getTransparencyAfterTransparencyModifier(v17, 0.5);
+            end;
+
+            Handle.Transparency = v17;
+        end);
+    end;
+
+    if LocalPlayer.Character then
+        local v18 = u8;
+
+        if u7 then
+            v18 = NumberUtil.getTransparencyAfterTransparencyModifier(v18, 0.5);
+        end;
+
+        for _, v in pairs(u6) do
+            v.Transparency = v18;
+        end;
+    end;
+
+    u8 = RoduxStore.store:getState().settingsClient.BackAccessoryTransparency;
+
+    if LocalPlayer.Character then
+        local v19 = u8;
+
+        if u7 then
+            v19 = NumberUtil.getTransparencyAfterTransparencyModifier(v19, 0.5);
+        end;
+
+        for _, v in pairs(u6) do
+            v.Transparency = v19;
+        end;
+    end;
+
+    local equipped = RoduxStore.store:getState().tool.equipped;
+    local v20;
+
+    if equipped then
+        v20 = equipped:GetState("IsRangedWeapon") == true;
+    else
+        v20 = false;
+    end;
+
+    u7 = v20;
+
+    if LocalPlayer.Character then
+        local v21 = u8;
+
+        if u7 then
+            v21 = NumberUtil.getTransparencyAfterTransparencyModifier(v21, 0.5);
+        end;
+
+        for _, v in pairs(u6) do
+            v.Transparency = v21;
+        end;
+    end;
+
+    v5:GiveTask(p3.ChildAdded:Connect(onChildAdded));
+    v5:GiveTask(RoduxStore.store:listenToKey("settingsClient", function(p22) -- Line: 95
+        return p22.settingsClient.BackAccessoryTransparency;
+    end, onBackAccessoryTransparencySettingChanged));
+    v5:GiveTask(RoduxStore.store:listenToKey("tool", getHasRangedWeaponEquippedFromState, onHasRangedWeaponEquippedChanged));
+end;
+
+function v1._startModule() -- Line: 101
+    -- upvalues: CharacterUtil (copy), onCharacterAdded (copy)
+    CharacterUtil.hookPlayerCharacterAdded(nil, onCharacterAdded);
+end;
+
+return v1;

@@ -1,0 +1,106 @@
+--[[
+	NOMBRE: AdventCalendarButtonComponent
+	RUTA:   ReplicatedStorage.Client.Source.MainMenu.UIConfigs.MainMenuPageConfigsClient.AdventCalendarButtonComponent
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:57
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local UIColors = require(game.ReplicatedStorage.Shared.Source.UI.UIColors);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local NotificationBubbleComponentClient = require(game.ReplicatedStorage.Client.Source.NotificationBubble.NotificationBubbleComponentClient);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local UDim2_new_ret = UDim2.new(0, 342, 0, 72);
+
+return function(p1) -- Line: 12
+    -- upvalues: UIColors (copy), UDim2_new_ret (copy), Roact (copy), NotificationBubbleComponentClient (copy), UIConstants (copy), TextComponentClient (copy), ButtonComponentClient (copy)
+    local isLoading = p1.isLoading;
+    local pageId = p1.pageId;
+    local layoutOrder = p1.layoutOrder;
+    local v2 = p1.displayText or "CALENDAR";
+    local v3 = p1.primaryColor or UIColors.red70;
+    local v4 = p1.font or Enum.Font.SourceSansSemibold;
+    local v5 = p1.size or UDim2_new_ret;
+    local callback = p1.callback;
+    local notifAmt = p1.notifAmt;
+    local iconType = p1.iconType;
+    local keybind = p1.keybind;
+    local gamepadKeybind = p1.gamepadKeybind;
+    local v6 = {};
+
+    if p1[Roact.Children] then
+        for i, v in pairs(p1[Roact.Children]) do
+            v6[i] = v;
+        end;
+    end;
+
+    v6.NotificationBubble = Roact.createElement(NotificationBubbleComponentClient, {
+        iconType = iconType,
+        notifAmt = notifAmt
+    });
+    v6.TileImage = Roact.createElement("ImageLabel", {
+        Image = "rbxassetid://77593159042448",
+        ImageTransparency = 0.9,
+        BackgroundTransparency = 1,
+        ZIndex = 1,
+        LayoutOrder = 2,
+        ScaleType = Enum.ScaleType.Tile,
+        TileSize = UDim2.new(0, 16, 0, 16),
+        Size = UDim2.new(1, 0, 1, 0)
+    }, {
+        Corner = Roact.createElement("UICorner", {
+            CornerRadius = UIConstants.CORNER_RADIUS
+        })
+    });
+    v6.LeftImage = Roact.createElement("ImageLabel", {
+        ZIndex = 3,
+        LayoutOrder = 3,
+        BackgroundTransparency = 1,
+        Image = "rbxassetid://90333338018370",
+        ImageTransparency = 0,
+        AnchorPoint = Vector2.new(0, 0.5),
+        Position = UDim2.fromScale(0, 0.5),
+        Size = UDim2.fromScale(1, 2),
+        SizeConstraint = Enum.SizeConstraint.RelativeYY,
+        ImageColor3 = Color3.new(1, 1, 1),
+        ScaleType = Enum.ScaleType.Fit
+    });
+    v6.TextLabel = Roact.createElement(TextComponentClient, {
+        textScaled = true,
+        backgroundTransparency = 1,
+        zIndex = 4,
+        layoutOrder = 4,
+        anchorPoint = Vector2.new(1, 0.5),
+        position = UDim2.fromScale(0.95, 0.5),
+        size = UDim2.fromScale(0.8, 0.8),
+        text = string.upper(v2),
+        font = v4,
+        textColor = Color3.fromRGB(255, 255, 255),
+        textXAlignment = Enum.TextXAlignment.Right
+    });
+
+    return Roact.createElement(ButtonComponentClient, {
+        text = "",
+        includeBorder = true,
+        isLoading = isLoading,
+        keybind = keybind,
+        gamepadKeybind = gamepadKeybind,
+        color = v3,
+        size = v5,
+        textColor = Color3.fromRGB(255, 255, 255),
+        textFont = v4,
+
+        onClick = function() -- Line: 97, Name: onClick
+            -- upvalues: callback (copy), pageId (copy)
+            if callback then
+                callback(pageId);
+            end;
+        end,
+
+        layoutOrder = layoutOrder
+    }, v6);
+end;

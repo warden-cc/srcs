@@ -1,0 +1,237 @@
+--[[
+	NOMBRE: ActionPromptsComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.ActionPrompts.Components.ActionPromptsComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local ActionPromptsHandlerClient = require(ReplicatedStorage.Client.Source.ActionPrompts.ActionPromptsHandlerClient);
+local InputComponentClient = require(ReplicatedStorage.Client.Source.Input.ReusableComponents.InputComponentClient);
+local React = require(ReplicatedStorage.Packages.React);
+local RoactRodux = require(ReplicatedStorage.Shared.Vendor.RoactRodux);
+local Spring = require(ReplicatedStorage.Packages.Spring);
+local TextComponentClient = require(ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local UIConstants = require(ReplicatedStorage.Shared.Source.UI.UIConstants);
+local useAtom = require(ReplicatedStorage.Client.Source.Roact.Hooks.useAtom);
+local Color3_fromRGB_ret = Color3.fromRGB(35, 35, 35);
+local UDim2_fromOffset_ret = UDim2.fromOffset(300, 150);
+
+local function getKeyCodeForInputMode(p1: any, p2: string) -- Line: 37
+    local v3;
+
+    if p2 == "gamepad" then
+        v3 = p1.gamepadKeyCode;
+    elseif p2 == "keyboard" then
+        v3 = p1.keyboardKeyCode;
+    else
+        v3 = nil;
+    end;
+
+    if v3 == Enum.KeyCode.None then
+        return nil;
+    end;
+
+    return v3;
+end;
+
+local function ActionPill(p4) -- Line: 46
+    -- upvalues: React (copy), Color3_fromRGB_ret (copy), UIConstants (copy), InputComponentClient (copy), TextComponentClient (copy)
+    return React.createElement("Frame", {
+        BackgroundTransparency = 0.25,
+        Size = UDim2.fromScale(0, 0),
+        AutomaticSize = Enum.AutomaticSize.XY,
+        BackgroundColor3 = Color3_fromRGB_ret,
+        LayoutOrder = p4.layoutOrder
+    }, {
+        Corner = React.createElement("UICorner", {
+            CornerRadius = UDim.new(0.25, 0)
+        }),
+        Stroke = React.createElement("UIStroke", {
+            Thickness = 2,
+            Transparency = 0.75,
+            Color = Color3.fromRGB(255, 255, 255)
+        }),
+        Padding = React.createElement("UIPadding", {
+            PaddingTop = UDim.new(0, UIConstants.PADDING_XXS),
+            PaddingLeft = UDim.new(0, UIConstants.PADDING_XXS),
+            PaddingBottom = UDim.new(0, UIConstants.PADDING_XXS),
+            PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+        }),
+        ListLayout = React.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_XS),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Left,
+            FillDirection = Enum.FillDirection.Horizontal,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        KeyImage = React.createElement(InputComponentClient, {
+            imageTransparency = 0,
+            active = false,
+            layoutOrder = 1,
+            input = p4.keyCode,
+            size = UDim2.fromOffset(32, 32)
+        }),
+        NameText = React.createElement(TextComponentClient, {
+            textTransparency = 0.1,
+            fontSize = 16,
+            layoutOrder = 2,
+            text = p4.name,
+            textXAlignment = Enum.TextXAlignment.Left,
+            font = Enum.Font.SourceSansBold,
+            size = UDim2.fromScale(0, 0),
+            automaticSize = Enum.AutomaticSize.XY
+        })
+    });
+end;
+
+local function HintText(p5) -- Line: 96
+    -- upvalues: React (copy), Spring (copy), RunService (copy), TextComponentClient (copy)
+    local v6, u7 = React.useBinding(1);
+    React.useEffect(function() -- Line: 99
+        -- upvalues: Spring (ref), RunService (ref), u7 (copy)
+        local u8 = Spring.new(1);
+        u8.Speed = 8;
+        u8.Damper = 1;
+        u8.Target = 0;
+        local u9 = nil;
+        u9 = RunService.RenderStepped:Connect(function() -- Line: 106
+            -- upvalues: u8 (copy), u7 (ref), u9 (ref)
+            local Position = u8.Position;
+
+            if Position >= 0.01 then
+                u7(Position);
+
+                return;
+            end;
+
+            u7(0);
+            u9:Disconnect();
+        end);
+
+        return function() -- Line: 118
+            -- upvalues: u9 (ref)
+            u9:Disconnect();
+        end;
+    end, {});
+
+    return React.createElement(TextComponentClient, {
+        includeStroke = true,
+        fontSize = 14,
+        text = p5.text,
+        textTransparencyBinding = v6:map(function(p10) -- Line: 125
+            return 0.2 + 0.8 * p10;
+        end),
+        strokeTransparencyBinding = v6:map(function(p11) -- Line: 129
+            return 0.5 + 0.5 * p11;
+        end),
+        font = Enum.Font.SourceSansSemibold,
+        size = UDim2.fromScale(0, 0),
+        automaticSize = Enum.AutomaticSize.XY,
+        layoutOrder = p5.layoutOrder
+    });
+end;
+
+local function TargetBillboard(p12) -- Line: 140
+    -- upvalues: React (copy), UIConstants (copy), ActionPill (copy), HintText (copy), UDim2_fromOffset_ret (copy)
+    local target = p12.target;
+    local character = target.character;
+    local v13 = character:FindFirstChild("Torso") or character:FindFirstChild("HumanoidRootPart");
+
+    if not v13 then
+        return nil;
+    end;
+
+    local v14 = {
+        ListLayout = React.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_XS),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        })
+    };
+    local v15 = false;
+
+    for i, v in target.actions do
+        local inputMode = p12.inputMode;
+        local v16;
+
+        if inputMode == "gamepad" then
+            v16 = v.gamepadKeyCode;
+        elseif inputMode == "keyboard" then
+            v16 = v.keyboardKeyCode;
+        else
+            v16 = nil;
+        end;
+
+        if v16 == Enum.KeyCode.None then
+            v16 = nil;
+        end;
+
+        if v16 then
+            v14[v.actionId] = React.createElement(ActionPill, {
+                name = v.name,
+                keyCode = v16,
+                layoutOrder = i
+            });
+            v15 = true;
+        end;
+    end;
+
+    if target.hint then
+        v14.Hint = React.createElement(HintText, {
+            text = target.hint,
+            layoutOrder = #target.actions + 1
+        });
+    elseif not v15 then
+        return nil;
+    end;
+
+    return React.createElement("BillboardGui", {
+        AlwaysOnTop = true,
+        LightInfluence = 0,
+        StudsOffsetWorldSpace = Vector3.new(0, 1, 0),
+        Adornee = v13,
+        Size = UDim2_fromOffset_ret,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    }, v14);
+end;
+
+return RoactRodux.connect({ "platformClient", "mainMenuClient" }, function(p17) -- Line: 211
+    local v18 = {};
+    local v19;
+
+    if p17.platformClient.platformType == "pc" or p17.platformClient.platformType == "xbox" then
+        v19 = not p17.mainMenuClient.isIn;
+    else
+        v19 = false;
+    end;
+
+    v18.shouldRender = v19;
+    v18.inputMode = p17.platformClient.inputMode;
+
+    return v18;
+end)(function(p20) -- Line: 192, Name: ActionPromptsComponentClient
+    -- upvalues: useAtom (copy), ActionPromptsHandlerClient (copy), React (copy), TargetBillboard (copy)
+    local v21 = useAtom(ActionPromptsHandlerClient.getVisibleTargets);
+
+    if not p20.shouldRender then
+        return nil;
+    end;
+
+    local v22 = {};
+
+    for _, v in v21 do
+        v22[v.key] = React.createElement(TargetBillboard, {
+            target = v,
+            inputMode = p20.inputMode
+        });
+    end;
+
+    return React.createElement(React.Fragment, nil, v22);
+end);

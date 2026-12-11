@@ -1,0 +1,13 @@
+--[[
+	NOMBRE: AdventCalendarManagementAction
+	RUTA:   ReplicatedStorage.CmdrClient.Types.AdventCalendarManagementAction
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function(p1) -- Line: 1
+    p1:RegisterType("adventCalendarManagementAction", p1.Cmdr.Util.MakeEnumType("AdventCalendarManagementAction", { "rewind", "reset", "unbox" }));
+end;

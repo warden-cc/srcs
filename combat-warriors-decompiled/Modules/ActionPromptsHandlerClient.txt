@@ -1,0 +1,452 @@
+--[[
+	NOMBRE: ActionPromptsHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.ActionPrompts.ActionPromptsHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+local Players = game:GetService("Players");
+local ProximityPromptService = game:GetService("ProximityPromptService");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local Charm = require(ReplicatedStorage.Packages.Charm);
+local ControlsHandler = require(ReplicatedStorage.Shared.Source.Controls.ControlsHandler);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local StateHandler = require(ReplicatedStorage.Shared.Source.State.StateHandler);
+local StateHandlerClient = require(ReplicatedStorage.Client.Source.State.StateHandlerClient);
+local TutorialExecuteUtil = require(ReplicatedStorage.Shared.Source.Tutorial.TutorialExecuteUtil);
+local LocalPlayer = Players.LocalPlayer;
+local u2 = {
+    pc = true,
+    xbox = true
+};
+local u3 = {};
+local u4 = {};
+local u5 = {};
+local u6 = {};
+local u7 = {};
+local u8 = {};
+local u9 = false;
+local u10 = setmetatable({}, {
+    __mode = "k"
+});
+local u11 = 0;
+local u12 = Charm.atom({});
+local u13 = nil;
+
+local function getTargetKey(p14: userdata) -- Line: 106
+    -- upvalues: u10 (copy), u11 (ref)
+    local v15 = u10[p14];
+
+    if not v15 then
+        u11 = u11 + 1;
+        v15 = tostring(u11);
+        u10[p14] = v15;
+    end;
+
+    return v15;
+end;
+
+local function getIsLocalPlayerBlocked() -- Line: 117
+    -- upvalues: LocalPlayer (copy), RoduxStore (copy)
+    local Character = LocalPlayer.Character;
+
+    if Character then
+        Character = Character:FindFirstChildOfClass("Humanoid");
+    end;
+
+    if not Character or Character.Health <= 0 then
+        return true;
+    end;
+
+    local State = RoduxStore.store:getState();
+
+    return State.down.isDowned or State.carry.isCarrying;
+end;
+
+local function getIsAllowedByTutorial(p16: userdata, p17: table) -- Line: 129
+    -- upvalues: TutorialExecuteUtil (copy), StateHandlerClient (copy)
+    local Attribute = p16:GetAttribute("TutorialIndex");
+
+    return (Attribute == nil or p17.tutorialAction == nil) and true or TutorialExecuteUtil.getIsActionAllowed(StateHandlerClient.getSessionStore().tutorial.currentStep(), Attribute, p17.tutorialAction);
+end;
+
+local function addAction(p18: table, p19: userdata, p20: table, p21: any, p22: any) -- Line: 138
+    -- upvalues: TutorialExecuteUtil (copy), StateHandlerClient (copy)
+    local Attribute = p19:GetAttribute("TutorialIndex");
+
+    if not (Attribute == nil or p20.tutorialAction == nil or TutorialExecuteUtil.getIsActionAllowed(StateHandlerClient.getSessionStore().tutorial.currentStep(), Attribute, p20.tutorialAction)) then
+        return;
+    end;
+
+    local v23 = p18[p19];
+
+    if not v23 then
+        v23 = {};
+        p18[p19] = v23;
+    end;
+
+    table.insert(v23, {
+        actionId = p20.actionId,
+        name = p20.name,
+        keyboardKeyCode = p21,
+        gamepadKeyCode = p22
+    });
+end;
+
+local function getHasAnyAction(p24: table, p25: table) -- Line: 163
+    for _, v in p24 do
+        if table.find(p25, v.actionId) then
+            return true;
+        end;
+    end;
+
+    return false;
+end;
+
+local function applyYields(p26: userdata, p27: table) -- Line: 173
+    -- upvalues: u6 (copy)
+    for i = #p27, 1, -1 do
+        local v28 = u6[p27[i].actionId];
+        local yieldsTo = v28.yieldsTo;
+        local v29;
+
+        if yieldsTo then
+            v29 = i;
+            local v30 = false;
+
+            for _, v in p27 do
+                if table.find(yieldsTo, v.actionId) then
+                    v30 = true;
+                    break;
+                end;
+            end;
+
+            if v30 and (v28.yieldWhen == nil or v28.yieldWhen(p26)) then
+                table.remove(p27, v29);
+            end;
+        else
+            v29 = i;
+        end;
+    end;
+
+    table.sort(p27, function(p31, p32) -- Line: 186
+        -- upvalues: u6 (ref)
+        return u6[p31.actionId].layoutOrder < u6[p32.actionId].layoutOrder;
+    end);
+end;
+
+local function collectVisibleTargets() -- Line: 191
+    -- upvalues: u7 (copy), addAction (copy), u4 (copy), ControlsHandler (copy), u5 (copy), applyYields (copy), u10 (copy), u11 (ref)
+    local v33 = {};
+
+    for i, v in u7 do
+        if i.Enabled then
+            local CharacterAttachedTo = i:FindFirstChild("CharacterAttachedTo");
+
+            if CharacterAttachedTo then
+                CharacterAttachedTo = CharacterAttachedTo.Value;
+            end;
+
+            if CharacterAttachedTo and v.getCanShow(i, CharacterAttachedTo) then
+                addAction(v33, CharacterAttachedTo, v, i.KeyboardKeyCode, i.GamepadKeyCode);
+            end;
+        end;
+    end;
+
+    for _, v in u4 do
+        local PcKeybind = ControlsHandler.getPcKeybind(v.rebindableKeybind);
+        local GamepadKeybind = ControlsHandler.getGamepadKeybind(v.rebindableKeybind);
+        local v34 = v;
+
+        for _, v2 in v.getTargets() do
+            addAction(v33, v2, v34, PcKeybind, GamepadKeybind);
+        end;
+    end;
+
+    local v35 = {};
+
+    for _, v in u5 do
+        local v36 = v;
+
+        for _, v2 in v.getTargets() do
+            if not v35[v2] then
+                v35[v2] = v36.text;
+
+                if not v33[v2] then
+                    v33[v2] = {};
+                end;
+            end;
+        end;
+    end;
+
+    local v37 = {};
+
+    for i, v in v33 do
+        applyYields(i, v);
+        local v38 = {};
+        local v39 = u10[i];
+
+        if not v39 then
+            u11 = u11 + 1;
+            v39 = tostring(u11);
+            u10[i] = v39;
+        end;
+
+        v38.key = v39;
+        v38.character = i;
+        v38.actions = v;
+        v38.hint = v35[i];
+        table.insert(v37, v38);
+    end;
+
+    table.sort(v37, function(p40, p41) -- Line: 243
+        return p40.key < p41.key;
+    end);
+
+    return v37;
+end;
+
+local function getAreActionsEqual(p42: table, p43: table) -- Line: 250
+    if #p42 ~= #p43 then
+        return false;
+    end;
+
+    for i, v in p42 do
+        local v44 = p43[i];
+
+        if v.actionId ~= v44.actionId or (v.keyboardKeyCode ~= v44.keyboardKeyCode or v.gamepadKeyCode ~= v44.gamepadKeyCode) then
+            return false;
+        end;
+    end;
+
+    return true;
+end;
+
+local function getAreTargetsEqual(p45: table, p46: table) -- Line: 265
+    -- upvalues: getAreActionsEqual (copy)
+    if #p45 ~= #p46 then
+        return false;
+    end;
+
+    for i, v in p45 do
+        local v47 = p46[i];
+
+        if v.character ~= v47.character or (v.hint ~= v47.hint or not getAreActionsEqual(v.actions, v47.actions)) then
+            return false;
+        end;
+    end;
+
+    return true;
+end;
+
+local function refreshVisibleTargets() -- Line: 280
+    -- upvalues: u7 (copy), LocalPlayer (copy), RoduxStore (copy), collectVisibleTargets (copy), getAreTargetsEqual (copy), u12 (copy)
+    for i in u7 do
+        if not i:IsDescendantOf(workspace) then
+            u7[i] = nil;
+        end;
+    end;
+
+    local Character = LocalPlayer.Character;
+
+    if Character then
+        Character = Character:FindFirstChildOfClass("Humanoid");
+    end;
+
+    local v48;
+
+    if Character and Character.Health > 0 then
+        local State = RoduxStore.store:getState();
+        v48 = State.down.isDowned or State.carry.isCarrying;
+    else
+        v48 = true;
+    end;
+
+    local v49 = v48 and {} or collectVisibleTargets();
+
+    if getAreTargetsEqual(u12(), v49) then
+        return;
+    end;
+
+    u12(v49);
+end;
+
+local function updateRefreshConnection() -- Line: 295
+    -- upvalues: u9 (ref), u7 (copy), u8 (copy), u13 (ref), u12 (copy), RunService (copy), refreshVisibleTargets (copy)
+    local v50 = u9 and (next(u7) ~= nil and true or next(u8) ~= nil);
+
+    if v50 == (u13 ~= nil) then
+        return;
+    end;
+
+    if not u13 then
+        u13 = RunService.Heartbeat:Connect(refreshVisibleTargets);
+
+        return;
+    end;
+
+    u13:Disconnect();
+    u13 = nil;
+    u12({});
+end;
+
+local function onPromptShown(p51: userdata, p52: any) -- Line: 311
+    -- upvalues: u3 (copy), u7 (copy), updateRefreshConnection (copy)
+    if p52 == Enum.ProximityPromptInputType.Touch then
+        return;
+    end;
+
+    local v53 = u3[p51:GetAttribute("PromptId")];
+
+    if not v53 then
+        return;
+    end;
+
+    u7[p51] = v53;
+    updateRefreshConnection();
+end;
+
+local function onPromptHidden(p54: userdata) -- Line: 326
+    -- upvalues: u7 (copy), u13 (ref), refreshVisibleTargets (copy), updateRefreshConnection (copy)
+    if not u7[p54] then
+        return;
+    end;
+
+    u7[p54] = nil;
+
+    if u13 then
+        refreshVisibleTargets();
+    end;
+
+    updateRefreshConnection();
+end;
+
+local function getIsEnabled() -- Line: 339
+    -- upvalues: RoduxStore (copy), u2 (copy), u1 (copy)
+    local State = RoduxStore.store:getState();
+
+    if u2[State.platformClient.platformType] and State.settingsClient.EnableControlsDisplay then
+        return u1.getIsInTreatment();
+    end;
+
+    return false;
+end;
+
+local function updateIsEnabled() -- Line: 348
+    -- upvalues: u9 (ref), RoduxStore (copy), u2 (copy), u1 (copy), updateRefreshConnection (copy)
+    local State = RoduxStore.store:getState();
+    local v55;
+
+    if u2[State.platformClient.platformType] and State.settingsClient.EnableControlsDisplay then
+        v55 = u1.getIsInTreatment();
+    else
+        v55 = false;
+    end;
+
+    u9 = v55;
+    updateRefreshConnection();
+end;
+
+local function registerDefinition(p56: table) -- Line: 353
+    -- upvalues: u6 (copy)
+    local v57 = not u6[p56.actionId];
+    local v58 = `Action prompt {p56.actionId} is already registered`;
+    assert(v57, v58);
+    u6[p56.actionId] = p56;
+end;
+
+function u1.registerPromptAction(p59: table) -- Line: 361
+    -- upvalues: u6 (copy), u3 (copy)
+    local v60 = not u6[p59.actionId];
+    local v61 = `Action prompt {p59.actionId} is already registered`;
+    assert(v60, v61);
+    u6[p59.actionId] = p59;
+    u3[p59.actionId] = p59;
+end;
+
+function u1.registerTargetAction(p62: table) -- Line: 367
+    -- upvalues: u6 (copy), u4 (copy)
+    local v63 = not u6[p62.actionId];
+    local v64 = `Action prompt {p62.actionId} is already registered`;
+    assert(v63, v64);
+    u6[p62.actionId] = p62;
+    table.insert(u4, p62);
+end;
+
+function u1.registerHint(p65: table) -- Line: 374
+    -- upvalues: u5 (copy)
+    table.insert(u5, p65);
+end;
+
+function u1.setSourceActive(p66: string, p67: boolean) -- Line: 379
+    -- upvalues: u8 (copy), updateRefreshConnection (copy)
+    u8[p66] = p67 and true or nil;
+    updateRefreshConnection();
+end;
+
+function u1.getVisibleTargets() -- Line: 385
+    -- upvalues: u12 (copy)
+    return u12();
+end;
+
+function u1.getIsInTreatment() -- Line: 390
+    -- upvalues: StateHandler (copy)
+    local v68 = StateHandler.findSessionStore();
+    local v69;
+
+    if v68 == nil then
+        v69 = false;
+    else
+        v69 = v68.actionPrompts.isInTreatment();
+    end;
+
+    return v69;
+end;
+
+function u1.getIsActionAllowedByTutorial(p70: userdata, p71: string) -- Line: 397
+    -- upvalues: getIsAllowedByTutorial (copy), u6 (copy)
+    return getIsAllowedByTutorial(p70, u6[p71]);
+end;
+
+function u1._startModule() -- Line: 402
+    -- upvalues: ProximityPromptService (copy), onPromptShown (copy), onPromptHidden (copy), RoduxStore (copy), updateIsEnabled (copy), u9 (ref), u2 (copy), u1 (copy), updateRefreshConnection (copy), StateHandler (copy), Charm (copy)
+    ProximityPromptService.PromptShown:Connect(onPromptShown);
+    ProximityPromptService.PromptHidden:Connect(onPromptHidden);
+    RoduxStore.store:listenToKeys({ "platformClient", "settingsClient" }, nil, updateIsEnabled);
+    local State = RoduxStore.store:getState();
+    local v72;
+
+    if u2[State.platformClient.platformType] and State.settingsClient.EnableControlsDisplay then
+        v72 = u1.getIsInTreatment();
+    else
+        v72 = false;
+    end;
+
+    u9 = v72;
+    updateRefreshConnection();
+    local v73 = StateHandler.waitForSessionStore();
+
+    if not v73 then
+        return;
+    end;
+
+    Charm.subscribe(v73.actionPrompts.isInTreatment, updateIsEnabled);
+    local State2 = RoduxStore.store:getState();
+    local v74;
+
+    if u2[State2.platformClient.platformType] and State2.settingsClient.EnableControlsDisplay then
+        v74 = u1.getIsInTreatment();
+    else
+        v74 = false;
+    end;
+
+    u9 = v74;
+    updateRefreshConnection();
+end;
+
+return u1;

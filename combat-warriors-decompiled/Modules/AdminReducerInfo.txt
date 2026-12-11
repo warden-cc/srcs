@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: AdminReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Admin.AdminReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer({
+        is = false
+    }, {
+        ADMIN_IS_CHANGE = function(p1, p2) -- Line: 10
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            v3.is = p2.payload;
+
+            return v3;
+        end
+    }),
+    key = "admin"
+};

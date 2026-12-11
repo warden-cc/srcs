@@ -1,0 +1,56 @@
+--[[
+	NOMBRE: AccessoryUtil
+	RUTA:   ReplicatedStorage.Shared.Source.Accessory.AccessoryUtil
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v4 = {
+    cloneAccessory = function(p1) -- Line: 4, Name: cloneAccessory
+        local Handle = p1.Handle;
+        local v2 = Handle:FindFirstChildOfClass("SpecialMesh");
+        local v3 = Handle:FindFirstChildOfClass("Attachment");
+        local Accessory = Instance.new("Accessory");
+        Accessory.Name = p1.Name;
+        local Part = Instance.new("Part");
+        Part.Name = Handle.Name;
+        Part.CFrame = Handle.CFrame;
+        Part.Massless = true;
+        Part.Anchored = false;
+        Part.CanCollide = false;
+        Part.CanQuery = false;
+        Part.Parent = Accessory;
+        local Attachment = Instance.new("Attachment");
+        Attachment.Name = v3.Name;
+        Attachment.CFrame = v3.CFrame;
+        Attachment.Parent = Part;
+        local SpecialMesh = Instance.new("SpecialMesh");
+        SpecialMesh.MeshId = v2.MeshId;
+        SpecialMesh.TextureId = v2.TextureId;
+        SpecialMesh.Scale = v2.Scale;
+        SpecialMesh.Parent = Part;
+        Part.CollisionGroup = "accessories";
+
+        return Accessory, Part;
+    end
+};
+local u5 = {
+    [8] = Enum.AccessoryType.Hat,
+    [41] = Enum.AccessoryType.Hair,
+    [42] = Enum.AccessoryType.Face,
+    [43] = Enum.AccessoryType.Neck,
+    [44] = Enum.AccessoryType.Shoulder,
+    [45] = Enum.AccessoryType.Front,
+    [46] = Enum.AccessoryType.Back,
+    [47] = Enum.AccessoryType.Waist
+};
+
+function v4.getAccessoryTypeFromAssetId(p6) -- Line: 47
+    -- upvalues: u5 (copy)
+    return u5[p6];
+end;
+
+return v4;

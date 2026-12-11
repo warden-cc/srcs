@@ -1,0 +1,806 @@
+--[[
+	NOMBRE: ActiveCast
+	RUTA:   ReplicatedStorage.Shared.Vendor.FastCast.ActiveCast
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:22
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+require(script.Parent.TypeDefinitions);
+local TypeMarshaller = require(script.Parent.TypeMarshaller);
+local u1 = {};
+u1.__index = u1;
+u1.__type = "ActiveCast";
+local RunService = game:GetService("RunService");
+local Table = require(script.Parent.Table);
+local u2 = nil;
+
+local function GetFastCastVisualizationContainer() -- Line: 61
+    local FastCastVisualizationObjects = workspace.Terrain:FindFirstChild("FastCastVisualizationObjects");
+
+    if FastCastVisualizationObjects ~= nil then
+        return FastCastVisualizationObjects;
+    end;
+
+    local Folder = Instance.new("Folder");
+    Folder.Name = "FastCastVisualizationObjects";
+    Folder.Archivable = false;
+    Folder.Parent = workspace.Terrain;
+
+    return Folder;
+end;
+
+local function PrintDebug(p3: string) -- Line: 79
+    -- upvalues: u2 (ref)
+    if u2.DebugLogging == true then
+        print(p3);
+    end;
+end;
+
+function DbgVisualizeSegment(p4, p5: number)
+    -- upvalues: u2 (ref)
+    if u2.VisualizeCasts ~= true then
+        return nil;
+    end;
+
+    local ConeHandleAdornment = Instance.new("ConeHandleAdornment");
+    ConeHandleAdornment.Adornee = workspace.Terrain;
+    ConeHandleAdornment.CFrame = p4;
+    ConeHandleAdornment.Height = p5;
+    ConeHandleAdornment.Color3 = Color3.new();
+    ConeHandleAdornment.Radius = 0.25;
+    ConeHandleAdornment.Transparency = 0.5;
+    local FastCastVisualizationObjects = workspace.Terrain:FindFirstChild("FastCastVisualizationObjects");
+
+    if FastCastVisualizationObjects == nil then
+        FastCastVisualizationObjects = Instance.new("Folder");
+        FastCastVisualizationObjects.Name = "FastCastVisualizationObjects";
+        FastCastVisualizationObjects.Archivable = false;
+        FastCastVisualizationObjects.Parent = workspace.Terrain;
+    end;
+
+    ConeHandleAdornment.Parent = FastCastVisualizationObjects;
+
+    return ConeHandleAdornment;
+end;
+
+function DbgVisualizeHit(p6, p7: boolean)
+    -- upvalues: u2 (ref)
+    if u2.VisualizeCasts ~= true then
+        return nil;
+    end;
+
+    local SphereHandleAdornment = Instance.new("SphereHandleAdornment");
+    SphereHandleAdornment.Adornee = workspace.Terrain;
+    SphereHandleAdornment.CFrame = p6;
+    SphereHandleAdornment.Radius = 0.4;
+    SphereHandleAdornment.Transparency = 0.25;
+    SphereHandleAdornment.Color3 = p7 == false and Color3.new(0.2, 1, 0.5) or Color3.new(1, 0.2, 0.2);
+    local FastCastVisualizationObjects = workspace.Terrain:FindFirstChild("FastCastVisualizationObjects");
+
+    if FastCastVisualizationObjects == nil then
+        FastCastVisualizationObjects = Instance.new("Folder");
+        FastCastVisualizationObjects.Name = "FastCastVisualizationObjects";
+        FastCastVisualizationObjects.Archivable = false;
+        FastCastVisualizationObjects.Parent = workspace.Terrain;
+    end;
+
+    SphereHandleAdornment.Parent = FastCastVisualizationObjects;
+
+    return SphereHandleAdornment;
+end;
+
+local function GetPositionAtTime(p8: number, p9: vector, p10: vector, p11: vector) -- Line: 120
+    local Vector3_new_ret = Vector3.new(p11.X * p8 ^ 2 / 2, p11.Y * p8 ^ 2 / 2, p11.Z * p8 ^ 2 / 2);
+
+    return p9 + p10 * p8 + Vector3_new_ret;
+end;
+
+local function GetVelocityAtTime(p12: number, p13: vector, p14: vector) -- Line: 126
+    return p13 + p14 * p12;
+end;
+
+local function GetTrajectoryInfo(p15: any, p16: number) -- Line: 130
+    assert(p15.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    local v17 = p15.StateInfo.Trajectories[p16];
+    local v18 = v17.EndTime - v17.StartTime;
+    local Origin = v17.Origin;
+    local InitialVelocity = v17.InitialVelocity;
+    local Acceleration = v17.Acceleration;
+    local v19 = {};
+    local Vector3_new_ret = Vector3.new(Acceleration.X * v18 ^ 2 / 2, Acceleration.Y * v18 ^ 2 / 2, Acceleration.Z * v18 ^ 2 / 2);
+    v19[1], v19[2] = Origin + InitialVelocity * v18 + Vector3_new_ret, InitialVelocity + Acceleration * v18;
+
+    return v19;
+end;
+
+local function GetLatestTrajectoryEndInfo(p20) -- Line: 143
+    -- upvalues: GetTrajectoryInfo (copy)
+    assert(p20.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+
+    return GetTrajectoryInfo(p20, #p20.StateInfo.Trajectories);
+end;
+
+local function CloneCastParams(p21: userdata) -- Line: 148
+    local RaycastParams_new_ret = RaycastParams.new();
+    RaycastParams_new_ret.CollisionGroup = p21.CollisionGroup;
+    RaycastParams_new_ret.IncludeInstances = p21.IncludeInstances;
+    RaycastParams_new_ret.ExcludeInstances = p21.ExcludeInstances;
+    RaycastParams_new_ret.IgnoreWater = p21.IgnoreWater;
+
+    return RaycastParams_new_ret;
+end;
+
+local function SendRayHit(p22: any, p23, p24: vector, p25: userdata?) -- Line: 157
+    p22.Caster.RayHit:Fire(p22, p23, p24, p25);
+end;
+
+local function SendRayPierced(p26: any, p27, p28: vector, p29: userdata?) -- Line: 162
+    p26.Caster.RayPierced:Fire(p26, p27, p28, p29);
+end;
+
+local function SendLengthChanged(p30: any, p31: vector, p32: vector, p33: number, p34: vector, p35: userdata?) -- Line: 167
+    p30.Caster.LengthChanged:Fire(p30, p31, p32, p33, p34, p35);
+end;
+
+local function SimulateCast(p36: any, p37: number, p38: boolean) -- Line: 173
+    -- upvalues: u2 (ref), Table (copy)
+    assert(p36.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+
+    if u2.DebugLogging == true then
+        print("Casting for frame.");
+    end;
+
+    local v39 = p36.StateInfo.Trajectories[#p36.StateInfo.Trajectories];
+    local Origin = v39.Origin;
+    local v40 = p36.StateInfo.TotalRuntime - v39.StartTime;
+    local InitialVelocity = v39.InitialVelocity;
+    local Acceleration = v39.Acceleration;
+    local Vector3_new_ret = Vector3.new(Acceleration.X * v40 ^ 2 / 2, Acceleration.Y * v40 ^ 2 / 2, Acceleration.Z * v40 ^ 2 / 2);
+    local v41 = Origin + InitialVelocity * v40 + Vector3_new_ret;
+    local _ = InitialVelocity + Acceleration * v40;
+    local v42 = p36.StateInfo.TotalRuntime - v39.StartTime;
+    local StateInfo = p36.StateInfo;
+    StateInfo.TotalRuntime = StateInfo.TotalRuntime + p37;
+    local v43 = p36.StateInfo.TotalRuntime - v39.StartTime;
+    local Vector3_new_ret2 = Vector3.new(Acceleration.X * v43 ^ 2 / 2, Acceleration.Y * v43 ^ 2 / 2, Acceleration.Z * v43 ^ 2 / 2);
+    local v44 = Origin + InitialVelocity * v43 + Vector3_new_ret2;
+    local v45 = InitialVelocity + Acceleration * v43;
+    local v46 = (v44 - v41).Unit * v45.Magnitude * p37;
+    local WorldRoot = p36.RayInfo.WorldRoot;
+    local v47;
+
+    if p36.RayInfo.DontRaycast then
+        v47 = nil;
+    else
+        v47 = WorldRoot:Raycast(v41, v46, p36.RayInfo.Parameters);
+    end;
+
+    local Air = Enum.Material.Air;
+    Vector3.new();
+    local v48, v49;
+
+    if v47 == nil then
+        v48 = v44;
+        v49 = nil;
+    else
+        v48 = v47.Position;
+        v49 = v47.Instance;
+        Air = v47.Material;
+        local _ = v47.Normal;
+    end;
+
+    local Magnitude = (v48 - v41).Magnitude;
+    p36.Caster.LengthChanged:Fire(p36, v41, v46.Unit, Magnitude, v45, p36.RayInfo.CosmeticBulletObject);
+    local StateInfo2 = p36.StateInfo;
+    StateInfo2.DistanceCovered = StateInfo2.DistanceCovered + Magnitude;
+    local v50;
+
+    if p37 > 0 then
+        v50 = DbgVisualizeSegment(CFrame.new(v41, v41 + v46), Magnitude);
+    else
+        v50 = nil;
+    end;
+
+    if v49 and v49 ~= p36.RayInfo.CosmeticBulletObject then
+        tick();
+
+        if u2.DebugLogging == true then
+            print("Hit something, testing now.");
+        end;
+
+        if p36.RayInfo.CanPierceCallback ~= nil then
+            if p38 == false and p36.StateInfo.IsActivelySimulatingPierce then
+                p36:Terminate();
+                error("ERROR: The latest call to CanPierceCallback took too long to complete! This cast is going to suffer desyncs which WILL cause unexpected behavior and errors. Please fix your performance problems, or remove statements that yield (e.g. wait() calls)");
+            end;
+
+            p36.StateInfo.IsActivelySimulatingPierce = true;
+        end;
+
+        if p36.RayInfo.CanPierceCallback == nil or p36.RayInfo.CanPierceCallback ~= nil and p36.RayInfo.CanPierceCallback(p36, v47, v45, p36.RayInfo.CosmeticBulletObject) == false then
+            if u2.DebugLogging == true then
+                print("Piercing function is nil or it returned FALSE to not pierce this hit.");
+            end;
+
+            p36.StateInfo.IsActivelySimulatingPierce = false;
+
+            if p36.StateInfo.HighFidelityBehavior == 2 and (v39.Acceleration ~= Vector3.new() and p36.StateInfo.HighFidelitySegmentSize ~= 0) then
+                p36.StateInfo.CancelHighResCast = false;
+
+                if p36.StateInfo.IsActivelyResimulating then
+                    p36:Terminate();
+                    error("Cascading cast lag encountered! The caster attempted to perform a high fidelity cast before the previous one completed, resulting in exponential cast lag. Consider increasing HighFidelitySegmentSize.");
+                end;
+
+                p36.StateInfo.IsActivelyResimulating = true;
+
+                if u2.DebugLogging == true then
+                    print("Hit was registered, but recalculation is on for physics based casts. Recalculating to verify a real hit...");
+                end;
+
+                local math_floor_ret = math.floor(Magnitude / p36.StateInfo.HighFidelitySegmentSize);
+                local _ = Magnitude / math_floor_ret;
+                local v51 = p37 / math_floor_ret;
+
+                for i = 1, math_floor_ret do
+                    if p36.StateInfo.CancelHighResCast then
+                        p36.StateInfo.CancelHighResCast = false;
+                        break;
+                    end;
+
+                    local v52 = v42 + v51 * i;
+                    local Vector3_new_ret3 = Vector3.new(Acceleration.X * v52 ^ 2 / 2, Acceleration.Y * v52 ^ 2 / 2, Acceleration.Z * v52 ^ 2 / 2);
+                    local v53 = Origin + InitialVelocity * v52 + Vector3_new_ret3;
+                    local v54 = InitialVelocity + Acceleration * (v42 + v51 * i);
+                    local v55 = v54 * p37;
+                    local v56;
+
+                    if p36.RayInfo.DontRaycast then
+                        v56 = nil;
+                    else
+                        v56 = WorldRoot:Raycast(v53, v55, p36.RayInfo.Parameters);
+                    end;
+
+                    local Magnitude2 = (v53 - (v53 + v54)).Magnitude;
+                    local v57;
+
+                    if v56 == nil then
+                        local v58 = DbgVisualizeSegment(CFrame.new(v53, v53 + v54), Magnitude2);
+
+                        if v58 == nil then
+                            v57 = i;
+                        else
+                            v58.Color3 = Color3.new(0.286275, 0.329412, 0.247059);
+                            v57 = i;
+                        end;
+                    else
+                        local Magnitude3 = (v53 - v56.Position).Magnitude;
+                        local v59 = DbgVisualizeSegment(CFrame.new(v53, v53 + v54), Magnitude3);
+
+                        if v59 ~= nil then
+                            v59.Color3 = Color3.new(0.286275, 0.329412, 0.247059);
+                        end;
+
+                        if p36.RayInfo.CanPierceCallback == nil or p36.RayInfo.CanPierceCallback ~= nil and p36.RayInfo.CanPierceCallback(p36, v56, v54, p36.RayInfo.CosmeticBulletObject) == false then
+                            p36.StateInfo.IsActivelyResimulating = false;
+                            p36.Caster.RayHit:Fire(p36, v56, v54, p36.RayInfo.CosmeticBulletObject);
+                            p36:Terminate();
+                            local v60 = DbgVisualizeHit(CFrame.new(v48), false);
+
+                            if v60 ~= nil then
+                                v60.Color3 = Color3.new(0.0588235, 0.87451, 1);
+                            end;
+
+                            return;
+                        end;
+
+                        p36.Caster.RayPierced:Fire(p36, v56, v54, p36.RayInfo.CosmeticBulletObject);
+                        local v61 = DbgVisualizeHit(CFrame.new(v48), true);
+
+                        if v61 ~= nil then
+                            v61.Color3 = Color3.new(1, 0.113725, 0.588235);
+                        end;
+
+                        if v59 == nil then
+                            v57 = i;
+                        else
+                            v59.Color3 = Color3.new(0.305882, 0.243137, 0.329412);
+                            v57 = i;
+                        end;
+                    end;
+                end;
+
+                p36.StateInfo.IsActivelyResimulating = false;
+            else
+                if p36.StateInfo.HighFidelityBehavior == 1 or p36.StateInfo.HighFidelityBehavior == 3 then
+                    if u2.DebugLogging == true then
+                        print("Hit was successful. Terminating.");
+                    end;
+
+                    p36.Caster.RayHit:Fire(p36, v47, v45, p36.RayInfo.CosmeticBulletObject);
+                    p36:Terminate();
+                    DbgVisualizeHit(CFrame.new(v48), false);
+
+                    return;
+                end;
+
+                p36:Terminate();
+                error("Invalid value " .. p36.StateInfo.HighFidelityBehavior .. " for HighFidelityBehavior.");
+            end;
+        else
+            if u2.DebugLogging == true then
+                print("Piercing function returned TRUE to pierce this part.");
+            end;
+
+            if v50 ~= nil then
+                v50.Color3 = Color3.new(0.4, 0.05, 0.05);
+            end;
+
+            DbgVisualizeHit(CFrame.new(v48), true);
+            local Parameters = p36.RayInfo.Parameters;
+            local ExcludeInstances = Parameters.ExcludeInstances;
+            local v62 = {};
+            local v63 = false;
+            local v64 = 0;
+
+            while true do
+                if v47.Instance:IsA("Terrain") then
+                    if Air == Enum.Material.Water then
+                        p36:Terminate();
+                        error(
+                            "Do not add Water as a piercable material. If you need to pierce water, set cast.RayInfo.Parameters.IgnoreWater = true instead",
+                            0
+                        );
+                    end;
+
+                    warn("WARNING: The pierce callback for this cast returned TRUE on Terrain! This can cause severely adverse effects.");
+                end;
+
+                local ExcludeInstances2 = Parameters.ExcludeInstances;
+                Table.insert(ExcludeInstances2, v47.Instance);
+                Table.insert(v62, v47.Instance);
+                Parameters.ExcludeInstances = ExcludeInstances2;
+                p36.Caster.RayPierced:Fire(p36, v47, v45, p36.RayInfo.CosmeticBulletObject);
+
+                if not p36.RayInfo.DontRaycast then
+                    v47 = WorldRoot:Raycast(v41, v46, Parameters);
+                end;
+
+                if v47 == nil then
+                    break;
+                end;
+
+                if v64 >= 100 then
+                    warn("WARNING: Exceeded maximum pierce test budget for a single ray segment (attempted to test the same segment " .. 100 .. " times!)");
+                    break;
+                end;
+
+                v64 = v64 + 1;
+
+                if p36.RayInfo.CanPierceCallback(p36, v47, v45, p36.RayInfo.CosmeticBulletObject) == false then
+                    v63 = true;
+                    break;
+                end;
+            end;
+
+            p36.RayInfo.Parameters.ExcludeInstances = ExcludeInstances;
+            p36.StateInfo.IsActivelySimulatingPierce = false;
+
+            if v63 then
+                local v65 = "Broke because the ray hit something solid (" .. tostring(v47.Instance) .. ") while testing for a pierce. Terminating the cast.";
+
+                if u2.DebugLogging == true then
+                    print(v65);
+                end;
+
+                p36.Caster.RayHit:Fire(p36, v47, v45, p36.RayInfo.CosmeticBulletObject);
+                p36:Terminate();
+                DbgVisualizeHit(CFrame.new(v47.Position), false);
+
+                return;
+            end;
+        end;
+    end;
+
+    if p36.StateInfo.DistanceCovered >= p36.RayInfo.MaxDistance then
+        p36:Terminate("distanceExceeded");
+        DbgVisualizeHit(CFrame.new(v44), false);
+    end;
+end;
+
+function u1.new(p66: any, p67: vector, p68: vector, p69: any, p70: any) -- Line: 421
+    -- upvalues: TypeMarshaller (copy), Table (copy), RunService (copy), u1 (copy), u2 (ref), SimulateCast (copy)
+    if TypeMarshaller(p69) == "number" then
+        p69 = p68.Unit * p69;
+    end;
+
+    if p70.HighFidelitySegmentSize <= 0 then
+        error("Cannot set FastCastBehavior.HighFidelitySegmentSize <= 0!", 0);
+    end;
+
+    local u71 = {
+        Caster = p66,
+        StateInfo = {
+            UpdateConnection = nil,
+            Paused = false,
+            TotalRuntime = 0,
+            DistanceCovered = 0,
+            IsActivelySimulatingPierce = false,
+            IsActivelyResimulating = false,
+            CancelHighResCast = false,
+            HighFidelitySegmentSize = p70.HighFidelitySegmentSize,
+            HighFidelityBehavior = p70.HighFidelityBehavior,
+            Trajectories = {
+                {
+                    StartTime = 0,
+                    EndTime = -1,
+                    Origin = p67,
+                    InitialVelocity = p69,
+                    Acceleration = p70.Acceleration
+                }
+            }
+        },
+        RayInfo = {
+            DontRaycast = false,
+            Parameters = p70.RaycastParams,
+            WorldRoot = workspace,
+            MaxDistance = p70.MaxDistance or 1000,
+            CosmeticBulletObject = p70.CosmeticBulletTemplate,
+            CanPierceCallback = p70.CanPierceFunction
+        },
+        UserData = {}
+    };
+
+    if u71.StateInfo.HighFidelityBehavior == 2 then
+        u71.StateInfo.HighFidelityBehavior = 3;
+    end;
+
+    if u71.RayInfo.Parameters == nil then
+        local RaycastParams_new_ret = RaycastParams.new();
+        RaycastParams_new_ret.IncludeInstances = {};
+        u71.RayInfo.Parameters = RaycastParams_new_ret;
+        u71.RayInfo.DontRaycast = true;
+    else
+        local RayInfo = u71.RayInfo;
+        local Parameters = u71.RayInfo.Parameters;
+        local RaycastParams_new_ret = RaycastParams.new();
+        RaycastParams_new_ret.CollisionGroup = Parameters.CollisionGroup;
+        RaycastParams_new_ret.IncludeInstances = Parameters.IncludeInstances;
+        RaycastParams_new_ret.ExcludeInstances = Parameters.ExcludeInstances;
+        RaycastParams_new_ret.IgnoreWater = Parameters.IgnoreWater;
+        RayInfo.Parameters = RaycastParams_new_ret;
+    end;
+
+    local v72 = false;
+
+    if p70.CosmeticBulletProvider == nil then
+        if u71.RayInfo.CosmeticBulletObject ~= nil then
+            u71.RayInfo.CosmeticBulletObject = u71.RayInfo.CosmeticBulletObject:Clone();
+            u71.RayInfo.CosmeticBulletObject.CFrame = CFrame.new(p67, p67 + p68);
+            u71.RayInfo.CosmeticBulletObject.Parent = p70.CosmeticBulletContainer;
+        end;
+    elseif TypeMarshaller(p70.CosmeticBulletProvider) == "PartCache" then
+        if u71.RayInfo.CosmeticBulletObject ~= nil then
+            warn("Do not define FastCastBehavior.CosmeticBulletTemplate and FastCastBehavior.CosmeticBulletProvider at the same time! The provider will be used, and CosmeticBulletTemplate will be set to nil.");
+            u71.RayInfo.CosmeticBulletObject = nil;
+            p70.CosmeticBulletTemplate = nil;
+        end;
+
+        u71.RayInfo.CosmeticBulletObject = p70.CosmeticBulletProvider:GetPart();
+        u71.RayInfo.CosmeticBulletObject.CFrame = CFrame.new(p67, p67 + p68);
+        v72 = true;
+    else
+        warn("FastCastBehavior.CosmeticBulletProvider was not an instance of the PartCache module (an external/separate model)! Are you inputting an instance created via PartCache.new? If so, are you on the latest version of PartCache? Setting FastCastBehavior.CosmeticBulletProvider to nil.");
+        p70.CosmeticBulletProvider = nil;
+    end;
+
+    local v73;
+
+    if v72 then
+        v73 = p70.CosmeticBulletProvider.CurrentCacheParent;
+    else
+        v73 = p70.CosmeticBulletContainer;
+    end;
+
+    if p70.AutoIgnoreContainer == true and v73 ~= nil then
+        local ExcludeInstances = u71.RayInfo.Parameters.ExcludeInstances;
+
+        if Table.find(ExcludeInstances, v73) == nil then
+            Table.insert(ExcludeInstances, v73);
+            u71.RayInfo.Parameters.ExcludeInstances = ExcludeInstances;
+        end;
+    end;
+
+    local v74;
+
+    if RunService:IsClient() then
+        v74 = RunService.RenderStepped;
+    else
+        v74 = RunService.Heartbeat;
+    end;
+
+    setmetatable(u71, u1);
+    local u75 = false;
+    u71.StateInfo.UpdateConnection = v74:Connect(function(p76) -- Line: 540
+        -- upvalues: u75 (ref), u71 (copy), u2 (ref), SimulateCast (ref)
+        if not u75 then
+            u75 = true;
+
+            return;
+        end;
+
+        if u71.StateInfo.Paused then
+            return;
+        end;
+
+        if u2.DebugLogging == true then
+            print("Casting for frame.");
+        end;
+
+        local v77 = u71.StateInfo.Trajectories[#u71.StateInfo.Trajectories];
+
+        if u71.StateInfo.HighFidelityBehavior == 3 and (v77.Acceleration ~= Vector3.new() and u71.StateInfo.HighFidelitySegmentSize > 0) then
+            local v78 = tick();
+
+            if u71.StateInfo.IsActivelyResimulating then
+                u71:Terminate();
+                error("Cascading cast lag encountered! The caster attempted to perform a high fidelity cast before the previous one completed, resulting in exponential cast lag. Consider increasing HighFidelitySegmentSize.");
+            end;
+
+            u71.StateInfo.IsActivelyResimulating = true;
+            local Origin = v77.Origin;
+            local v79 = u71.StateInfo.TotalRuntime - v77.StartTime;
+            local InitialVelocity = v77.InitialVelocity;
+            local Acceleration = v77.Acceleration;
+            local Vector3_new_ret = Vector3.new(Acceleration.X * v79 ^ 2 / 2, Acceleration.Y * v79 ^ 2 / 2, Acceleration.Z * v79 ^ 2 / 2);
+            local v80 = Origin + InitialVelocity * v79 + Vector3_new_ret;
+            local _ = InitialVelocity + Acceleration * v79;
+            local _ = u71.StateInfo.TotalRuntime - v77.StartTime;
+            local StateInfo = u71.StateInfo;
+            StateInfo.TotalRuntime = StateInfo.TotalRuntime + p76;
+            local v81 = u71.StateInfo.TotalRuntime - v77.StartTime;
+            local Vector3_new_ret2 = Vector3.new(Acceleration.X * v81 ^ 2 / 2, Acceleration.Y * v81 ^ 2 / 2, Acceleration.Z * v81 ^ 2 / 2);
+            local v82 = Origin + InitialVelocity * v81 + Vector3_new_ret2;
+            local v83 = (v82 - v80).Unit * (InitialVelocity + Acceleration * v81).Magnitude * p76;
+            local WorldRoot = u71.RayInfo.WorldRoot;
+            local v84;
+
+            if u71.RayInfo.DontRaycast then
+                v84 = nil;
+            else
+                v84 = WorldRoot:Raycast(v80, v83, u71.RayInfo.Parameters);
+            end;
+
+            if v84 ~= nil then
+                v82 = v84.Position;
+            end;
+
+            local Magnitude = (v82 - v80).Magnitude;
+            local StateInfo2 = u71.StateInfo;
+            StateInfo2.TotalRuntime = StateInfo2.TotalRuntime - p76;
+            local math_floor_ret = math.floor(Magnitude / u71.StateInfo.HighFidelitySegmentSize);
+            local v85 = math_floor_ret == 0 and 1 or math_floor_ret;
+            local v86 = p76 / v85;
+
+            for i = 1, v85 do
+                if getmetatable(u71) == nil then
+                    return;
+                end;
+
+                if u71.StateInfo.CancelHighResCast then
+                    u71.StateInfo.CancelHighResCast = false;
+                    break;
+                end;
+
+                local v87 = "[" .. i .. "] Subcast of time increment " .. v86;
+
+                if u2.DebugLogging == true then
+                    print(v87);
+                end;
+
+                SimulateCast(u71, v86, true);
+                local _ = i;
+            end;
+
+            if getmetatable(u71) == nil then
+                return;
+            end;
+
+            u71.StateInfo.IsActivelyResimulating = false;
+
+            if tick() - v78 > 0.08 then
+                warn("Extreme cast lag encountered! Consider increasing HighFidelitySegmentSize.");
+            end;
+        else
+            SimulateCast(u71, p76, false);
+        end;
+    end);
+
+    return u71;
+end;
+
+function u1.SetStaticFastCastReference(p88) -- Line: 633
+    -- upvalues: u2 (ref)
+    u2 = p88;
+end;
+
+local function ModifyTransformation(p89: any, p90: vector?, p91: vector?, p92: vector?) -- Line: 639
+    -- upvalues: GetTrajectoryInfo (copy), Table (copy)
+    local Trajectories = p89.StateInfo.Trajectories;
+    local v93 = Trajectories[#Trajectories];
+
+    if v93.StartTime == p89.StateInfo.TotalRuntime then
+        if p90 == nil then
+            p90 = v93.InitialVelocity;
+        end;
+
+        if p91 == nil then
+            p91 = v93.Acceleration;
+        end;
+
+        if p92 == nil then
+            p92 = v93.Origin;
+        end;
+
+        v93.Origin = p92;
+        v93.InitialVelocity = p90;
+        v93.Acceleration = p91;
+
+        return;
+    end;
+
+    v93.EndTime = p89.StateInfo.TotalRuntime;
+    assert(p89.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    local v94 = GetTrajectoryInfo(p89, #p89.StateInfo.Trajectories);
+    local v95, v96 = unpack(v94);
+
+    if p90 == nil then
+        p90 = v96;
+    end;
+
+    if p91 == nil then
+        p91 = v93.Acceleration;
+    end;
+
+    if p92 ~= nil then
+        v95 = p92;
+    end;
+
+    Table.insert(p89.StateInfo.Trajectories, {
+        EndTime = -1,
+        StartTime = p89.StateInfo.TotalRuntime,
+        Origin = v95,
+        InitialVelocity = p90,
+        Acceleration = p91
+    });
+    p89.StateInfo.CancelHighResCast = true;
+end;
+
+function u1.SetVelocity(p97: table, p98: vector) -- Line: 685
+    -- upvalues: u1 (copy), ModifyTransformation (copy)
+    local v99 = getmetatable(p97) == u1;
+    assert(v99, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("SetVelocity", "ActiveCast.new(...)"));
+    assert(p97.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    ModifyTransformation(p97, p98, nil, nil);
+end;
+
+function u1.SetAcceleration(p100: table, p101: vector) -- Line: 691
+    -- upvalues: u1 (copy), ModifyTransformation (copy)
+    local v102 = getmetatable(p100) == u1;
+    assert(v102, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("SetAcceleration", "ActiveCast.new(...)"));
+    assert(p100.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    ModifyTransformation(p100, nil, p101, nil);
+end;
+
+function u1.SetPosition(p103: table, p104: vector) -- Line: 697
+    -- upvalues: u1 (copy), ModifyTransformation (copy)
+    local v105 = getmetatable(p103) == u1;
+    assert(v105, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("SetPosition", "ActiveCast.new(...)"));
+    assert(p103.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    ModifyTransformation(p103, nil, nil, p104);
+end;
+
+function u1.GetVelocity(p106) -- Line: 703
+    -- upvalues: u1 (copy)
+    local v107 = getmetatable(p106) == u1;
+    assert(v107, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("GetVelocity", "ActiveCast.new(...)"));
+    assert(p106.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    local v108 = p106.StateInfo.Trajectories[#p106.StateInfo.Trajectories];
+
+    return v108.InitialVelocity + v108.Acceleration * (p106.StateInfo.TotalRuntime - v108.StartTime);
+end;
+
+function u1.GetAcceleration(p109) -- Line: 710
+    -- upvalues: u1 (copy)
+    local v110 = getmetatable(p109) == u1;
+    assert(v110, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("GetAcceleration", "ActiveCast.new(...)"));
+    assert(p109.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+
+    return p109.StateInfo.Trajectories[#p109.StateInfo.Trajectories].Acceleration;
+end;
+
+function u1.GetPosition(p111) -- Line: 717
+    -- upvalues: u1 (copy)
+    local v112 = getmetatable(p111) == u1;
+    assert(v112, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("GetPosition", "ActiveCast.new(...)"));
+    assert(p111.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    local v113 = p111.StateInfo.Trajectories[#p111.StateInfo.Trajectories];
+    local v114 = p111.StateInfo.TotalRuntime - v113.StartTime;
+    local Origin = v113.Origin;
+    local InitialVelocity = v113.InitialVelocity;
+    local Acceleration = v113.Acceleration;
+    local Vector3_new_ret = Vector3.new(Acceleration.X * v114 ^ 2 / 2, Acceleration.Y * v114 ^ 2 / 2, Acceleration.Z * v114 ^ 2 / 2);
+
+    return Origin + InitialVelocity * v114 + Vector3_new_ret;
+end;
+
+function u1.AddVelocity(p115: table, p116: vector) -- Line: 726
+    -- upvalues: u1 (copy)
+    local v117 = getmetatable(p115) == u1;
+    assert(v117, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("AddVelocity", "ActiveCast.new(...)"));
+    assert(p115.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    p115:SetVelocity(p115:GetVelocity() + p116);
+end;
+
+function u1.AddAcceleration(p118: table, p119: vector) -- Line: 732
+    -- upvalues: u1 (copy)
+    local v120 = getmetatable(p118) == u1;
+    assert(v120, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("AddAcceleration", "ActiveCast.new(...)"));
+    assert(p118.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    p118:SetAcceleration(p118:GetAcceleration() + p119);
+end;
+
+function u1.AddPosition(p121: table, p122: vector) -- Line: 738
+    -- upvalues: u1 (copy)
+    local v123 = getmetatable(p121) == u1;
+    assert(v123, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("AddPosition", "ActiveCast.new(...)"));
+    assert(p121.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    p121:SetPosition(p121:GetPosition() + p122);
+end;
+
+function u1.AddTime(p124: table, p125: number) -- Line: 744
+    -- upvalues: SimulateCast (copy)
+    if p125 <= 0 then
+        return;
+    end;
+
+    SimulateCast(p124, p125, false);
+end;
+
+function u1.Pause(p126) -- Line: 754
+    -- upvalues: u1 (copy)
+    local v127 = getmetatable(p126) == u1;
+    assert(v127, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("Pause", "ActiveCast.new(...)"));
+    assert(p126.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    p126.StateInfo.Paused = true;
+end;
+
+function u1.Resume(p128) -- Line: 760
+    -- upvalues: u1 (copy)
+    local v129 = getmetatable(p128) == u1;
+    assert(v129, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("Resume", "ActiveCast.new(...)"));
+    assert(p128.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    p128.StateInfo.Paused = false;
+end;
+
+function u1.Terminate(p130, ...) -- Line: 766
+    -- upvalues: u1 (copy)
+    local v131 = getmetatable(p130) == u1;
+    assert(v131, ("Cannot statically invoke method \'%s\' - It is an instance method. Call it on an instance of this class created via %s"):format("Terminate", "ActiveCast.new(...)"));
+    assert(p130.StateInfo.UpdateConnection ~= nil, "This ActiveCast has been terminated. It can no longer be used.");
+    local Trajectories = p130.StateInfo.Trajectories;
+    Trajectories[#Trajectories].EndTime = p130.StateInfo.TotalRuntime;
+    p130.StateInfo.UpdateConnection:Disconnect();
+    p130.Caster.CastTerminating:FireSync(p130, ...);
+    p130.StateInfo.UpdateConnection = nil;
+    p130.Caster = nil;
+    p130.StateInfo = nil;
+    p130.RayInfo = nil;
+    p130.UserData = nil;
+    setmetatable(p130, nil);
+end;
+
+return u1;

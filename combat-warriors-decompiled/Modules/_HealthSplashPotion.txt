@@ -1,0 +1,76 @@
+--[[
+	NOMBRE: _HealthSplashPotion
+	RUTA:   ReplicatedStorage.Shared.Source.Utility.UtilityMetadata.Metadata._HealthSplashPotion
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:16
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Utility = Assets.Items.Utility;
+local Utility2 = Assets.Utility;
+
+return function() -- Line: 8
+    -- upvalues: Utility (copy), Utility2 (copy)
+    local v1 = {
+        displayName = "Old Health Splash Pot.",
+        tool = Utility.HealthSplashPotion,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Throwable.ThrowableClient
+    };
+    local v2 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Throwable.ThrowableServer;
+    v1.serverClassModulePath = v2;
+    v1.explodesOnImpact = true;
+    v1.sticky = true;
+    v1.offsale = false;
+    v1.vaulted = true;
+    v1.refundIfVaulted = true;
+    v1.canHold = true;
+    v1.preThrowDuration = 0.6;
+    v1.startFuseWhenHoldingDown = false;
+    v1.physicalProperties = PhysicalProperties.new(24, 0.25, 0.4, 1, 1);
+    v1.type = "utility";
+    v1.class = "supportUtility";
+    v1.creditsPrice = 4280;
+    v1.level = 0;
+    v1.unlockFirst = {};
+    v1.equipMetadata = {
+        animation = Utility2.Animations.RightArmEquip,
+        sound = Utility2.FragGrenade.Sounds.Equip
+    };
+    v1.unequipMetadata = {
+        sound = Utility2.FragGrenade.Sounds.Unequip
+    };
+    v1.idleMetadata = {
+        animation = Utility2.Molotov.Animations.Idle
+    };
+    v1.throwIdleMetadata = {
+        animation = Utility2.FragGrenade.Animations.ThrowIdle
+    };
+    v1.throwMetadata = {
+        animation = Utility2.FragGrenade.Animations.Throw
+    };
+    v1.preThrowMetadata = {
+        animation = Utility2.FragGrenade.Animations.PreThrow
+    };
+
+    function v1.statsToShow(p3) -- Line: 63
+        return {
+            {
+                displayName = "Health Increase",
+                displayValue = p3.hpToAdd
+            },
+            {
+                displayName = "Effect Radius",
+                displayValue = p3.range
+            },
+            {
+                displayName = "Wind-up Time",
+                displayValue = p3.preThrowDuration
+            }
+        };
+    end;
+
+    return v1;
+end;

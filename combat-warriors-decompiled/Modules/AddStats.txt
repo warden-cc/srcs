@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: AddStats
+	RUTA:   ReplicatedStorage.CmdrClient.Commands.AddStats
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:36
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+
+return {
+    Name = "addStats",
+    Description = "Adds to your stats.",
+    Aliases = {},
+    Group = require(ReplicatedStorage.Shared.Source.Cmdr.CmdrConstants).DEVELOPER_GROUP,
+    Args = { {
+            Type = "statType",
+            Name = "Requirement",
+            Description = "The stat to add to"
+        }, {
+            Type = "number",
+            Name = "Value",
+            Description = "The amount to add to this stat"
+        } }
+};

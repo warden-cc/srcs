@@ -1,0 +1,28 @@
+--[[
+	NOMBRE: ActiveGloryKillsReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.GloryKill.ActiveGloryKillsReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:57
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    reducer = require(game.ReplicatedStorage.Shared.Vendor.Rodux).createReducer({}, {
+        ACTIVE_GLORY_KILLS_ADD = function(p1, p2) -- Line: 7
+            local table_clone_ret = table.clone(p1);
+            table_clone_ret[p2.payload.id] = p2.payload.info;
+
+            return table_clone_ret;
+        end,
+
+        ACTIVE_GLORY_KILLS_REMOVE = function(p3, p4) -- Line: 14
+            local table_clone_ret = table.clone(p3);
+            table_clone_ret[p4.payload.id] = nil;
+
+            return table_clone_ret;
+        end
+    }),
+    key = "activeGloryKills"
+};

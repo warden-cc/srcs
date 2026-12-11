@@ -1,0 +1,146 @@
+--[[
+	NOMBRE: Adoration
+	RUTA:   ReplicatedStorage.Shared.Source.Case.CaseMetadata.Configs.Adoration
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:45
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RewardTypes = require(game.ReplicatedStorage.Shared.Source.Reward.RewardTypes);
+local CurrencyTypes = require(game.ReplicatedStorage.Shared.Source.Currency.CurrencyTypes);
+local WeaponIds = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local Case = game.ReplicatedStorage.Shared.Assets.Case;
+
+return function() -- Line: 12
+    -- upvalues: Case (copy), WeaponIds (copy), RewardTypes (copy), CurrencyTypes (copy)
+    local v2 = {
+        displayName = "Adoration",
+        keyIcon = "rbxassetid://125743445489317",
+        fontFace = Font.fromName("Balthazar"),
+        iconObject = Case.Models.AdorationCase,
+        iconObjectOffset = CFrame.new(-0.25, -0.6, 0),
+        iconFrameOffset = Vector2.new(0, 0),
+        animation = Case.Animations.AdorationCaseOpen,
+        doDefaultAnimationTransition = false,
+        isPrestige = true,
+        rarityWeights = {
+            uncommon = 56.75,
+            rare = 32,
+            epic = 10,
+            legendary = 1.25
+        },
+        rarityPities = {
+            legendary = 125
+        },
+        unboxItemDisplayRarityWeights = {
+            uncommon = 44,
+            rare = 32,
+            epic = 20,
+            legendary = 4
+        },
+        tradeUpAmounts = {},
+        tradeDownAmounts = {},
+        isDisabled = true,
+        isDisabledReason = "(Placeholder text)",
+
+        getIsDisabled = function(p1) -- Line: 46
+            local variables = p1.env.variables;
+
+            if variables.canObtainPrestigeWeapons == false then
+                return true, "Opening Mythical weapon cases has been temporarily disabled!";
+            end;
+
+            return variables.prestigeWeaponCasesDisabled, variables.prestigeWeaponCasesDisabledReason;
+        end,
+
+        creditsPrice = 1000,
+        maxSpinsPerCycle = 30,
+        maxSpinsCycleDurationInHours = 16,
+        canTradeUp = false,
+        canTradeDown = false,
+        unboxRaritiesToNotDisplay = {
+            uncommon = true,
+            rare = true,
+            epic = true
+        },
+        chatBroadcastConfigOverrides = {
+            legendary = {
+                isGlobal = true,
+                globalChanceConfig = {
+                    playerCountDivisor = 2000
+                }
+            },
+            exotic = {
+                isGlobal = true,
+                globalChanceConfig = {
+                    playerCountDivisor = 3000
+                }
+            }
+        },
+        section = "prestige",
+        itemsToUnlockFirst = {
+            {
+                itemType = "weapon",
+                itemId = WeaponIds.dragonSlayer
+            },
+            {
+                itemType = "weapon",
+                itemId = WeaponIds.chainsaw
+            }
+        },
+        contents = {
+            {
+                rarity = "uncommon",
+                iconIdx = 1,
+                amount = 5,
+                type = RewardTypes.currency,
+                currencyType = CurrencyTypes.aether
+            },
+            {
+                rarity = "uncommon",
+                iconIdx = 1,
+                amount = 20,
+                type = RewardTypes.currency,
+                currencyType = CurrencyTypes.credits
+            },
+            {
+                rarity = "rare",
+                iconIdx = 2,
+                amount = 10,
+                type = RewardTypes.currency,
+                currencyType = CurrencyTypes.aether
+            },
+            {
+                rarity = "rare",
+                iconIdx = 2,
+                amount = 40,
+                type = RewardTypes.currency,
+                currencyType = CurrencyTypes.credits
+            },
+            {
+                rarity = "epic",
+                iconIdx = 3,
+                amount = 20,
+                type = RewardTypes.currency,
+                currencyType = CurrencyTypes.aether
+            },
+            {
+                rarity = "epic",
+                iconIdx = 3,
+                amount = 80,
+                type = RewardTypes.currency,
+                currencyType = CurrencyTypes.credits
+            }
+        }
+    };
+
+    if require(game.ReplicatedStorage.Shared.Source.LocalFlag.LocalFlags).isInDev then
+        v2.isDisabled = false;
+        v2.luckMultIsDisabled = false;
+        v2.maxSpinsPerCycle = 100;
+    end;
+
+    return v2;
+end;

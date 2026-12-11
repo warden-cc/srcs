@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: AddSkillRequirement
+	RUTA:   ReplicatedStorage.CmdrClient.Commands.AddSkillRequirement
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:36
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+
+return {
+    Name = "addSkillRequirement",
+    Description = "Adds a value to the requirement needed to action a skill.",
+    Aliases = { "addSkillReq" },
+    Group = require(ReplicatedStorage.Shared.Source.Cmdr.CmdrConstants).PRIVATE_SERVER_GROUP,
+    Args = { {
+            Type = "skillRequirement",
+            Name = "Requirement",
+            Description = "Requirement to add value to."
+        }, {
+            Type = "number",
+            Name = "Value",
+            Description = "How much value to add to the requirement."
+        } }
+};

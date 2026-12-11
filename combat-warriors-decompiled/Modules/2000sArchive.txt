@@ -1,0 +1,56 @@
+--[[
+	NOMBRE: 2000sArchive
+	RUTA:   ReplicatedStorage.Shared.Source.Map.MapMetadata.Metadata.2000sArchive
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:01
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = game:GetService("RunService"):IsServer();
+local v2;
+
+if u1 then
+    v2 = game.ServerStorage.Server.Assets;
+else
+    v2 = u1;
+end;
+
+local u3;
+
+if u1 then
+    u3 = v2.MapModels;
+else
+    u3 = u1;
+end;
+
+return function() -- Line: 8
+    -- upvalues: u1 (copy), u3 (copy)
+    local v4 = {
+        displayName = "2000s Archive",
+        displayNameShort = "2KsA",
+        mapIcon = "rbxassetid://13482124278"
+    };
+    v4.mapModel = u1 and u3["2000sArchive"];
+    v4.gamemodes = { "ffa", "mythicalGrab" };
+    v4.discordImage = "2000s_archive";
+    v4.mainMenuCameraCFrame = CFrame.new(
+        25.4290485,
+        57.9551888,
+        550.968506,
+        0.236860976,
+        -0.21447219,
+        0.947575092,
+        -0,
+        0.975329518,
+        0.220754072,
+        -0.97154355,
+        -0.0522880256,
+        0.231017485
+    );
+    local v5 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Weather.WeatherFSMCreators.Create2KsArchiveWeatherFsmServer;
+    v4.createWeatherFsmModulePath = v5;
+
+    return v4;
+end;

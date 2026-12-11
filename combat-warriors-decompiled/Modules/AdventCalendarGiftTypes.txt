@@ -1,0 +1,28 @@
+--[[
+	NOMBRE: AdventCalendarGiftTypes
+	RUTA:   ReplicatedStorage.Shared.Source.Winter2025Event.AdventCalendar.AdventCalendarGiftTypes
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:21
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return table.freeze({
+    Good = {
+        ExternalAppearance = "rbxassetid://75653383481892",
+        InternalAppearance = "rbxassetid://100233276462428"
+    },
+    Great = {
+        ExternalAppearance = "rbxassetid://91867735737393",
+        InternalAppearance = "rbxassetid://100233276462428"
+    },
+    Amazing = {
+        ExternalAppearance = "rbxassetid://128708043191247",
+        InternalAppearance = "rbxassetid://76537134495240"
+    },
+    Legendary = {
+        ExternalAppearance = "rbxassetid://119242223378489",
+        InternalAppearance = "rbxassetid://76537134495240"
+    }
+});

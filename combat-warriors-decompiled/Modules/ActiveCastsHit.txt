@@ -1,0 +1,11 @@
+--[[
+	NOMBRE: ActiveCastsHit
+	RUTA:   ReplicatedStorage.Shared.Source.Ranged.ActiveCastsHit
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:05
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {};

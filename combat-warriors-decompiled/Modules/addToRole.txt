@@ -1,0 +1,32 @@
+--[[
+	NOMBRE: addToRole
+	RUTA:   ReplicatedStorage.Shared.Source.Commands.CommandsMetadata.Metadata.addToRole
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:49
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CommandRoles = require(game.ReplicatedStorage.Shared.Source.Commands.CommandRoles);
+
+return function() -- Line: 3
+    -- upvalues: CommandRoles (copy)
+    return {
+        callbackId = "addToRole",
+        desc = "",
+        order = nil,
+        args = { {
+                type = "string",
+                displayName = "roleId",
+                desc = ""
+            }, {
+                type = "string",
+                displayName = "userIds",
+                desc = ""
+            } },
+        aliases = {},
+        allowedRoles = { CommandRoles.ADMIN },
+        executeGuards = {}
+    };
+end;

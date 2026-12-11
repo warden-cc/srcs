@@ -1,0 +1,13 @@
+--[[
+	NOMBRE: AdventCalendarDefinitions
+	RUTA:   ReplicatedStorage.Shared.Source.Winter2025Event.AdventCalendar.AdventCalendarDefinitions
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:21
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local _ = game:GetService("ReplicatedStorage").Shared.Assets;
+
+return {};

@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: AdventCalendarMetadata
+	RUTA:   ReplicatedStorage.Shared.Source.Winter2025Event.AdventCalendar.AdventCalendarMetadata
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:21
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    countdownsStartWithin = 86400,
+    startsAt = DateTime.fromUniversalTime(2025, 12, 5, 15, 0, 0, 0),
+    endsAt = DateTime.fromUniversalTime(2025, 12, 29, 15, 0, 0, 0)
+};
