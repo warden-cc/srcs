@@ -1,0 +1,234 @@
+--[[
+	NOMBRE: BaseGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.BaseGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:47
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local LocalPlayer = game.Players.LocalPlayer;
+local AnimationUtil = require(ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local GloryKillsConfigs = require(ReplicatedStorage.Shared.Source.GloryKill.GloryKillsConfigs);
+local ItemHandler = require(ReplicatedStorage.Shared.Source.Item.ItemHandler);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local CraterHandlerClient = require(game.ReplicatedStorage.Client.Source.Crater.CraterHandlerClient);
+local CharacterHandler = require(game.ReplicatedStorage.Shared.Source.Character.CharacterHandler);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local FOVHandlerClient = require(game.ReplicatedStorage.Client.Source.FOV.FOVHandlerClient);
+local MeleeWeaponHandlerClient = require(game.ReplicatedStorage.Client.Source.Melee.MeleeWeaponHandlerClient);
+local CursorHandlerClient = require(game.ReplicatedStorage.Client.Source.Cursor.CursorHandlerClient);
+local u1 = {};
+u1.__index = u1;
+u1.useLegacyGkSignature = false;
+
+function u1.new(p2: table) -- Line: 30
+    -- upvalues: u1 (copy), Maid (copy), GloryKillsConfigs (copy), ItemHandler (copy), LocalPlayer (copy)
+    local v3 = setmetatable({}, u1);
+    v3._maid = Maid.new();
+    v3._executorAnimationTracks = p2.executorAnimationTracks;
+    v3._victimAnimationTracks = p2.victimAnimationTracks;
+    v3._gkId = p2.gkId;
+    v3._gkConfig = GloryKillsConfigs[p2.gkId];
+    v3._gkRE = p2.gkRE;
+    v3._executorSound = p2.executorSound;
+    v3._itemIds = {};
+    v3._itemTypes = {};
+    v3._itemConfigs = {};
+
+    for i, v in p2.tools do
+        local Attribute = v:GetAttribute("ItemId");
+        local Attribute2 = v:GetAttribute("ItemType");
+        v3._itemIds[i] = Attribute;
+        v3._itemTypes[i] = Attribute2;
+        local ItemConfig = ItemHandler.getItemConfig(Attribute, Attribute2);
+        v3._itemConfigs[i] = ItemConfig;
+    end;
+
+    v3._executors = p2.executors;
+    v3._victims = p2.victims;
+    v3._tools = p2.tools;
+    v3._isLocalPlayerGking = table.find(p2.executors, LocalPlayer.Character);
+    v3._isLocalPlayerVictim = table.find(p2.victims, LocalPlayer.Character);
+    v3._isLocalExecutor = {};
+    v3._isLocalVictim = {};
+
+    for i, v in p2.executors do
+        v3._isLocalExecutor[i] = v == LocalPlayer.Character;
+    end;
+
+    for i, v in p2.victims do
+        v3._isLocalVictim[i] = v == LocalPlayer.Character;
+    end;
+
+    v3._shouldOptimize = not v3._isLocalPlayerGking and not v3._isLocalPlayerVictim;
+
+    return v3;
+end;
+
+function u1.Destroy(p4) -- Line: 80
+    p4._maid:Destroy();
+end;
+
+function u1.doGenericRaycastAndCreateCrater(p5, p6, p7) -- Line: 84
+    -- upvalues: CraterHandlerClient (copy)
+    CraterHandlerClient.raycastAndCreateCrater(p6, p7);
+end;
+
+function u1.createGenericCrater(p8, p9) -- Line: 88
+    -- upvalues: CharacterHandler (copy)
+    local v10 = p9.direction or Vector3.new(0, -8, 0);
+    local shouldCheckShouldRender = p9.shouldCheckShouldRender;
+
+    if shouldCheckShouldRender == nil then
+        shouldCheckShouldRender = p8._shouldOptimize;
+    end;
+
+    p8:doGenericRaycastAndCreateCrater(p9.type or "normal", {
+        origin = p9.getOrigin((CharacterHandler.getActualCharacter(p8._characterToGk))),
+        direction = v10,
+
+        getMakeCraterParams = function(p11) -- Line: 104, Name: getMakeCraterParams
+            -- upvalues: shouldCheckShouldRender (ref)
+            return {
+                position = p11.Position,
+                normal = p11.Normal,
+                instance = p11.Instance,
+                material = p11.Material,
+                shouldCheckShouldRender = shouldCheckShouldRender
+            };
+        end
+    });
+end;
+
+function u1.hookGkRE(p12, p13) -- Line: 117
+    return p12._gkRE.OnClientEvent:Connect(p13);
+end;
+
+function u1.doGenericFovImpulse(p14, p15) -- Line: 123
+    -- upvalues: FOVHandlerClient (copy)
+    local ValueContainerByName = FOVHandlerClient.getValueContainerByName("gloryKill");
+    ValueContainerByName:setSpringProps({
+        Speed = 24,
+        Damper = 0.5
+    });
+    ValueContainerByName:impulseSpring(p15 or 5);
+end;
+
+function u1.createGenericCharacterHitScreenVisuals(p16, p17, p18) -- Line: 134
+    -- upvalues: MeleeWeaponHandlerClient (copy)
+    MeleeWeaponHandlerClient.createCharacterHitScreenVisuals(p17, p18);
+end;
+
+function u1.createGenericCharacterHitVisuals(p19, p20, p21, p22, p23, p24, p25, p26, p27, p28) -- Line: 138
+    -- upvalues: MeleeWeaponHandlerClient (copy)
+    MeleeWeaponHandlerClient.createCharacterHitVisuals(p20, p21, p22, p23, p24, p25, p26, p27, p28);
+end;
+
+function u1.registerGenericHitmarker(p29, p30) -- Line: 152
+    -- upvalues: CursorHandlerClient (copy)
+    CursorHandlerClient.registerHitmarker(p30);
+end;
+
+function u1.createGenericHitHook(u31, u32, u33) -- Line: 156
+    -- upvalues: SoundHandler (copy)
+    u31:hookGkRE(function(p34, p35) -- Line: 157
+        -- upvalues: u32 (copy), u33 (copy), u31 (copy), SoundHandler (ref)
+        if p34 ~= u32 then
+            return;
+        end;
+
+        local v36 = u33[p35];
+
+        if not v36 then
+            return;
+        end;
+
+        if typeof(v36) == "string" then
+            v36 = {
+                limb = v36
+            };
+        elseif typeof(v36) ~= "table" then
+            v36 = v36();
+        end;
+
+        if v36.limb then
+            u31:doGenericAttack(u32, v36.limb);
+        end;
+
+        if v36.slashSound then
+            local v37;
+
+            if v36.slashSound == true then
+                v37 = u32;
+            else
+                v37 = v36.slashSound.tool or u32;
+            end;
+
+            local gkConfig = u31._itemConfigs[v37].gkConfig;
+
+            if gkConfig then
+                for _, v in gkConfig.getSlashSoundInfo(u31._tools[v37]).soundsToPlay do
+                    SoundHandler.playSound(v);
+                end;
+            end;
+        end;
+    end);
+end;
+
+function u1.doGenericAttack(p38, p39, p40, p41) -- Line: 194
+    local v42 = p38._victims[p41 or 1]:FindFirstChild(p40);
+
+    if v42 then
+        p38:createGenericCharacterHitVisuals(v42, 24, CFrame.new(0, 0, 0), p38._itemConfigs[p39].gkConfig.getStabInSoundsToPlay());
+    end;
+
+    if p38._isLocalExecutor[p39] then
+        p38:createGenericCharacterHitScreenVisuals(24, false);
+        p38:doGenericFovImpulse();
+        p38:registerGenericHitmarker();
+    end;
+end;
+
+function u1.createSyncedAudioTracks(p43, p44, p45) -- Line: 210
+    -- upvalues: SoundHandler (copy), AnimationUtil (copy)
+    for i, v in p44 do
+        local u46 = p43._executorAnimationTracks[i];
+        local u47 = SoundHandler.restoreContent(v:Clone());
+        u47.Parent = p43._executors[i].Torso;
+        p43._maid:GiveTask(function() -- Line: 216
+            -- upvalues: u46 (copy), u47 (copy)
+            if math.abs(u46.TimePosition - u46.Length) > 0.1 then
+                u47:Destroy();
+
+                return;
+            end;
+
+            u47.Ended:Wait();
+            u47:Destroy();
+        end);
+        AnimationUtil.syncSoundToAnimationTrack(u46, u47);
+    end;
+
+    for i, v in p45 do
+        local u48 = p43._victimAnimationTracks[i];
+        local u49 = SoundHandler.restoreContent(v:Clone());
+        u49.Parent = p43._victims[i].Torso;
+        p43._maid:GiveTask(function() -- Line: 233
+            -- upvalues: u48 (copy), u49 (copy)
+            if math.abs(u48.TimePosition - u48.Length) > 0.1 then
+                u49:Destroy();
+
+                return;
+            end;
+
+            u49.Ended:Wait();
+            u49:Destroy();
+        end);
+        AnimationUtil.syncSoundToAnimationTrack(u48, u49);
+    end;
+end;
+
+return u1;

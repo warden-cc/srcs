@@ -1,0 +1,73 @@
+--[[
+	NOMBRE: BanHammer
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.BanHammer
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TweenService = game:GetService("TweenService");
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local BanHammer = game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects.BanHammer;
+
+return function() -- Line: 8
+    -- upvalues: Maid (copy), BanHammer (copy), TweenService (copy), VisualEffectsUtil (copy)
+    return {
+        displayName = "Ban Hammer",
+        icon = "rbxassetid://13447710813",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+
+        apply = function(u1, p2) -- Line: 20
+            -- upvalues: Maid (ref), BanHammer (ref), TweenService (ref), VisualEffectsUtil (ref)
+            local KillEffectsUtilClient = require(game.ReplicatedStorage.Client.Source.KillEffect.KillEffectsUtilClient);
+            local HumanoidRootPart = u1.HumanoidRootPart;
+            local u3 = Maid.new();
+            p2:GiveTask(u3);
+            p2:GiveTask(task.delay(4, function() -- Line: 27
+                -- upvalues: u3 (copy)
+                u3:Destroy();
+            end));
+            HumanoidRootPart.Anchored = true;
+            local u4 = BanHammer.Hammer:Clone();
+            u3:GiveTask(u4);
+            u4:PivotTo(HumanoidRootPart.CFrame * CFrame.new(0.0951681137, 5.14432287, 6.02949905, 1, 0, 0, 0, 1, 0, 0, 0, 1));
+            u4.Parent = workspace.EffectsJunk;
+            local _, v5, _ = HumanoidRootPart.CFrame:ToEulerAnglesXYZ();
+            local u6 = BanHammer.Part:Clone();
+            u3:GiveTask(u6);
+            local CharacterFloor = KillEffectsUtilClient.getCharacterFloor(u1);
+            u6.CFrame = CFrame.new(CharacterFloor and CharacterFloor.Position or HumanoidRootPart.Position + Vector3.new(0, -3, 0)) * CFrame.Angles(0, v5, 0);
+            u6.Parent = workspace.EffectsJunk;
+            local v7 = u4.AnimationController:LoadAnimation(u4.Animation);
+            v7.Looped = false;
+            v7:Play();
+            local u8 = u4["Plane.001"];
+            local Size = u8.Size;
+            u8.Size = Vector3.new(0, 0, 0);
+            TweenService:Create(u8, TweenInfo.new(0.166, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                Size = Size
+            }):Play();
+            u3:GiveTask(v7.Stopped:Once(function() -- Line: 63
+                -- upvalues: u4 (copy)
+                u4:Destroy();
+            end));
+            u3:GiveTask(v7:GetMarkerReachedSignal("slam"):Connect(function() -- Line: 67
+                -- upvalues: VisualEffectsUtil (ref), u6 (copy), KillEffectsUtilClient (copy), u1 (copy)
+                VisualEffectsUtil.emitObject(u6);
+                KillEffectsUtilClient.makeCharacterDisappear(u1);
+            end));
+            u3:GiveTask(v7:GetMarkerReachedSignal("startSizeDown"):Connect(function() -- Line: 73
+                -- upvalues: TweenService (ref), u8 (copy)
+                TweenService:Create(u8, TweenInfo.new(0.25, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), {
+                    Size = Vector3.new(0, 0, 0)
+                }):Play();
+            end));
+        end
+    };
+end;

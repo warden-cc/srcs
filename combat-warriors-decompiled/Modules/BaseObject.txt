@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: BaseObject
+	RUTA:   ReplicatedStorage.Shared.Vendor.BaseObject
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:22
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local u2 = {
+    Destroy = function(p1) -- Line: 7, Name: Destroy
+        p1.maid:Destroy();
+    end
+};
+
+function u2.new() -- Line: 11
+    -- upvalues: u2 (copy), Maid (copy)
+    local table_clone_ret = table.clone(u2);
+    table_clone_ret.maid = Maid.new();
+
+    return table_clone_ret;
+end;
+
+return u2;

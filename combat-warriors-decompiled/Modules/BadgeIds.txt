@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: BadgeIds
+	RUTA:   ReplicatedStorage.Shared.Source.Badge.BadgeIds
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    kills1 = 4379672973935687,
+    kills5 = 2371094407261136,
+    kills10 = 3064182906325942,
+    kills100 = 2765049254007353,
+    kills1000 = 1446510768871781,
+    streak5 = 3629344602485129,
+    streak10 = 1803842159761675,
+    streak15 = 975961159528137,
+    streak20 = 1945800839360697,
+    streak25 = 2674857865671112
+};

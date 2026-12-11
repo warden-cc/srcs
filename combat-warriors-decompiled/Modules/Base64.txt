@@ -1,0 +1,24 @@
+--[[
+	NOMBRE: Base64
+	RUTA:   ReplicatedStorage.Shared.Source.Encoding.Base64
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:56
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local EncodingService = game:GetService("EncodingService");
+
+function v1.encode(p2: string) -- Line: 16
+    -- upvalues: EncodingService (copy)
+    return buffer.tostring(EncodingService:Base64Encode(buffer.fromstring(p2)));
+end;
+
+function v1.decode(p3: string) -- Line: 20
+    -- upvalues: EncodingService (copy)
+    return buffer.tostring(EncodingService:Base64Decode(buffer.fromstring(p3)));
+end;
+
+return v1;

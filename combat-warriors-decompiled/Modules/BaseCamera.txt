@@ -1,0 +1,864 @@
+--[[
+	NOMBRE: BaseCamera
+	RUTA:   Players.xbox_user699.PlayerScripts.PlayerModule.CameraModule.BaseCamera
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:33
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CommonUtils = script.Parent.Parent:WaitForChild("CommonUtils");
+local FlagUtil = require(CommonUtils:WaitForChild("FlagUtil"));
+local success, result = pcall(function() -- Line: 15
+    return UserSettings():IsUserFeatureEnabled("UserFixGamepadMaxZoom");
+end);
+local u1 = success and result;
+local UserFlag = FlagUtil.getUserFlag("UserFixCameraOffsetJitter2");
+local CameraUtils = require(script.Parent:WaitForChild("CameraUtils"));
+local ZoomController = require(script.Parent:WaitForChild("ZoomController"));
+local CameraToggleStateController = require(script.Parent:WaitForChild("CameraToggleStateController"));
+local CameraInput = require(script.Parent:WaitForChild("CameraInput"));
+local CameraUI = require(script.Parent:WaitForChild("CameraUI"));
+local Players = game:GetService("Players");
+local UserInputService = game:GetService("UserInputService");
+local VRService = game:GetService("VRService");
+local UserGameSettings = UserSettings():GetService("UserGameSettings");
+local LocalPlayer = Players.LocalPlayer;
+local Logger = require(game.ReplicatedStorage.Shared.Source.Log.Logger);
+local DataHandler = require(game.ReplicatedStorage.Shared.Source.Data.DataHandler);
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+local u2 = Logger.new(script.Name);
+local u3 = nil;
+Promise.new(function(p4) -- Line: 67
+    -- upvalues: DataHandler (copy), LocalPlayer (copy)
+    DataHandler.waitForPlayerDataLoaded(LocalPlayer);
+    p4();
+end):andThen(function() -- Line: 71
+    -- upvalues: u3 (ref), DataHandler (copy), Players (copy)
+    u3 = DataHandler.getSessionDataRoduxStoreForPlayer(Players.LocalPlayer);
+end);
+local u5 = {};
+u5.__index = u5;
+
+function u5.new() -- Line: 80
+    -- upvalues: u5 (copy), LocalPlayer (copy), UserGameSettings (copy)
+    local u6 = setmetatable({}, u5);
+    u6.gamepadZoomLevels = { 0, 10, 20 };
+    u6.FIRST_PERSON_DISTANCE_THRESHOLD = 1;
+    u6.cameraType = nil;
+    u6.cameraMovementMode = nil;
+    u6.lastCameraTransform = nil;
+    u6.lastUserPanCamera = tick();
+    u6.humanoidRootPart = nil;
+    u6.humanoidCache = {};
+    u6.lastSubject = nil;
+    u6.lastSubjectPosition = Vector3.new(0, 5, 0);
+    u6.lastSubjectCFrame = CFrame.new(u6.lastSubjectPosition);
+    u6.defaultSubjectDistance = math.clamp(12.5, LocalPlayer.CameraMinZoomDistance, LocalPlayer.CameraMaxZoomDistance);
+    u6.currentSubjectDistance = math.clamp(12.5, LocalPlayer.CameraMinZoomDistance, LocalPlayer.CameraMaxZoomDistance);
+    u6.inFirstPerson = false;
+    u6.inMouseLockedMode = false;
+    u6.portraitMode = false;
+    u6.isSmallTouchScreen = false;
+    u6.resetCameraAngle = true;
+    u6.enabled = false;
+    u6.PlayerGui = nil;
+    u6.cameraChangedConn = nil;
+    u6.viewportSizeChangedConn = nil;
+    u6.shouldUseVRRotation = false;
+    u6.VRRotationIntensityAvailable = false;
+    u6.lastVRRotationIntensityCheckTime = 0;
+    u6.lastVRRotationTime = 0;
+    u6.vrRotateKeyCooldown = {};
+    u6.cameraTranslationConstraints = Vector3.new(1, 1, 1);
+    u6.humanoidJumpOrigin = nil;
+    u6.trackingHumanoid = nil;
+    u6.cameraFrozen = false;
+    u6.subjectStateChangedConn = nil;
+    u6.gamepadZoomPressConnection = nil;
+    u6.mouseLockOffset = Vector3.new(0, 0, 0);
+
+    if LocalPlayer.Character then
+        u6:OnCharacterAdded(LocalPlayer.Character);
+    end;
+
+    LocalPlayer.CharacterAdded:Connect(function(p7) -- Line: 148
+        -- upvalues: u6 (copy)
+        u6:OnCharacterAdded(p7);
+    end);
+
+    if u6.playerCameraModeChangeConn then
+        u6.playerCameraModeChangeConn:Disconnect();
+    end;
+
+    u6.playerCameraModeChangeConn = LocalPlayer:GetPropertyChangedSignal("CameraMode"):Connect(function() -- Line: 153
+        -- upvalues: u6 (copy)
+        u6:OnPlayerCameraPropertyChange();
+    end);
+
+    if u6.minDistanceChangeConn then
+        u6.minDistanceChangeConn:Disconnect();
+    end;
+
+    u6.minDistanceChangeConn = LocalPlayer:GetPropertyChangedSignal("CameraMinZoomDistance"):Connect(function() -- Line: 158
+        -- upvalues: u6 (copy)
+        u6:OnPlayerCameraPropertyChange();
+    end);
+
+    if u6.maxDistanceChangeConn then
+        u6.maxDistanceChangeConn:Disconnect();
+    end;
+
+    u6.maxDistanceChangeConn = LocalPlayer:GetPropertyChangedSignal("CameraMaxZoomDistance"):Connect(function() -- Line: 163
+        -- upvalues: u6 (copy)
+        u6:OnPlayerCameraPropertyChange();
+    end);
+
+    if u6.playerDevTouchMoveModeChangeConn then
+        u6.playerDevTouchMoveModeChangeConn:Disconnect();
+    end;
+
+    u6.playerDevTouchMoveModeChangeConn = LocalPlayer:GetPropertyChangedSignal("DevTouchMovementMode"):Connect(function() -- Line: 168
+        -- upvalues: u6 (copy)
+        u6:OnDevTouchMovementModeChanged();
+    end);
+    u6:OnDevTouchMovementModeChanged();
+
+    if u6.gameSettingsTouchMoveMoveChangeConn then
+        u6.gameSettingsTouchMoveMoveChangeConn:Disconnect();
+    end;
+
+    u6.gameSettingsTouchMoveMoveChangeConn = UserGameSettings:GetPropertyChangedSignal("TouchMovementMode"):Connect(function() -- Line: 174
+        -- upvalues: u6 (copy)
+        u6:OnGameSettingsTouchMovementModeChanged();
+    end);
+    u6:OnGameSettingsTouchMovementModeChanged();
+    UserGameSettings:SetCameraYInvertVisible();
+    UserGameSettings:SetGamepadCameraSensitivityVisible();
+    u6.hasGameLoaded = game:IsLoaded();
+
+    if not u6.hasGameLoaded then
+        u6.gameLoadedConn = game.Loaded:Connect(function() -- Line: 184
+            -- upvalues: u6 (copy)
+            u6.hasGameLoaded = true;
+            u6.gameLoadedConn:Disconnect();
+            u6.gameLoadedConn = nil;
+        end);
+    end;
+
+    u6:OnPlayerCameraPropertyChange();
+
+    return u6;
+end;
+
+function u5.GetModuleName(p8) -- Line: 196
+    return "BaseCamera";
+end;
+
+function u5.OnCharacterAdded(u9, p10) -- Line: 200
+    -- upvalues: UserInputService (copy), LocalPlayer (copy)
+    u9.resetCameraAngle = u9.resetCameraAngle or u9:GetEnabled();
+    u9.humanoidRootPart = nil;
+
+    if UserInputService.TouchEnabled then
+        u9.PlayerGui = LocalPlayer:WaitForChild("PlayerGui");
+
+        for _, child in ipairs(p10:GetChildren()) do
+            if child:IsA("Tool") then
+                u9.isAToolEquipped = true;
+            end;
+        end;
+
+        p10.ChildAdded:Connect(function(p11) -- Line: 210
+            -- upvalues: u9 (copy)
+            if p11:IsA("Tool") then
+                u9.isAToolEquipped = true;
+            end;
+        end);
+        p10.ChildRemoved:Connect(function(p12) -- Line: 215
+            -- upvalues: u9 (copy)
+            if p12:IsA("Tool") then
+                u9.isAToolEquipped = false;
+            end;
+        end);
+    end;
+end;
+
+function u5.GetHumanoidRootPart(p13) -- Line: 223
+    -- upvalues: LocalPlayer (copy)
+    local v14 = (not p13.humanoidRootPart and LocalPlayer.Character and true or false) and LocalPlayer.Character:FindFirstChildOfClass("Humanoid");
+
+    if v14 then
+        p13.humanoidRootPart = v14.RootPart;
+    end;
+
+    return p13.humanoidRootPart;
+end;
+
+function u5.GetBodyPartToFollow(p15: table, p16: userdata, p17: boolean) -- Line: 235
+    if p16:GetState() == Enum.HumanoidStateType.Dead then
+        local Parent = p16.Parent;
+
+        if Parent and Parent:IsA("Model") then
+            return Parent:FindFirstChild("Head") or p16.RootPart;
+        end;
+    end;
+
+    return p16.RootPart;
+end;
+
+function u5.GetSubjectCFrame(p18) -- Line: 247
+    -- upvalues: UserFlag (copy)
+    local lastSubjectCFrame = p18.lastSubjectCFrame;
+    local workspace_CurrentCamera = workspace.CurrentCamera;
+
+    if workspace_CurrentCamera then
+        workspace_CurrentCamera = workspace_CurrentCamera.CameraSubject;
+    end;
+
+    if not workspace_CurrentCamera then
+        return lastSubjectCFrame;
+    end;
+
+    if workspace_CurrentCamera:IsA("Humanoid") then
+        local v19 = workspace_CurrentCamera:GetState() == Enum.HumanoidStateType.Dead;
+        local CameraOffset = workspace_CurrentCamera.CameraOffset;
+
+        if UserFlag and p18:GetIsMouseLocked() then
+            CameraOffset = Vector3.new();
+        end;
+
+        local RootPart = workspace_CurrentCamera.RootPart;
+
+        if v19 and (workspace_CurrentCamera.Parent and workspace_CurrentCamera.Parent:IsA("Model")) then
+            RootPart = workspace_CurrentCamera.Parent:FindFirstChild("Head") or RootPart;
+        end;
+
+        if RootPart and RootPart:IsA("BasePart") then
+            local v20;
+
+            if workspace_CurrentCamera.RigType == Enum.HumanoidRigType.R15 then
+                if workspace_CurrentCamera.AutomaticScalingEnabled then
+                    v20 = Vector3.new(0, 1.5, 0);
+                    local RootPart2 = workspace_CurrentCamera.RootPart;
+
+                    if RootPart == RootPart2 then
+                        v20 = v20 + Vector3.new(0, (RootPart2.Size.Y - 2) / 2, 0);
+                    end;
+                else
+                    v20 = Vector3.new(0, 2, 0);
+                end;
+            else
+                v20 = Vector3.new(0, 1.5, 0);
+            end;
+
+            lastSubjectCFrame = RootPart.CFrame * CFrame.new((v19 and Vector3.new(0, 0, 0) or v20) + CameraOffset);
+        end;
+    elseif workspace_CurrentCamera:IsA("BasePart") then
+        lastSubjectCFrame = workspace_CurrentCamera.CFrame;
+    elseif workspace_CurrentCamera:IsA("Model") then
+        if workspace_CurrentCamera.PrimaryPart then
+            lastSubjectCFrame = workspace_CurrentCamera:GetPrimaryPartCFrame();
+        else
+            lastSubjectCFrame = CFrame.new();
+        end;
+    end;
+
+    if lastSubjectCFrame then
+        p18.lastSubjectCFrame = lastSubjectCFrame;
+    end;
+
+    return lastSubjectCFrame;
+end;
+
+function u5.GetSubjectVelocity(p21) -- Line: 321
+    local workspace_CurrentCamera = workspace.CurrentCamera;
+
+    if workspace_CurrentCamera then
+        workspace_CurrentCamera = workspace_CurrentCamera.CameraSubject;
+    end;
+
+    if not workspace_CurrentCamera then
+        return Vector3.new(0, 0, 0);
+    end;
+
+    if workspace_CurrentCamera:IsA("BasePart") then
+        return workspace_CurrentCamera.Velocity;
+    end;
+
+    if workspace_CurrentCamera:IsA("Humanoid") then
+        local RootPart = workspace_CurrentCamera.RootPart;
+
+        if RootPart then
+            return RootPart.Velocity;
+        end;
+    else
+        local v22 = workspace_CurrentCamera:IsA("Model") and workspace_CurrentCamera.PrimaryPart;
+
+        if v22 then
+            return v22.Velocity;
+        end;
+    end;
+
+    return Vector3.new(0, 0, 0);
+end;
+
+function u5.GetSubjectRotVelocity(p23) -- Line: 350
+    local workspace_CurrentCamera = workspace.CurrentCamera;
+
+    if workspace_CurrentCamera then
+        workspace_CurrentCamera = workspace_CurrentCamera.CameraSubject;
+    end;
+
+    if not workspace_CurrentCamera then
+        return Vector3.new(0, 0, 0);
+    end;
+
+    if workspace_CurrentCamera:IsA("BasePart") then
+        return workspace_CurrentCamera.RotVelocity;
+    end;
+
+    if workspace_CurrentCamera:IsA("Humanoid") then
+        local RootPart = workspace_CurrentCamera.RootPart;
+
+        if RootPart then
+            return RootPart.RotVelocity;
+        end;
+    else
+        local v24 = workspace_CurrentCamera:IsA("Model") and workspace_CurrentCamera.PrimaryPart;
+
+        if v24 then
+            return v24.RotVelocity;
+        end;
+    end;
+
+    return Vector3.new(0, 0, 0);
+end;
+
+function u5.StepZoom(p25) -- Line: 379
+    -- upvalues: CameraInput (copy), ZoomController (copy)
+    local currentSubjectDistance = p25.currentSubjectDistance;
+    local ZoomDelta = CameraInput.getZoomDelta();
+
+    if math.abs(ZoomDelta) > 0 then
+        local v26;
+
+        if ZoomDelta > 0 then
+            v26 = math.max(currentSubjectDistance + ZoomDelta * (currentSubjectDistance * 0.5 + 1), p25.FIRST_PERSON_DISTANCE_THRESHOLD);
+        else
+            v26 = math.max((currentSubjectDistance + ZoomDelta) / (1 - ZoomDelta * 0.5), 0.5);
+        end;
+
+        p25:SetCameraToSubjectDistance(v26 < p25.FIRST_PERSON_DISTANCE_THRESHOLD and 0.5 or v26);
+    end;
+
+    return ZoomController.GetZoomRadius();
+end;
+
+function u5.GetSubjectPosition(p27) -- Line: 404
+    -- upvalues: UserFlag (copy)
+    local lastSubjectPosition = p27.lastSubjectPosition;
+    local CurrentCamera = game.Workspace.CurrentCamera;
+
+    if CurrentCamera then
+        CurrentCamera = CurrentCamera.CameraSubject;
+    end;
+
+    if not CurrentCamera then
+        return nil;
+    end;
+
+    if CurrentCamera:IsA("Humanoid") then
+        local v28 = CurrentCamera:GetState() == Enum.HumanoidStateType.Dead;
+        local CameraOffset = CurrentCamera.CameraOffset;
+
+        if UserFlag and p27:GetIsMouseLocked() then
+            CameraOffset = Vector3.new();
+        end;
+
+        local RootPart = CurrentCamera.RootPart;
+
+        if v28 and (CurrentCamera.Parent and CurrentCamera.Parent:IsA("Model")) then
+            RootPart = CurrentCamera.Parent:FindFirstChild("Head") or RootPart;
+        end;
+
+        if RootPart and RootPart:IsA("BasePart") then
+            local v29;
+
+            if CurrentCamera.RigType == Enum.HumanoidRigType.R15 then
+                if CurrentCamera.AutomaticScalingEnabled then
+                    v29 = Vector3.new(0, 1.5, 0);
+
+                    if RootPart == CurrentCamera.RootPart then
+                        v29 = v29 + Vector3.new(0, CurrentCamera.RootPart.Size.Y / 2 - 1, 0);
+                    end;
+                else
+                    v29 = Vector3.new(0, 2, 0);
+                end;
+            else
+                v29 = Vector3.new(0, 1.5, 0);
+            end;
+
+            lastSubjectPosition = RootPart.CFrame.p + RootPart.CFrame:vectorToWorldSpace((v28 and Vector3.new(0, 0, 0) or v29) + CameraOffset);
+        end;
+    elseif CurrentCamera:IsA("VehicleSeat") then
+        lastSubjectPosition = CurrentCamera.CFrame.p + CurrentCamera.CFrame:vectorToWorldSpace(Vector3.new(0, 5, 0));
+    elseif CurrentCamera:IsA("SkateboardPlatform") then
+        lastSubjectPosition = CurrentCamera.CFrame.p + Vector3.new(0, 5, 0);
+    elseif CurrentCamera:IsA("BasePart") then
+        lastSubjectPosition = CurrentCamera.CFrame.p;
+    elseif CurrentCamera:IsA("Model") then
+        if CurrentCamera.PrimaryPart then
+            lastSubjectPosition = CurrentCamera:GetPrimaryPartCFrame().p;
+        else
+            lastSubjectPosition = CurrentCamera:GetModelCFrame().p;
+        end;
+    end;
+
+    p27.lastSubject = CurrentCamera;
+    p27.lastSubjectPosition = lastSubjectPosition;
+
+    return lastSubjectPosition;
+end;
+
+function u5.UpdateDefaultSubjectDistance(p30) -- Line: 482
+    -- upvalues: LocalPlayer (copy)
+    if p30.portraitMode then
+        p30.defaultSubjectDistance = math.clamp(25, LocalPlayer.CameraMinZoomDistance, LocalPlayer.CameraMaxZoomDistance);
+
+        return;
+    end;
+
+    p30.defaultSubjectDistance = math.clamp(12.5, LocalPlayer.CameraMinZoomDistance, LocalPlayer.CameraMaxZoomDistance);
+end;
+
+function u5.OnViewportSizeChanged(p31) -- Line: 491
+    -- upvalues: UserInputService (copy)
+    local ViewportSize = game.Workspace.CurrentCamera.ViewportSize;
+    p31.portraitMode = ViewportSize.X < ViewportSize.Y;
+    p31.isSmallTouchScreen = UserInputService.TouchEnabled and (ViewportSize.Y < 500 and true or ViewportSize.X < 700);
+    p31:UpdateDefaultSubjectDistance();
+end;
+
+function u5.OnCurrentCameraChanged(u32) -- Line: 503
+    -- upvalues: UserInputService (copy)
+    if UserInputService.TouchEnabled then
+        if u32.viewportSizeChangedConn then
+            u32.viewportSizeChangedConn:Disconnect();
+            u32.viewportSizeChangedConn = nil;
+        end;
+
+        local CurrentCamera = game.Workspace.CurrentCamera;
+
+        if CurrentCamera then
+            u32:OnViewportSizeChanged();
+            u32.viewportSizeChangedConn = CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function() -- Line: 514
+                -- upvalues: u32 (copy)
+                u32:OnViewportSizeChanged();
+            end);
+        end;
+    end;
+
+    if u32.cameraSubjectChangedConn then
+        u32.cameraSubjectChangedConn:Disconnect();
+        u32.cameraSubjectChangedConn = nil;
+    end;
+
+    local CurrentCamera = game.Workspace.CurrentCamera;
+
+    if CurrentCamera then
+        u32.cameraSubjectChangedConn = CurrentCamera:GetPropertyChangedSignal("CameraSubject"):Connect(function() -- Line: 528
+            -- upvalues: u32 (copy)
+            u32:OnNewCameraSubject();
+        end);
+        u32:OnNewCameraSubject();
+    end;
+end;
+
+function u5.OnDynamicThumbstickEnabled(p33) -- Line: 535
+    -- upvalues: UserInputService (copy)
+    if UserInputService.TouchEnabled then
+        p33.isDynamicThumbstickEnabled = true;
+    end;
+end;
+
+function u5.OnDynamicThumbstickDisabled(p34) -- Line: 541
+    p34.isDynamicThumbstickEnabled = false;
+end;
+
+function u5.OnGameSettingsTouchMovementModeChanged(p35) -- Line: 545
+    -- upvalues: LocalPlayer (copy), UserGameSettings (copy)
+    if LocalPlayer.DevTouchMovementMode == Enum.DevTouchMovementMode.UserChoice then
+        if UserGameSettings.TouchMovementMode == Enum.TouchMovementMode.DynamicThumbstick or UserGameSettings.TouchMovementMode == Enum.TouchMovementMode.Default then
+            p35:OnDynamicThumbstickEnabled();
+
+            return;
+        end;
+
+        p35:OnDynamicThumbstickDisabled();
+    end;
+end;
+
+function u5.OnDevTouchMovementModeChanged(p36) -- Line: 556
+    -- upvalues: LocalPlayer (copy)
+    if LocalPlayer.DevTouchMovementMode == Enum.DevTouchMovementMode.DynamicThumbstick then
+        p36:OnDynamicThumbstickEnabled();
+
+        return;
+    end;
+
+    p36:OnGameSettingsTouchMovementModeChanged();
+end;
+
+function u5.OnPlayerCameraPropertyChange(p37) -- Line: 564
+    p37:SetCameraToSubjectDistance(p37.currentSubjectDistance);
+end;
+
+function u5.InputTranslationToCameraAngleChange(p38, p39, p40) -- Line: 569
+    return p39 * p40;
+end;
+
+function u5.GamepadZoomPress(p41) -- Line: 575
+    -- upvalues: LocalPlayer (copy), u1 (ref)
+    local CameraToSubjectDistance = p41:GetCameraToSubjectDistance();
+    local CameraMaxZoomDistance = LocalPlayer.CameraMaxZoomDistance;
+
+    for i = #p41.gamepadZoomLevels, 1, -1 do
+        local v42 = p41.gamepadZoomLevels[i];
+        local v43;
+
+        if CameraMaxZoomDistance < v42 then
+            v43 = i;
+        else
+            if v42 < LocalPlayer.CameraMinZoomDistance then
+                v42 = LocalPlayer.CameraMinZoomDistance;
+
+                if u1 and CameraMaxZoomDistance == v42 then
+                    break;
+                end;
+            end;
+
+            if not u1 and CameraMaxZoomDistance == v42 then
+                break;
+            end;
+
+            if v42 + (CameraMaxZoomDistance - v42) / 2 < CameraToSubjectDistance then
+                p41:SetCameraToSubjectDistance(v42);
+
+                return;
+            end;
+
+            CameraMaxZoomDistance = v42;
+            v43 = i;
+        end;
+    end;
+
+    p41:SetCameraToSubjectDistance(p41.gamepadZoomLevels[#p41.gamepadZoomLevels]);
+end;
+
+function u5.Enable(p44: table, p45: boolean) -- Line: 620
+    if p44.enabled ~= p45 then
+        p44.enabled = p45;
+        p44:OnEnabledChanged();
+    end;
+end;
+
+function u5.OnEnabledChanged(u46) -- Line: 628
+    -- upvalues: CameraInput (copy), LocalPlayer (copy)
+    if not u46.enabled then
+        CameraInput.setInputEnabled(false);
+
+        if u46.gamepadZoomPressConnection then
+            u46.gamepadZoomPressConnection:Disconnect();
+            u46.gamepadZoomPressConnection = nil;
+        end;
+
+        u46:Cleanup();
+
+        return;
+    end;
+
+    CameraInput.setInputEnabled(true);
+    u46.gamepadZoomPressConnection = CameraInput.gamepadZoomPress:Connect(function() -- Line: 632
+        -- upvalues: u46 (copy)
+        u46:GamepadZoomPress();
+    end);
+
+    if LocalPlayer.CameraMode == Enum.CameraMode.LockFirstPerson then
+        u46.currentSubjectDistance = 0.5;
+
+        if not u46.inFirstPerson then
+            u46:EnterFirstPerson();
+        end;
+    end;
+
+    if u46.cameraChangedConn then
+        u46.cameraChangedConn:Disconnect();
+        u46.cameraChangedConn = nil;
+    end;
+
+    u46.cameraChangedConn = workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function() -- Line: 644
+        -- upvalues: u46 (copy)
+        u46:OnCurrentCameraChanged();
+    end);
+    u46:OnCurrentCameraChanged();
+end;
+
+function u5.GetEnabled(p47) -- Line: 660
+    return p47.enabled;
+end;
+
+function u5.Cleanup(p48) -- Line: 664
+    -- upvalues: CameraUtils (copy)
+    if p48.subjectStateChangedConn then
+        p48.subjectStateChangedConn:Disconnect();
+        p48.subjectStateChangedConn = nil;
+    end;
+
+    if p48.viewportSizeChangedConn then
+        p48.viewportSizeChangedConn:Disconnect();
+        p48.viewportSizeChangedConn = nil;
+    end;
+
+    if p48.cameraChangedConn then
+        p48.cameraChangedConn:Disconnect();
+        p48.cameraChangedConn = nil;
+    end;
+
+    p48.lastCameraTransform = nil;
+    p48.lastSubjectCFrame = nil;
+    CameraUtils.restoreMouseBehavior();
+end;
+
+function u5.UpdateMouseBehavior(p49) -- Line: 685
+    -- upvalues: UserGameSettings (copy), CameraUI (copy), CameraInput (copy), CameraToggleStateController (copy), CameraUtils (copy)
+    if p49.isCameraToggle and UserGameSettings.ComputerMovementMode == Enum.ComputerMovementMode.ClickToMove == false then
+        CameraUI.setCameraModeToastEnabled(true);
+        CameraInput.enableCameraToggleInput();
+        CameraToggleStateController(p49.inFirstPerson);
+
+        return;
+    end;
+
+    CameraUI.setCameraModeToastEnabled(false);
+    CameraInput.disableCameraToggleInput();
+
+    if p49.inFirstPerson or p49.inMouseLockedMode then
+        CameraUtils.setRotationTypeOverride(Enum.RotationType.CameraRelative);
+        CameraUtils.setMouseBehaviorOverride(Enum.MouseBehavior.LockCenter);
+
+        return;
+    end;
+
+    CameraUtils.restoreRotationType();
+
+    if CameraInput.getRotationActivated() then
+        CameraUtils.setMouseBehaviorOverride(Enum.MouseBehavior.LockCurrentPosition);
+
+        return;
+    end;
+
+    CameraUtils.restoreMouseBehavior();
+end;
+
+function u5.UpdateForDistancePropertyChange(p50) -- Line: 713
+    p50:SetCameraToSubjectDistance(p50.currentSubjectDistance);
+end;
+
+function u5.SetCameraToSubjectDistance(p51: table, p52: number) -- Line: 719
+    -- upvalues: LocalPlayer (copy), ZoomController (copy)
+    local currentSubjectDistance = p51.currentSubjectDistance;
+
+    if LocalPlayer.CameraMode == Enum.CameraMode.LockFirstPerson then
+        p51.currentSubjectDistance = 0.5;
+
+        if not p51.inFirstPerson then
+            p51:EnterFirstPerson();
+        end;
+    else
+        local math_clamp_ret = math.clamp(p52, LocalPlayer.CameraMinZoomDistance, LocalPlayer.CameraMaxZoomDistance);
+
+        if math_clamp_ret < 1 then
+            p51.currentSubjectDistance = 0.5;
+
+            if not p51.inFirstPerson then
+                p51:EnterFirstPerson();
+            end;
+        else
+            p51.currentSubjectDistance = math_clamp_ret;
+
+            if p51.inFirstPerson then
+                p51:LeaveFirstPerson();
+            end;
+        end;
+    end;
+
+    ZoomController.SetZoomParameters(p51.currentSubjectDistance, (math.sign(p52 - currentSubjectDistance)));
+
+    return p51.currentSubjectDistance;
+end;
+
+function u5.SetCameraType(p53, p54) -- Line: 753
+    p53.cameraType = p54;
+end;
+
+function u5.GetCameraType(p55) -- Line: 758
+    return p55.cameraType;
+end;
+
+function u5.SetCameraMovementMode(p56, p57) -- Line: 763
+    p56.cameraMovementMode = p57;
+end;
+
+function u5.GetCameraMovementMode(p58) -- Line: 767
+    return p58.cameraMovementMode;
+end;
+
+function u5.SetIsMouseLocked(p59: table, p60: boolean) -- Line: 771
+    p59.inMouseLockedMode = p60;
+    p59:UpdateMouseBehavior();
+end;
+
+function u5.GetIsMouseLocked(p61) -- Line: 779
+    return p61.inMouseLockedMode;
+end;
+
+function u5.SetMouseLockOffset(p62, p63) -- Line: 783
+    p62.mouseLockOffset = p63;
+end;
+
+function u5.GetMouseLockOffset(p64) -- Line: 787
+    return p64.mouseLockOffset;
+end;
+
+function u5.InFirstPerson(p65) -- Line: 791
+    return p65.inFirstPerson;
+end;
+
+function u5.EnterFirstPerson(p66) -- Line: 795
+    -- upvalues: u3 (ref)
+    p66.inFirstPerson = true;
+    p66:UpdateMouseBehavior();
+
+    if u3 then
+        u3:dispatch({
+            type = "FIRST_PERSON_CLIENT_IS_IN_CHANGE",
+            payload = true
+        });
+    end;
+end;
+
+function u5.LeaveFirstPerson(p67) -- Line: 809
+    -- upvalues: u3 (ref)
+    p67.inFirstPerson = false;
+    p67:UpdateMouseBehavior();
+
+    if u3 then
+        u3:dispatch({
+            type = "FIRST_PERSON_CLIENT_IS_IN_CHANGE",
+            payload = false
+        });
+    end;
+end;
+
+function u5.GetCameraToSubjectDistance(p68) -- Line: 824
+    return p68.currentSubjectDistance;
+end;
+
+function u5.GetMeasuredDistanceToFocus(p69) -- Line: 831
+    local CurrentCamera = game.Workspace.CurrentCamera;
+
+    if CurrentCamera then
+        return (CurrentCamera.CoordinateFrame.p - CurrentCamera.Focus.p).magnitude;
+    end;
+
+    return nil;
+end;
+
+function u5.GetCameraLookVector(p70) -- Line: 839
+    return game.Workspace.CurrentCamera and game.Workspace.CurrentCamera.CFrame.LookVector or Vector3.new(0, 0, 1);
+end;
+
+function u5.CalculateNewLookCFrameFromArg(p71: table, p72: vector?, p73) -- Line: 843
+    local v74 = p72 or p71:GetCameraLookVector();
+    local math_asin_ret = math.asin(v74.Y);
+    local math_clamp_ret = math.clamp(p73.Y, math_asin_ret + -1.3962634015954636, math_asin_ret + 1.3962634015954636);
+    local Vector2_new_ret = Vector2.new(p73.X, math_clamp_ret);
+    local CFrame_new_ret = CFrame.new(Vector3.new(0, 0, 0), v74);
+
+    return CFrame.Angles(0, -Vector2_new_ret.X, 0) * CFrame_new_ret * CFrame.Angles(-Vector2_new_ret.Y, 0, 0);
+end;
+
+function u5.CalculateNewLookVectorFromArg(p75: table, p76: vector?, p77) -- Line: 853
+    return p75:CalculateNewLookCFrameFromArg(p76, p77).LookVector;
+end;
+
+function u5.CalculateNewLookVectorVRFromArg(p78: table, p79) -- Line: 858
+    local unit = ((p78:GetSubjectPosition() - game.Workspace.CurrentCamera.CFrame.p) * Vector3.new(1, 0, 1)).unit;
+    local Vector2_new_ret = Vector2.new(p79.X, 0);
+    local CFrame_new_ret = CFrame.new(Vector3.new(0, 0, 0), unit);
+
+    return ((CFrame.Angles(0, -Vector2_new_ret.X, 0) * CFrame_new_ret * CFrame.Angles(-Vector2_new_ret.Y, 0, 0)).LookVector * Vector3.new(1, 0, 1)).unit;
+end;
+
+function u5.GetHumanoid(p80) -- Line: 868
+    -- upvalues: LocalPlayer (copy)
+    local v81 = LocalPlayer and LocalPlayer.Character;
+
+    if not v81 then
+        return nil;
+    end;
+
+    local v82 = p80.humanoidCache[LocalPlayer];
+
+    if v82 and v82.Parent == v81 then
+        return v82;
+    end;
+
+    p80.humanoidCache[LocalPlayer] = nil;
+    local v83 = v81:FindFirstChildOfClass("Humanoid");
+
+    if v83 then
+        p80.humanoidCache[LocalPlayer] = v83;
+    end;
+
+    return v83;
+end;
+
+function u5.GetHumanoidPartToFollow(p84: table, p85: userdata, p86: any) -- Line: 886
+    if p86 ~= Enum.HumanoidStateType.Dead then
+        return p85.Torso;
+    end;
+
+    local Parent = p85.Parent;
+
+    if Parent then
+        return Parent:FindFirstChild("Head") or p85.Torso;
+    end;
+
+    return p85.Torso;
+end;
+
+function u5.OnNewCameraSubject(p87) -- Line: 900
+    if p87.subjectStateChangedConn then
+        p87.subjectStateChangedConn:Disconnect();
+        p87.subjectStateChangedConn = nil;
+    end;
+end;
+
+function u5.IsInFirstPerson(p88) -- Line: 907
+    return p88.inFirstPerson;
+end;
+
+function u5.Update(p89, p90) -- Line: 911
+    -- upvalues: u2 (copy)
+    u2:Error("BaseCamera:Update() This is a virtual function that should never be getting called.");
+end;
+
+function u5.GetCameraHeight(p91) -- Line: 915
+    -- upvalues: VRService (copy)
+    return (not VRService.VREnabled or p91.inFirstPerson) and 0 or 0.25881904510252074 * p91.currentSubjectDistance;
+end;
+
+return u5;

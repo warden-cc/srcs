@@ -1,0 +1,60 @@
+--[[
+	NOMBRE: BaseCharacterController
+	RUTA:   StarterPlayer.StarterPlayerScripts.PlayerModule.ControlModule.BaseCharacterController
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:35
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CommonUtils = script.Parent.Parent:WaitForChild("CommonUtils");
+local FlagUtil = require(CommonUtils:WaitForChild("FlagUtil"));
+local ConnectionUtil = require(CommonUtils:WaitForChild("ConnectionUtil"));
+local Logger = require(game.ReplicatedStorage.Shared.Source.Log.Logger);
+local UserFlag = FlagUtil.getUserFlag("UserUpdateInputConnections");
+local Vector3_new_ret = Vector3.new();
+local u1 = {};
+u1.__index = u1;
+local u2 = Logger.new(script.Name);
+
+function u1.new() -- Line: 41
+    -- upvalues: u1 (copy), Vector3_new_ret (copy), UserFlag (copy), ConnectionUtil (copy)
+    local v3 = setmetatable({}, u1);
+    v3.enabled = false;
+    v3.moveVector = Vector3_new_ret;
+    v3.moveVectorIsCameraRelative = true;
+    v3.isJumping = false;
+
+    if UserFlag then
+        v3._connections = ConnectionUtil.new();
+    end;
+
+    return v3;
+end;
+
+function u1.OnRenderStepped(p4: table, p5: number) -- Line: 55
+    -- upvalues: UserFlag (copy)
+    assert(not UserFlag);
+end;
+
+function u1.GetMoveVector(p6) -- Line: 60
+    return p6.moveVector;
+end;
+
+function u1.IsMoveVectorCameraRelative(p7) -- Line: 64
+    return p7.moveVectorIsCameraRelative;
+end;
+
+function u1.GetIsJumping(p8) -- Line: 68
+    return p8.isJumping;
+end;
+
+function u1.Enable(p9: table, p10: boolean) -- Line: 74
+    -- upvalues: u2 (copy)
+    u2:Error("BaseCharacterController:Enable must be overridden in derived classes and should not be called.");
+
+    return false;
+end;
+
+return u1;

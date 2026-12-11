@@ -1,0 +1,13 @@
+--[[
+	NOMBRE: BanType
+	RUTA:   ReplicatedStorage.CmdrClient.Types.BanType
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function(p1) -- Line: 1
+    p1:RegisterType("banType", p1.Cmdr.Util.MakeEnumType("BanType", { "temporary", "permanent" }));
+end;

@@ -1,0 +1,367 @@
+--[[
+	NOMBRE: BackpackHotbarComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackHotbarComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local UserInputService = game:GetService("UserInputService");
+local LocalPlayer = game.Players.LocalPlayer;
+local ControlsHandler = require(ReplicatedStorage.Shared.Source.Controls.ControlsHandler);
+local RebindableKeybinds = require(ReplicatedStorage.Shared.Source.Keybinds.RebindableKeybinds);
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local BackpackItemComponentClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackItemComponentClient);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local UIColors = require(game.ReplicatedStorage.Shared.Source.UI.UIColors);
+local UIImages = require(game.ReplicatedStorage.Shared.Source.UI.UIImages);
+local NotificationBubbleComponentClient = require(game.ReplicatedStorage.Client.Source.NotificationBubble.NotificationBubbleComponentClient);
+local BackpackConstantsClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient);
+local XboxKeybinds = require(game.ReplicatedStorage.Shared.Source.Keybinds.XboxKeybinds);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local ToolHandlerClient = require(game.ReplicatedStorage.Client.Source.Tool.ToolHandlerClient);
+local ItemGroups = require(game.ReplicatedStorage.Shared.Source.Item.ItemGroups);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local InputComponentClient = require(game.ReplicatedStorage.Client.Source.Input.ReusableComponents.InputComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+
+local function getIsSteppable(p2) -- Line: 34
+    local v3;
+
+    if p2 == nil then
+        v3 = false;
+    else
+        v3 = p2:GetState("RechargeCharges") ~= 0;
+    end;
+
+    return v3;
+end;
+
+local function stepHotbar(p4: number) -- Line: 39
+    -- upvalues: RoduxStore (copy), BackpackConstantsClient (copy), LocalPlayer (copy), ToolHandlerClient (copy)
+    local State = RoduxStore.store:getState();
+    local storage = State.backpackClient.storage;
+    local equipped = State.tool.equipped;
+    local v5 = nil;
+
+    if equipped then
+        for i, v in pairs(storage) do
+            if v == equipped then
+                v5 = i;
+            end;
+        end;
+    end;
+
+    local v6 = v5 or (p4 >= 0 and 0 or BackpackConstantsClient.MAX_HOTBAR_SLOTS + 1);
+    local v7 = false;
+
+    for i = 1, BackpackConstantsClient.MAX_HOTBAR_SLOTS do
+        v6 = v6 + p4;
+
+        if v6 < 1 or BackpackConstantsClient.MAX_HOTBAR_SLOTS < v6 then
+            break;
+        end;
+
+        local v8 = storage[v6];
+        local v9;
+
+        if v8 == nil then
+            v9 = false;
+        else
+            v9 = v8:GetState("RechargeCharges") ~= 0;
+        end;
+
+        if v9 then
+            v7 = true;
+            break;
+        end;
+
+        local _ = i;
+    end;
+
+    if not LocalPlayer.Character then
+        return;
+    end;
+
+    if v7 then
+        ToolHandlerClient.equipTool(storage[v6]);
+
+        return;
+    end;
+
+    ToolHandlerClient.unequipTools();
+end;
+
+local function getIsSkillGamepadKeyCode(p10) -- Line: 83
+    -- upvalues: ItemGroups (copy), ControlsHandler (copy)
+    for _, v in ItemGroups.individualTypeConfigs do
+        if v.thingType == "skill" and p10 == ControlsHandler.getGamepadKeybind(v.rebindableKeybind) then
+            return true;
+        end;
+    end;
+
+    return false;
+end;
+
+function v1.didMount(p11) -- Line: 93
+    -- upvalues: Maid (copy), UserInputService (copy), ControlsHandler (copy), RebindableKeybinds (copy), RoduxStore (copy), XboxKeybinds (copy), stepHotbar (copy), getIsSkillGamepadKeyCode (copy)
+    local v12 = Maid.new();
+    p11._maid = v12;
+    v12:GiveTask(UserInputService.InputBegan:Connect(function(u13, p14) -- Line: 97
+        -- upvalues: ControlsHandler (ref), RebindableKeybinds (ref), RoduxStore (ref), XboxKeybinds (ref), stepHotbar (ref), Maid (ref), UserInputService (ref), getIsSkillGamepadKeyCode (ref)
+        if p14 then
+            return;
+        end;
+
+        if u13.KeyCode == ControlsHandler.getPcKeybind(RebindableKeybinds.toggleBackpackStorage) then
+            RoduxStore.store:dispatch({
+                type = "BACKPACK_CLIENT_IS_STORAGE_OPEN_CHANGE",
+                payload = not RoduxStore.store:getState().backpackClient.isStorageOpen
+            });
+
+            return;
+        end;
+
+        if u13.KeyCode == XboxKeybinds.leftBackpackHotbar then
+            if RoduxStore.store:getState().backpackClient.enabledFromCount then
+                stepHotbar(-1);
+            end;
+        elseif u13.KeyCode == XboxKeybinds.rightBackpackHotbar then
+            if not RoduxStore.store:getState().backpackClient.enabledFromCount then
+                return;
+            end;
+
+            local u15 = Maid.new();
+            local u16 = true;
+            local os_clock_ret = os.clock();
+            u15:GiveTask(UserInputService.InputEnded:Connect(function(p17) -- Line: 121
+                -- upvalues: u13 (copy), u15 (copy)
+                if p17 == u13 then
+                    u15:Destroy();
+                end;
+            end));
+            u15:GiveTask(RoduxStore.store:listenToKey("skillsClient", function(p18) -- Line: 127
+                return p18.skillsClient.skillUsingInfo;
+            end, function() -- Line: 129
+                -- upvalues: u16 (ref), u15 (copy)
+                u16 = false;
+                u15:Destroy();
+            end));
+            u15:GiveTask(UserInputService.InputBegan:Connect(function(p19) -- Line: 135
+                -- upvalues: getIsSkillGamepadKeyCode (ref), u16 (ref), u15 (copy)
+                if getIsSkillGamepadKeyCode(p19.KeyCode) then
+                    u16 = false;
+                    u15:Destroy();
+                end;
+            end));
+            u15:GiveTask(function() -- Line: 143
+                -- upvalues: u16 (ref), os_clock_ret (copy), stepHotbar (ref)
+                if u16 and os.clock() - os_clock_ret < 0.5 then
+                    stepHotbar(1);
+                end;
+            end);
+        end;
+    end));
+end;
+
+function v1.willUnmount(p20) -- Line: 152
+    p20._maid:Destroy();
+end;
+
+local u24 = RoactRodux.connect({ "backpackClient" }, function(p21) -- Line: 156
+    local v22 = 0;
+
+    for i in pairs(p21.backpackClient.storage) do
+        if p21.backpackClient.numHotbarSlots < i then
+            v22 = v22 + 1;
+        end;
+    end;
+
+    return {
+        numOfStorageItems = v22
+    };
+end)(function(p23) -- Line: 168
+    -- upvalues: Roact (copy), NotificationBubbleComponentClient (copy)
+    return Roact.createElement(NotificationBubbleComponentClient, {
+        fontSize = 14,
+        notifAmt = p23.numOfStorageItems
+    });
+end);
+local u27 = RoactRodux.connect({ "backpackClient" }, function(p25) -- Line: 177
+    return {
+        isStorageOpen = p25.backpackClient.isStorageOpen
+    };
+end)(function(p26) -- Line: 181
+    -- upvalues: Roact (copy), ButtonComponentClient (copy), RoduxStore (copy), UIColors (copy), UIImages (copy), u24 (copy)
+    local isStorageOpen = p26.isStorageOpen;
+
+    return Roact.createElement(ButtonComponentClient, {
+        text = "",
+        backgroundTransparency = 0.5,
+        layoutOrder = 999,
+
+        onClick = function() -- Line: 185, Name: onClick
+            -- upvalues: RoduxStore (ref), isStorageOpen (copy)
+            RoduxStore.store:dispatch({
+                type = "BACKPACK_CLIENT_IS_STORAGE_OPEN_CHANGE",
+                payload = not isStorageOpen
+            });
+        end,
+
+        includeStroke = isStorageOpen,
+        strokeColor = UIColors.blue50,
+        color = Color3.fromRGB(35, 35, 35),
+        size = UDim2.new(0, 30, 0, 30)
+    }, {
+        Icon = Roact.createElement("ImageLabel", {
+            BackgroundTransparency = 1,
+            Image = UIImages.BACKPACK,
+            ImageColor3 = isStorageOpen and UIColors.blue50 or Color3.fromRGB(255, 255, 255),
+            Size = UDim2.new(0.75, 0, 0.75, 0),
+            Position = UDim2.new(0.5, 0, 0.5, 0),
+            AnchorPoint = Vector2.new(0.5, 0.5)
+        }, {
+            NotificationBubble = Roact.createElement(u24)
+        })
+    });
+end);
+local u30 = RoactRodux.connect({ "backpackClient", "tool" }, function(p28, p29) -- Line: 218
+    local tool = p29.tool;
+    local toolIdx = p29.toolIdx;
+
+    return (p28.backpackClient.isStorageOpen or p28.backpackClient.storage[toolIdx] ~= nil) and {
+        shouldRender = true,
+        idx = toolIdx,
+        isEquipped = tool and p28.tool.equipped == tool and true or false,
+        isBeingDragged = toolIdx == p28.backpackClient.idxDragging
+    } or {
+        shouldRender = false
+    };
+end, function() -- Line: 239
+    return {
+        size = UDim2.new(1, 0, 1, 0),
+        sizeConstraint = Enum.SizeConstraint.RelativeYY
+    };
+end)(BackpackItemComponentClient);
+local u33 = RoactRodux.connect({ "platformClient" }, function(p31) -- Line: 247
+    return {
+        isGamepad = p31.platformClient.inputMode == "gamepad"
+    };
+end)(function(p32) -- Line: 251
+    -- upvalues: Roact (copy), InputComponentClient (copy)
+    if p32.isGamepad then
+        return Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 30, 1, 0),
+            LayoutOrder = p32.layoutOrder
+        }, {
+            Icon = Roact.createElement(InputComponentClient, {
+                input = p32.keyCode,
+                size = UDim2.new(1, 0, 0, 30),
+                position = UDim2.new(0.5, 0, 0.5, 0),
+                anchorPoint = Vector2.new(0.5, 0.5)
+            })
+        });
+    end;
+
+    return nil;
+end);
+local u39 = RoactRodux.connect({ "killStreak" }, function(p34, p35) -- Line: 270
+    return {
+        count = p34.killStreak[p35.numIdx or "count"]
+    };
+end)(function(p36) -- Line: 276
+    -- upvalues: Roact (copy), TextComponentClient (copy), NumberUtil (copy)
+    local v37 = p36.layoutOrder or 1;
+    local v38 = p36.numIdx ~= nil;
+
+    return Roact.createElement(TextComponentClient, {
+        fontSize = 18,
+        textStrokeTransparency = 0.5,
+        text = `{v38 and "(" or ""}{NumberUtil.truncateNumber(p36.count)}{v38 and ")" or ""}`,
+        size = UDim2.new(1, 0, 0, 18),
+        textXAlignment = Enum.TextXAlignment.Right,
+        textYAlignment = Enum.TextYAlignment.Top,
+        layoutOrder = v37
+    });
+end);
+
+function v1.render(p40) -- Line: 294
+    -- upvalues: Roact (copy), UIConstants (copy), u39 (copy), TextComponentClient (copy), u27 (copy), u33 (copy), XboxKeybinds (copy), u30 (copy)
+    local props = p40.props;
+
+    if props.shouldRender then
+        local storage = props.storage;
+        local numHotbarSlots = props.numHotbarSlots;
+        local layoutOrder = props.layoutOrder;
+        local v41 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_XS),
+                VerticalAlignment = Enum.VerticalAlignment.Bottom,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            KillStreakTextFrame = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                LayoutOrder = -1000,
+                Size = UDim2.new(0, 0, 1, 0)
+            }, {
+                ListLayout = Roact.createElement("UIListLayout", {
+                    Padding = UDim.new(0, 0),
+                    VerticalAlignment = Enum.VerticalAlignment.Top,
+                    HorizontalAlignment = Enum.HorizontalAlignment.Right,
+                    FillDirection = Enum.FillDirection.Vertical,
+                    SortOrder = Enum.SortOrder.LayoutOrder
+                }),
+                NumberText = Roact.createElement(u39),
+                RewardsNumberText = Roact.createElement(u39, {
+                    numIdx = "countForRewards",
+                    layoutOrder = 2
+                }),
+                NoticeText = Roact.createElement(TextComponentClient, {
+                    text = "KS",
+                    fontSize = 12,
+                    textStrokeTransparency = 0.5,
+                    layoutOrder = 3,
+                    size = UDim2.new(1, 0, 0, 12),
+                    textXAlignment = Enum.TextXAlignment.Right,
+                    textYAlignment = Enum.TextYAlignment.Top
+                })
+            }),
+            OpenStorageButton = Roact.createElement(u27),
+            PreviousBumperHint = Roact.createElement(u33, {
+                layoutOrder = -500,
+                keyCode = XboxKeybinds.leftBackpackHotbar
+            }),
+            NextBumperHint = Roact.createElement(u33, {
+                layoutOrder = 500,
+                keyCode = XboxKeybinds.rightBackpackHotbar
+            })
+        };
+
+        for i = 1, numHotbarSlots do
+            local v42 = storage[i];
+            v41[tostring(i)] = Roact.createElement(u30, {
+                toolIdx = i,
+                tool = v42
+            });
+            local _ = i;
+        end;
+
+        return Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 1, 0),
+            LayoutOrder = layoutOrder
+        }, v41);
+    end;
+end;
+
+return v1;

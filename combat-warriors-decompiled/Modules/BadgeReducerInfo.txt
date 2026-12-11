@@ -1,0 +1,72 @@
+--[[
+	NOMBRE: BadgeReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Badge.BadgeReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local DefaultData = require(game.ReplicatedStorage.Shared.Source.Data.DefaultData);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer(DefaultData.badge, {
+        BADGE_QUEUE_ADD = function(p1, p2) -- Line: 8
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            local v4 = TableUtil.shallowCopyTable(v3.queue);
+            v3.queue = v4;
+            table.insert(v4, p2.payload);
+
+            return v3;
+        end,
+
+        BADGE_QUEUE_REMOVE = function(p5, p6) -- Line: 18
+            -- upvalues: TableUtil (copy)
+            local v7 = TableUtil.shallowCopyTable(p5);
+            local v8 = TableUtil.shallowCopyTable(v7.queue);
+            v7.queue = v8;
+            local table_remove_ret = table.remove(v8, p6.payload);
+
+            if table_remove_ret then
+                local v9 = TableUtil.shallowCopyTable(v7.queueAttemptCounts);
+                v7.queueAttemptCounts = v9;
+                v9[tostring(table_remove_ret)] = nil;
+            end;
+
+            return v7;
+        end,
+
+        BADGE_QUEUE_ATTEMPT_COUNTS_ADD = function(p10, p11) -- Line: 38
+            -- upvalues: TableUtil (copy)
+            local v12 = TableUtil.shallowCopyTable(p10);
+            local v13 = TableUtil.shallowCopyTable(v12.queueAttemptCounts);
+            v12.queueAttemptCounts = v13;
+            local v14 = tostring(p11.payload);
+
+            if v13[v14] then
+                v13[v14] = v13[v14] + 1;
+
+                return v12;
+            end;
+
+            v13[v14] = 1;
+
+            return v12;
+        end,
+
+        BADGE_AWARDED_ADD = function(p15, p16) -- Line: 55
+            -- upvalues: TableUtil (copy)
+            local v17 = TableUtil.shallowCopyTable(p15);
+            local v18 = TableUtil.shallowCopyTable(v17.awarded);
+            v17.awarded = v18;
+            v18[tostring(p16.payload)] = true;
+
+            return v17;
+        end
+    }),
+    key = "badge"
+};

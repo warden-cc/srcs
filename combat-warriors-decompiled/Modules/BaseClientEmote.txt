@@ -1,0 +1,252 @@
+--[[
+	NOMBRE: BaseClientEmote
+	RUTA:   ReplicatedStorage.Client.Source.Emote.EmoteImpls.BaseClientEmote
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:45
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CollectionService = game:GetService("CollectionService");
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local SmoothCameraHandlerClient = require(ReplicatedStorage.Client.Source.Camera.SmoothCameraHandlerClient);
+local CoreGuiHandlerClient = require(ReplicatedStorage.Client.Source.CoreGui.CoreGuiHandlerClient);
+local EmoteUtilClient = require(ReplicatedStorage.Client.Source.Emote.EmoteUtilClient);
+local StateHandlerClient = require(ReplicatedStorage.Client.Source.State.StateHandlerClient);
+local VFXClient = require(ReplicatedStorage.Client.Source.VFX.VFXClient);
+local Charm = require(ReplicatedStorage.Packages.Charm);
+local CharacterConstants = require(ReplicatedStorage.Shared.Source.Character.CharacterConstants);
+local BaseEmote = require(ReplicatedStorage.Shared.Source.Emote.BaseEmote);
+require(ReplicatedStorage.Shared.Source.Emote.EmoteSessionState);
+local PartUtil = require(ReplicatedStorage.Shared.Source.Part.PartUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Network = require(ReplicatedStorage.Shared.Vendor.Network);
+local u1 = setmetatable({}, {
+    __index = BaseEmote
+});
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 29
+    -- upvalues: BaseEmote (copy), u1 (copy)
+    local v3 = BaseEmote.new(p2);
+
+    return setmetatable(v3, u1);
+end;
+
+function u1.handleMultiplayerEmote(p4: any, p5: userdata, u6: any) -- Line: 35
+    -- upvalues: StateHandlerClient (copy), Maid (copy), Network (copy), CollectionService (copy), CharacterConstants (copy), PartUtil (copy), RunService (copy), VFXClient (copy), Players (copy), SmoothCameraHandlerClient (copy)
+    local SessionStore = StateHandlerClient.getSessionStore(p5);
+    local Character = p5.Character;
+
+    if not Character then
+        return;
+    end;
+
+    local Head = Character:FindFirstChild("Head");
+    local u7 = Character:FindFirstChildWhichIsA("Humanoid");
+
+    if u7 then
+        local u8 = Maid.new();
+        local u9 = {
+            player = p5,
+            sourcePlayer = p4.sourcePlayer
+        };
+
+        local function startAnimation() -- Line: 55
+            -- upvalues: u7 (copy), u6 (copy), u8 (copy), Network (ref), SessionStore (copy), Character (copy), CollectionService (ref), CharacterConstants (ref), PartUtil (ref), RunService (ref), VFXClient (ref), u9 (copy)
+            local u10 = false;
+            local u11 = u7.Animator:LoadAnimation(u6.animation);
+            u11.Priority = Enum.AnimationPriority.Action2;
+            u11:Play();
+            u8:GiveTask(u11.Stopped:Connect(function() -- Line: 62
+                -- upvalues: u11 (copy), u10 (ref), Network (ref)
+                if u11.TimePosition >= u11.Length - 0.1 then
+                    u10 = true;
+                end;
+
+                Network:FireServer("StopMultiplayerEmote");
+            end));
+            u8:GiveTask(function() -- Line: 70
+                -- upvalues: SessionStore (ref), u6 (ref), Character (ref), CollectionService (ref), CharacterConstants (ref), PartUtil (ref), u11 (copy), RunService (ref)
+                task.defer(function() -- Line: 72
+                    -- upvalues: SessionStore (ref), u6 (ref), Character (ref), CollectionService (ref), CharacterConstants (ref), PartUtil (ref), u11 (ref), RunService (ref)
+                    if SessionStore.emote.activeMultiplayerEmote() ~= nil or u6.teleportToEndPosition == false then
+                        u11:Stop();
+                        u11:Destroy();
+
+                        return;
+                    end;
+
+                    local CFrame2 = Character.Torso.CFrame;
+                    local _, v12, v13 = CFrame2:ToOrientation();
+                    local v14 = CFrame.fromOrientation(0, v12, v13) + CFrame2.Position;
+                    local Tagged = CollectionService:GetTagged("RANGED_CASTER_IGNORE_LIST");
+
+                    for _, v in CharacterConstants.CHARACTER_FOLDERS do
+                        table.insert(Tagged, v);
+                    end;
+
+                    local OverlapParams_new_ret = OverlapParams.new();
+                    OverlapParams_new_ret.RespectCanCollide = true;
+                    OverlapParams_new_ret.CollisionGroup = "charactersNoCollide";
+                    OverlapParams_new_ret.ExcludeInstances = Tagged;
+                    OverlapParams_new_ret.MaxParts = 1;
+
+                    if #PartUtil.getPartsInDefaultPart(v14, Vector3.new(0, 0, 0), OverlapParams_new_ret) >= 1 then
+                        v14 = u6.rootCFrame;
+                    else
+                        local RaycastParams_new_ret = RaycastParams.new();
+                        RaycastParams_new_ret.RespectCanCollide = true;
+                        RaycastParams_new_ret.CollisionGroup = "charactersNoCollide";
+                        RaycastParams_new_ret.ExcludeInstances = Tagged;
+                        RaycastParams_new_ret.IgnoreWater = true;
+
+                        if workspace:Raycast(v14.Position, u6.rootCFrame.Position - v14.Position, RaycastParams_new_ret) then
+                            v14 = u6.rootCFrame;
+                        end;
+                    end;
+
+                    if Character.HumanoidRootPart.CFrame ~= u6.rootCFrame then
+                        v14 = Character.HumanoidRootPart.CFrame;
+                    end;
+
+                    u11:Play(0, 0);
+                    u11:Stop(0);
+                    u11:Destroy();
+
+                    for i = 1, 5 do
+                        Character.HumanoidRootPart.CFrame = v14;
+                        RunService.RenderStepped:Wait();
+                        local _ = i;
+                    end;
+                end);
+            end);
+
+            if u6.vfxName then
+                if u6.introAnimation == nil or u6.vfxStartDuringIntro ~= true then
+                    VFXClient.runEffect(u6.vfxName, { u9 }, "start");
+                    u8:GiveTask(function() -- Line: 131
+                        -- upvalues: VFXClient (ref), u6 (ref), u9 (ref), u10 (ref)
+                        VFXClient.runEffect(u6.vfxName, { u9, not u10 }, "destroy");
+                    end);
+                end;
+
+                if u6.vfxEvents then
+                    for _, v in u6.vfxEvents do
+                        u8:GiveTask(u11:GetMarkerReachedSignal(v):Connect(function() -- Line: 138
+                            -- upvalues: VFXClient (ref), u6 (ref), u9 (ref), v (copy)
+                            VFXClient.runEffect(u6.vfxName, { u9 }, v);
+                        end));
+                    end;
+                end;
+            end;
+        end;
+
+        Character:PivotTo(u6.rootCFrame);
+
+        if u6.introAnimation then
+            local u15 = u7.Animator:LoadAnimation(u6.introAnimation);
+            u15.Priority = Enum.AnimationPriority.Action2;
+            u15:Play();
+            u8:GiveTask(function() -- Line: 153
+                -- upvalues: u15 (copy)
+                u15:Stop();
+                u15:Destroy();
+            end);
+            u8:GiveTask(u15.Stopped:Once(startAnimation));
+
+            if u6.vfxName and u6.vfxStartDuringIntro == true then
+                VFXClient.runEffect(u6.vfxName, { u9 }, "start");
+                u8:GiveTask(function() -- Line: 163
+                    -- upvalues: VFXClient (ref), u6 (copy), u9 (copy)
+                    VFXClient.runEffect(u6.vfxName, { u9, false }, "destroy");
+                end);
+            end;
+        else
+            startAnimation();
+        end;
+
+        if p5 == Players.LocalPlayer then
+            SmoothCameraHandlerClient.start(24, function() -- Line: 172
+                -- upvalues: Head (copy), Character (copy), u7 (copy)
+                if Head and Head:IsDescendantOf(Character) then
+                    return Head.Position;
+                end;
+
+                return u7.RootPart.Position;
+            end);
+            u8:GiveTask(SmoothCameraHandlerClient.stop);
+        end;
+
+        return function() -- Line: 179
+            -- upvalues: u8 (copy)
+            u8:Destroy();
+        end;
+    end;
+end;
+
+function u1.createProximityPrompt(u16: any, u17: table) -- Line: 184
+    -- upvalues: StateHandlerClient (copy), Maid (copy), EmoteUtilClient (copy), Players (copy), CoreGuiHandlerClient (copy), Charm (copy)
+    local SessionStore = StateHandlerClient.getSessionStore();
+    local v18 = Maid.new();
+    local Part = Instance.new("Part");
+    Part.Size = Vector3.new(0, 0, 0);
+    Part.Transparency = 1;
+    Part.CanCollide = false;
+    Part.Anchored = true;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.CFrame = typeof(u17.position) == "Vector3" and CFrame.new(u17.position) or u17.position;
+    local ProximityPrompt = Instance.new("ProximityPrompt");
+    ProximityPrompt.ObjectText = "Emote";
+    ProximityPrompt.ActionText = "Interact";
+    ProximityPrompt.KeyboardKeyCode = Enum.KeyCode.G;
+    ProximityPrompt.GamepadKeyCode = Enum.KeyCode.ButtonX;
+    ProximityPrompt.RequiresLineOfSight = false;
+    ProximityPrompt.MaxActivationDistance = 8;
+    ProximityPrompt.MaxIndicatorDistance = 24;
+    ProximityPrompt.ClickablePrompt = true;
+    ProximityPrompt.Parent = Part;
+    Part.Parent = workspace.EffectsJunk;
+    v18:GiveTask(Part);
+    v18:GiveTask(ProximityPrompt.Triggered:Connect(function() -- Line: 211
+        -- upvalues: EmoteUtilClient (ref), Players (ref), CoreGuiHandlerClient (ref), u17 (copy)
+        local v19, v20 = EmoteUtilClient.canEmoteBePlayed(Players.LocalPlayer);
+
+        if v19 then
+            u17.callback();
+
+            return;
+        end;
+
+        CoreGuiHandlerClient.sendNotification({
+            Title = "Emote Error",
+            Text = v20
+        }, false);
+    end));
+    v18:GiveTask(Charm.effect(function() -- Line: 225
+        -- upvalues: u17 (copy), SessionStore (copy), ProximityPrompt (copy)
+        local v21 = u17.isEnabled();
+
+        if v21 then
+            if SessionStore.emote.activeEmoteId() == nil then
+                v21 = SessionStore.emote.activeMultiplayerEmote() == nil;
+            else
+                v21 = false;
+            end;
+        end;
+
+        ProximityPrompt.Enabled = v21;
+    end));
+    u16.maid[Part] = v18;
+
+    return function() -- Line: 233
+        -- upvalues: u16 (copy), Part (copy)
+        u16.maid[Part] = nil;
+    end;
+end;
+
+return u1;

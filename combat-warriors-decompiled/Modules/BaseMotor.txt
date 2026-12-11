@@ -1,0 +1,65 @@
+--[[
+	NOMBRE: BaseMotor
+	RUTA:   ReplicatedStorage.Shared.Vendor.Flipper.BaseMotor
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:22
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local Signal = require(script.Parent.Signal);
+
+local function v1() -- Line: 5
+end;
+
+local u2 = {};
+u2.__index = u2;
+
+function u2.new() -- Line: 10
+    -- upvalues: Signal (copy), u2 (copy)
+    local v3 = {
+        _onStep = Signal.new(),
+        _onComplete = Signal.new()
+    };
+
+    return setmetatable(v3, u2);
+end;
+
+function u2.onStep(p4, p5) -- Line: 17
+    return p4._onStep:connect(p5);
+end;
+
+function u2.onComplete(p6, p7) -- Line: 21
+    return p6._onComplete:connect(p7);
+end;
+
+function u2.start(u8) -- Line: 25
+    -- upvalues: RunService (copy)
+    if not u8._connection then
+        u8._connection = RunService.Heartbeat:Connect(function(p9) -- Line: 27
+            -- upvalues: u8 (copy)
+            u8:step(p9);
+        end);
+    end;
+end;
+
+function u2.stop(p10) -- Line: 33
+    if p10._connection then
+        p10._connection:Disconnect();
+        p10._connection = nil;
+    end;
+end;
+
+u2.destroy = u2.stop;
+u2.Destroy = u2.stop;
+u2.step = v1;
+u2.getValue = v1;
+u2.setGoal = v1;
+
+function u2.__tostring(p11) -- Line: 48
+    return "Motor";
+end;
+
+return u2;

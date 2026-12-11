@@ -1,0 +1,23 @@
+--[[
+	NOMBRE: BankKills
+	RUTA:   ReplicatedStorage.CmdrClient.Commands.BankKills
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:36
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+
+return {
+    Name = "dev_bankKills",
+    Description = "Adds kills to the running case contract, or banks them for the next one. Studio, dev and staging only.",
+    Aliases = { "bk" },
+    Group = require(ReplicatedStorage.Shared.Source.Cmdr.CmdrConstants).DEVELOPER_GROUP,
+    Args = { {
+            Type = "integer",
+            Name = "Kills",
+            Description = "How many kills to bank"
+        } }
+};

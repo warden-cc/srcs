@@ -1,0 +1,113 @@
+--[[
+	NOMBRE: BaseBarrage
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.BaseSkills.BaseBarrage
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local PCallUtil = require(game.ReplicatedStorage.Shared.Source.PCall.PCallUtil);
+local SkillsUtil = require(game.ReplicatedStorage.Shared.Source.Skills.SkillsUtil);
+local u1 = require(game.ReplicatedStorage.Shared.Source.Instance.InstanceDict).new();
+
+return {
+    vfxType = VFXTypes.Skill,
+
+    start = function(p2, p3, p4, p5, p6) -- Line: 12, Name: start
+        -- upvalues: u1 (copy)
+        if u1:getValue(p3) then
+            return;
+        end;
+
+        local v7 = {
+            tool = p4,
+            character = p5,
+            itemType = p4:GetAttribute("ItemType"),
+            itemId = p4:GetAttribute("ItemId"),
+            skillId = p6
+        };
+        v7.maid = u1:addKey(p3, p4, v7);
+    end,
+
+    slash = function(u8, p9, p10) -- Line: 32, Name: slash
+        -- upvalues: u1 (copy), SkillsUtil (copy), PCallUtil (copy)
+        local Value = u1:getValue(p9);
+
+        if not Value then
+            return;
+        end;
+
+        local maid = Value.maid;
+        local tool = Value.tool;
+        local character = Value.character;
+        local SkillConfig = SkillsUtil.getSkillConfig(Value.itemType, Value.itemId, Value.skillId);
+        local Result = PCallUtil.getResult(function() -- Line: 49
+            -- upvalues: SkillConfig (copy), tool (copy)
+            return SkillConfig.getTrailInfo(tool);
+        end);
+        local Result2 = PCallUtil.getResult(function() -- Line: 52
+            -- upvalues: SkillConfig (copy), tool (copy)
+            return SkillConfig.getSoundInfo(tool);
+        end);
+        local Result3 = PCallUtil.getResult(function() -- Line: 55
+            -- upvalues: SkillConfig (copy), tool (copy)
+            return SkillConfig.getVFXPartInfo(tool);
+        end);
+
+        if maid.revertMeleeSlash then
+            u8.runEffect("MeleeSlash", {
+                {
+                    soundInfo = Result2,
+                    vfxPartInfo = Result3
+                },
+                character,
+                tool
+            });
+
+            return;
+        end;
+
+        u8.runEffect("MeleeSlash", {
+            {
+                trailInfo = Result,
+                soundInfo = Result2,
+                vfxPartInfo = Result3
+            },
+            character,
+            tool
+        });
+
+        function maid.revertMeleeSlash() -- Line: 78
+            -- upvalues: u8 (copy), tool (copy)
+            u8.runEffect("MeleeSlash", { tool }, "slashEnd");
+        end;
+    end,
+
+    finalSlash = function(p11, p12) -- Line: 84, Name: finalSlash
+        -- upvalues: u1 (copy)
+        local Value = u1:getValue(p12);
+
+        if not Value then
+            return;
+        end;
+
+        local HumanoidRootPart = Value.character.HumanoidRootPart;
+        p11.runEffect("RectangleCrater", {
+            {
+                directionalOffset = 4,
+                length = 8,
+                center = HumanoidRootPart.Position,
+                direction = HumanoidRootPart.CFrame.LookVector
+            }
+        });
+    end,
+
+    destroy = function(p13, p14) -- Line: 102, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p14);
+    end
+};

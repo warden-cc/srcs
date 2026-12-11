@@ -1,0 +1,36 @@
+--[[
+	NOMBRE: Bat
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.Bat
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Bat = game.ReplicatedStorage.Shared.Assets.Cosmetics.Enchants.Bat;
+
+return function() -- Line: 3
+    -- upvalues: Bat (copy)
+    return {
+        displayName = "Bat",
+        icon = "rbxassetid://11897710087",
+
+        apply = function(p1) -- Line: 8
+            -- upvalues: Bat (ref)
+            local EnchantsUtil = require(game.ReplicatedStorage.Shared.Source.Enchant.EnchantsUtil);
+            EnchantsUtil.runCallbackOnTaggedEnchantParts(p1, function(p2) -- Line: 11
+                -- upvalues: EnchantsUtil (copy), Bat (ref)
+                EnchantsUtil.applyVisualsToPart(p2, {
+                    scale = p2.Size.Magnitude / 2
+                }, Bat);
+            end);
+        end,
+
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "epic",
+        inItemShop = true,
+        caseIds = nil
+    };
+end;

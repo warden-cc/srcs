@@ -1,0 +1,91 @@
+--[[
+	NOMBRE: BandagesClient
+	RUTA:   ReplicatedStorage.Client.Source.Utility.Bandages.BandagesClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:12
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+local HealItemClient = require(game.ReplicatedStorage.Client.Source.Utility.Bandages.HealItemClient);
+local Sounds = game.ReplicatedStorage.Shared.Assets.Sounds;
+local u1 = setmetatable({}, HealItemClient);
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 12
+    -- upvalues: HealItemClient (copy), u1 (copy), Maid (copy), VFXClient (copy)
+    local v3 = HealItemClient.new(p2);
+    local u4 = setmetatable(v3, u1);
+    local Animator = u4._character.Humanoid.Animator;
+    local handle = u4.handle;
+
+    local function configureHealingAnimTrack(u5) -- Line: 20
+        -- upvalues: Maid (ref), u4 (copy), handle (copy), VFXClient (ref), Animator (copy)
+        local u6 = Maid.new();
+        u4._maid:GiveTask(u6);
+        u4._maid:GiveTask(u5:GetMarkerReachedSignal("throw"):Connect(function(p7) -- Line: 24
+            -- upvalues: handle (ref), VFXClient (ref), Animator (ref), u6 (copy), u4 (ref)
+            local v8 = handle.WeldParts.Welds:FindFirstChild(p7);
+
+            if not v8 then
+                return;
+            end;
+
+            local Part1 = v8.Part1;
+            VFXClient.runEffect("GunMagThrow", { Part1, Part1.AssemblyLinearVelocity, Part1.AssemblyAngularVelocity });
+            Animator:ApplyJointVelocities(Part1:GetJoints());
+            u6:GiveTask(function() -- Line: 35
+                -- upvalues: u4 (ref), VFXClient (ref), Part1 (copy)
+                if u4.hasHealed then
+                    return;
+                end;
+
+                VFXClient.runEffect("GunMagThrow", { Part1 }, "reset");
+            end);
+        end));
+        u4._maid:GiveTask(u5:GetMarkerReachedSignal("destroyPart"):Connect(function(p9) -- Line: 44
+            -- upvalues: handle (ref), u6 (copy), u4 (ref)
+            local u10 = handle.WeldParts:FindFirstChild(p9);
+
+            if not u10 then
+                return;
+            end;
+
+            local Transparency = u10.Transparency;
+            u10.Transparency = 1;
+            u6:GiveTask(function() -- Line: 53
+                -- upvalues: u4 (ref), u10 (copy), Transparency (copy)
+                if u4.hasHealed then
+                    return;
+                end;
+
+                u10.Transparency = Transparency;
+            end);
+        end));
+        u4._maid:GiveTask(u5:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 62
+            -- upvalues: u5 (copy), u6 (copy)
+            if u5.IsPlaying then
+                u6:Destroy();
+            end;
+        end));
+    end;
+
+    configureHealingAnimTrack(u4.animations.healing);
+    configureHealingAnimTrack(u4.animations.healingOtherPlayer);
+
+    return u4;
+end;
+
+function u1.handleHealSuccess(p11) -- Line: 75
+    -- upvalues: SoundHandler (copy), Sounds (copy)
+    SoundHandler.playSound({
+        soundObject = Sounds.Completion,
+        parent = p11._character.HumanoidRootPart
+    });
+end;
+
+return u1;

@@ -1,0 +1,49 @@
+--[[
+	NOMBRE: BastionOfUndeath
+	RUTA:   ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConfigs.Configs.BastionOfUndeath
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:03
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ParryShieldConstants = require(game.ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConstants);
+local ParryShield = game.ReplicatedStorage.Shared.Assets.Cosmetics.ParryShield;
+
+return function(p1) -- Line: 6
+    -- upvalues: ParryShieldConstants (copy), ParryShield (copy)
+    return {
+        displayName = "Bastion of Undeath",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+        aetherPrice = ParryShieldConstants.LEGENDARY_PRICE,
+        shieldInstance = ParryShield.Shields.BastionOfUndeath,
+        characterC1 = CFrame.new(0, 0, 2.5),
+
+        onToggleChanged = function(p2, p3, p4) -- Line: 22, Name: onToggleChanged
+            require(game.ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryToggle", {
+                p2,
+                p3,
+                {
+                    onTransparency = 0
+                }
+            }, nil, p4);
+        end,
+
+        onParried = function(p5, p6, p7) -- Line: 30, Name: onParried
+            require(game.ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryHit", {
+                p5,
+                p7,
+                p6,
+                {
+                    includeExpand = false
+                }
+            });
+        end,
+
+        order = p1
+    };
+end;

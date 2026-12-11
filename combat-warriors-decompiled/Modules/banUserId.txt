@@ -1,0 +1,44 @@
+--[[
+	NOMBRE: banUserId
+	RUTA:   ReplicatedStorage.Shared.Source.Commands.CommandsMetadata.Metadata.banUserId
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:49
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CommandRoles = require(game.ReplicatedStorage.Shared.Source.Commands.CommandRoles);
+
+return function() -- Line: 3
+    -- upvalues: CommandRoles (copy)
+    return {
+        callbackId = "banUserId",
+        desc = "",
+        order = nil,
+        args = { {
+                type = "string",
+                displayName = "userIdToBan",
+                desc = ""
+            }, {
+                type = "number",
+                displayName = "durationInDays",
+                desc = ""
+            }, {
+                type = "string",
+                displayName = "evidence",
+                desc = ""
+            }, {
+                type = "string",
+                displayName = "reason",
+                desc = ""
+            }, {
+                type = "number",
+                displayName = "delayInDays",
+                desc = ""
+            } },
+        aliases = {},
+        allowedRoles = { CommandRoles.MOD, CommandRoles.ADMIN },
+        executeGuards = {}
+    };
+end;

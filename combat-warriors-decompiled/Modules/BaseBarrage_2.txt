@@ -1,0 +1,53 @@
+--[[
+	NOMBRE: BaseBarrage
+	RUTA:   ReplicatedStorage.Shared.Source.Skills.SkillTemplates.Templates.BaseSkills.BaseBarrage
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:08
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local SkillConstants = require(game.ReplicatedStorage.Shared.Source.Skills.SkillConstants);
+
+return function() -- Line: 3
+    -- upvalues: SkillConstants (copy)
+    return {
+        displayName = "Barrage",
+        icon = "",
+        creditsPrice = 0,
+        cooldown = 2,
+        minHoldDuration = 0.5,
+        maxHoldDuration = 3,
+        containerToPreload = nil,
+        order = nil,
+
+        getDescription = function(p1) -- Line: 7, Name: getDescription
+            return "";
+        end,
+
+        getClassMS = function() -- Line: 11, Name: getClassMS
+            return game.ReplicatedStorage.Shared.Source.Skills.SpecificSkills.BaseSkills.BaseBarrageSkill;
+        end,
+
+        getClassServerMS = function() -- Line: 14, Name: getClassServerMS
+            local v2 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Skills.SpecificSkills.BaseSkills.BaseBarrageSkillServer;
+
+            return v2;
+        end,
+
+        damageRequired = SkillConstants.BASE_SKILLS_DEFAULT_DAMAGE,
+        scoreRequired = SkillConstants.BASE_SKILLS_DEFAULT_SCORE,
+        parriesRequired = SkillConstants.BASE_SKILLS_DEFAULT_PARRIES,
+        finishersRequired = SkillConstants.BASE_SKILLS_DEFAULT_FINISHERS,
+        gloriesRequired = SkillConstants.BASE_SKILLS_DEFAULT_GLORIES,
+        killsRequired = SkillConstants.BASE_SKILLS_DEFAULT_KILLS,
+        settings = {
+            attackType = "slash",
+            dmgPerHit = 12,
+            dmgFinalHit = 24,
+            speed = 1.5,
+            hitboxSize = Vector3.new(10, 10, 12)
+        }
+    };
+end;

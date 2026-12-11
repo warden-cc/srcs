@@ -1,0 +1,296 @@
+--[[
+	NOMBRE: BackpackItemRechargeComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackItemRechargeComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local useItemState = require(ReplicatedStorage.Client.Source.Roact.Hooks.useItemState);
+local useSessionSelector = require(ReplicatedStorage.Client.Source.Roact.Hooks.useSessionSelector);
+local BackpackConstantsClient = require(ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient);
+local UtilityRechargeFeedbackClient = require(ReplicatedStorage.Client.Source.Utility.UtilityRechargeFeedbackClient);
+local TextComponentClient = require(ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local UIColors = require(ReplicatedStorage.Shared.Source.UI.UIColors);
+local UIConstants = require(ReplicatedStorage.Shared.Source.UI.UIConstants);
+local UIImages = require(ReplicatedStorage.Shared.Source.UI.UIImages);
+local UtilityRechargeUtil = require(ReplicatedStorage.Shared.Source.Utility.UtilityRechargeUtil);
+local React = require(ReplicatedStorage.Packages.React);
+local Color3_fromRGB_ret = Color3.fromRGB(22, 22, 22);
+local gray60 = UIColors.gray60;
+local gray70 = UIColors.gray70;
+
+local function selectRecharge(p1) -- Line: 56
+    return p1.utilityRecharge.recharge();
+end;
+
+local function useTween() -- Line: 61
+    -- upvalues: React (copy), RunService (copy)
+    local v2, u3 = React.useBinding(1);
+    local u4 = React.useRef(nil);
+    local v7 = React.useCallback(function(u5: number) -- Line: 65
+        -- upvalues: u4 (copy), RunService (ref), u3 (copy)
+        if u4.current then
+            u4.current:Disconnect();
+        end;
+
+        local os_clock_ret = os.clock();
+        u4.current = RunService.Heartbeat:Connect(function() -- Line: 71
+            -- upvalues: os_clock_ret (copy), u5 (copy), u3 (ref), u4 (ref)
+            local v6 = (os.clock() - os_clock_ret) / u5;
+            local math_min_ret = math.min(1, v6);
+            u3(math_min_ret);
+
+            if math_min_ret >= 1 and u4.current then
+                u4.current:Disconnect();
+                u4.current = nil;
+            end;
+        end);
+    end, {});
+    React.useEffect(function() -- Line: 82
+        -- upvalues: u4 (copy)
+        return function() -- Line: 83
+            -- upvalues: u4 (ref)
+            if u4.current then
+                u4.current:Disconnect();
+            end;
+        end;
+    end, {});
+
+    return v2, v7;
+end;
+
+return function(p8) -- Line: 94
+    -- upvalues: useItemState (copy), useSessionSelector (copy), selectRecharge (copy), useTween (copy), React (copy), UtilityRechargeUtil (copy), UtilityRechargeFeedbackClient (copy), gray60 (copy), UIColors (copy), gray70 (copy), BackpackConstantsClient (copy), Color3_fromRGB_ret (copy), UIImages (copy), TextComponentClient (copy), UIConstants (copy)
+    local tool = p8.tool;
+    local u9 = useItemState(tool, "RechargeCharges");
+    local v10 = useItemState(tool, "RechargeMaxCharges");
+    local v11 = useSessionSelector(selectRecharge);
+    local u12, u13 = useTween();
+    local u14 = React.useRef(0.35);
+    local v15, u16 = useTween();
+    local v17, u18 = useTween();
+    local u19 = React.useRef(u9);
+    local UtilityIdForItem = UtilityRechargeUtil.getUtilityIdForItem(tool);
+    local KillsLeft = UtilityRechargeUtil.getKillsLeft(v11, UtilityIdForItem);
+    local v20;
+
+    if u9 == nil then
+        v20 = false;
+    else
+        v20 = KillsLeft > 0;
+    end;
+
+    local v21 = v11.queue[1] == UtilityIdForItem;
+    React.useEffect(function() -- Line: 110
+        -- upvalues: u19 (copy), u9 (copy), u14 (copy), u13 (copy)
+        local current = u19.current;
+        u19.current = u9;
+
+        if current == nil or (u9 == nil or u9 <= current) then
+            return;
+        end;
+
+        u14.current = 0.35;
+        u13(0.6);
+    end, { u9 });
+    React.useEffect(function() -- Line: 122
+        -- upvalues: UtilityRechargeFeedbackClient (ref), UtilityIdForItem (copy), u16 (copy), u12 (copy), u14 (copy), u13 (copy)
+        local u23 = UtilityRechargeFeedbackClient.KillCounted:Connect(function(p22: table) -- Line: 123
+            -- upvalues: UtilityIdForItem (ref), u16 (ref), u12 (ref), u14 (ref), u13 (ref)
+            if not table.find(p22, UtilityIdForItem) then
+                return;
+            end;
+
+            u16(0.6);
+
+            if u12:getValue() >= 1 then
+                u14.current = 0.7;
+                u13(0.6);
+            end;
+        end);
+
+        return function() -- Line: 137
+            -- upvalues: u23 (copy)
+            u23:Disconnect();
+        end;
+    end, { UtilityIdForItem });
+    React.useEffect(function() -- Line: 142
+        -- upvalues: UtilityRechargeFeedbackClient (ref), tool (copy), u18 (copy)
+        local u25 = UtilityRechargeFeedbackClient.EquipDenied:Connect(function(p24) -- Line: 143
+            -- upvalues: tool (ref), u18 (ref)
+            if p24 == tool then
+                u18(0.45);
+            end;
+        end);
+
+        return function() -- Line: 149
+            -- upvalues: u25 (copy)
+            u25:Disconnect();
+        end;
+    end, { tool });
+
+    if u9 == nil then
+        return nil;
+    end;
+
+    local u26;
+
+    if v21 then
+        u26 = Color3.fromRGB(255, 255, 255);
+    else
+        u26 = gray60;
+    end;
+
+    local v30 = React.joinBindings({ v15, v17 }):map(function(p27) -- Line: 160
+        -- upvalues: UIColors (ref), u26 (copy)
+        local v28 = p27[1];
+        local v29 = p27[2];
+
+        if v29 < 1 then
+            return UIColors.red60:Lerp(u26, v29);
+        end;
+
+        return UIColors.green30:Lerp(u26, v28);
+    end);
+    local createElement = React.createElement;
+    local Fragment = React.Fragment;
+    local v31 = {};
+    local v32;
+
+    if u9 == 0 then
+        v32 = React.createElement("Frame", {
+            Rotation = 45,
+            BackgroundTransparency = 0.3,
+            BorderSizePixel = 0,
+            ZIndex = 0,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(0.5, 0.5),
+            Size = UDim2.new(0, 1, 1.4142135623730951, -8),
+            BackgroundColor3 = gray70
+        });
+    else
+        v32 = false;
+    end;
+
+    v31.EmptyStrike = v32;
+    local createElement2 = React.createElement;
+    local v33 = {
+        BackgroundTransparency = 1,
+        ZIndex = 2,
+        Size = UDim2.fromScale(1, 1)
+    };
+    local v34 = {};
+
+    if v20 then
+        v20 = React.createElement("Frame", {
+            BackgroundTransparency = 0.15,
+            BorderSizePixel = 0,
+            ZIndex = 3,
+            AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = v17:map(function(p35) -- Line: 189
+                local v36 = math.sin(p35 * 3.141592653589793 * 2 * 3) * 4 * (1 - p35);
+
+                return UDim2.new(0.5, v36, 1, 0);
+            end),
+            Size = UDim2.fromOffset(40, BackpackConstantsClient.RECHARGE_BADGE_HEIGHT),
+            BackgroundColor3 = Color3_fromRGB_ret
+        }, {
+            Corner = React.createElement("UICorner", {
+                CornerRadius = UDim.new(1, 0)
+            }),
+            Layout = React.createElement("UIListLayout", {
+                FillDirection = Enum.FillDirection.Horizontal,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                VerticalAlignment = Enum.VerticalAlignment.Center,
+                Padding = UDim.new(0, 2),
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            Skull = React.createElement("ImageLabel", {
+                LayoutOrder = 1,
+                BackgroundTransparency = 1,
+                ZIndex = 3,
+                Size = UDim2.fromOffset(13, 13),
+                Image = UIImages.KILL_SKULL,
+                ScaleType = Enum.ScaleType.Fit,
+                ImageColor3 = v30
+            }, {
+                Scale = React.createElement("UIScale", {
+                    Scale = v15:map(function(p37) -- Line: 219
+                        return 1 + 0.8 * (1 - p37);
+                    end)
+                })
+            }),
+            Count = React.createElement("TextLabel", {
+                LayoutOrder = 2,
+                BackgroundTransparency = 1,
+                TextSize = 14,
+                ZIndex = 3,
+                Size = UDim2.fromOffset(16, BackpackConstantsClient.RECHARGE_BADGE_HEIGHT),
+                Text = `x{KillsLeft}`,
+                Font = Enum.Font.SourceSansBold,
+                TextColor3 = v30,
+                TextXAlignment = Enum.TextXAlignment.Left
+            })
+        });
+    end;
+
+    v34.KillsBadge = v20;
+    local v38;
+
+    if (v10 or 1) > 1 then
+        local createElement3 = React.createElement;
+        local v39 = {
+            textScaled = true,
+            text = `{u9}/{v10}`
+        };
+        local v40;
+
+        if u9 == 0 then
+            v40 = BackpackConstantsClient.RECHARGE_EMPTY_TEXT_COLOR;
+        else
+            v40 = Color3.fromRGB(255, 255, 255);
+        end;
+
+        v39.textColor = v40;
+        local v41;
+
+        if u9 == 0 then
+            v41 = BackpackConstantsClient.RECHARGE_EMPTY_TEXT_STROKE_TRANSPARENCY;
+        else
+            v41 = nil;
+        end;
+
+        v39.textStrokeTransparency = v41;
+        v39.textXAlignment = Enum.TextXAlignment.Right;
+        v39.size = UDim2.new(1, -3, 0, 12);
+        v38 = createElement3(TextComponentClient, v39);
+    else
+        v38 = false;
+    end;
+
+    v34.Charges = v38;
+    v34.Pulse = React.createElement("Frame", {
+        BorderSizePixel = 0,
+        ZIndex = 4,
+        Size = UDim2.fromScale(1, 1),
+        BackgroundColor3 = Color3.fromRGB(255, 255, 255),
+        BackgroundTransparency = u12:map(function(p42) -- Line: 248
+            -- upvalues: u14 (copy)
+            local current = u14.current;
+
+            return current + (1 - current) * p42;
+        end)
+    }, {
+        Corner = React.createElement("UICorner", {
+            CornerRadius = UIConstants.CORNER_RADIUS
+        })
+    });
+    v31.Overlay = createElement2("Frame", v33, v34);
+
+    return createElement(Fragment, nil, v31);
+end;

@@ -1,0 +1,162 @@
+--[[
+	NOMBRE: BaseBarrageSkill
+	RUTA:   ReplicatedStorage.Shared.Source.Skills.SpecificSkills.BaseSkills.BaseBarrageSkill
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:10
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = game:GetService("RunService"):IsClient();
+local Skill = require(game.ReplicatedStorage.Shared.Source.Skills.Skill);
+local u2;
+
+if u1 then
+    u2 = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+else
+    u2 = u1;
+end;
+
+if u1 then
+    u1 = require(game.ReplicatedStorage.Client.Source.Skills.SkillsUtilClient);
+end;
+
+local CameraShakers = require(game.ReplicatedStorage.Shared.Source.CameraShake.CameraShakers);
+local EZCameraShake = require(game.ReplicatedStorage.Shared.Vendor.EZCameraShake);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local u3 = setmetatable({}, Skill);
+u3.__index = u3;
+
+function u3.new(p4, p5, p6, p7) -- Line: 17
+    -- upvalues: Skill (copy), u3 (copy)
+    local v8 = Skill.new(p4, p5, p6, p7);
+    local u9 = setmetatable(v8, u3);
+    task.delay(0.03, function() -- Line: 20
+        -- upvalues: u9 (copy)
+        u9.animations.barrage.Priority = Enum.AnimationPriority.Action4;
+    end);
+
+    return u9;
+end;
+
+function u3.handleHold(u10, p11, p12) -- Line: 27
+    -- upvalues: u2 (copy), u1 (copy), CharacterUtil (copy), EZCameraShake (copy), CameraShakers (copy)
+    p12:GiveTask(u10:makeCharacterFloatInAir());
+    p12:GiveTask(u10:makeCharacterRotate());
+    p12:GiveTask(u10:makeCharacterNoCollide());
+    local _uid = u10._uid;
+    p12:GiveTask(function() -- Line: 34
+        -- upvalues: u2 (ref), _uid (copy)
+        u2.runEffect("BaseBarrage", { _uid }, "destroy");
+    end);
+    local _character = u10._character;
+    local HumanoidRootPart = _character.HumanoidRootPart;
+
+    local function onSlash(p13, p14) -- Line: 41
+        -- upvalues: u2 (ref), _uid (copy), u10 (copy)
+        u2.runEffect("BaseBarrage", { _uid }, "slash");
+
+        if p13 then
+            u2.runEffect("BaseBarrage", { _uid }, "finalSlash");
+        end;
+
+        u10:fireSkillREPromise("slash", { p13 });
+
+        if u10._singleSkillConfig.settings.maxSlashes then
+            u10:setSkillProgress(p14 / u10._singleSkillConfig.settings.maxSlashes);
+        end;
+    end;
+
+    local function onSlashEnd(p15, p16) -- Line: 59
+        -- upvalues: u10 (copy)
+        u10:fireSkillREPromise("slashEnd", {});
+
+        if u10._singleSkillConfig.settings.maxSlashes and u10._singleSkillConfig.settings.maxSlashes <= p16 then
+            u10:onRelease(true);
+        end;
+    end;
+
+    local function doHitDetection(p17) -- Line: 67
+        -- upvalues: HumanoidRootPart (copy), u1 (ref), u10 (copy), CharacterUtil (ref)
+        local Position = HumanoidRootPart.Position;
+        local DirToMouseFromOrigin = u1.getDirToMouseFromOrigin(HumanoidRootPart.CFrame);
+        local hitboxSize = u10._singleSkillConfig.settings.hitboxSize;
+        u10:fireSkillREPromise("doHitbox", { Position, DirToMouseFromOrigin });
+        u10:doHitbox("box", function(p18, p19, p20, p21) -- Line: 76
+            -- upvalues: CharacterUtil (ref), u10 (ref), DirToMouseFromOrigin (copy)
+            local AllCharacterParts = CharacterUtil.getAllCharacterParts(p18);
+            local v22 = AllCharacterParts[Random.new():NextInteger(1, #AllCharacterParts)];
+
+            if not p21 then
+                u10:fireSkillREPromise("hit", { v22 });
+            end;
+
+            u10:doGenericHit({
+                damage = u10._singleSkillConfig.settings.dmgPerHit,
+                characterHit = p18,
+                hitPart = v22,
+
+                getLimbDismembermentKnockbackOptions = function() -- Line: 90, Name: getLimbDismembermentKnockbackOptions
+                    -- upvalues: DirToMouseFromOrigin (ref)
+                    return {
+                        velocity = DirToMouseFromOrigin * 50
+                    };
+                end,
+
+                knockbackOptions = {
+                    velocity = DirToMouseFromOrigin * 25
+                }
+            });
+        end, {
+            cframe = CFrame.lookAlong(Position, DirToMouseFromOrigin) + DirToMouseFromOrigin * hitboxSize.Z / 2,
+            size = hitboxSize
+        });
+    end;
+
+    u10.animations.barrage:Play(nil, nil, u10._singleSkillConfig.settings.speed);
+    p12:GiveTask(function() -- Line: 106
+        -- upvalues: u10 (copy)
+        u10.animations.barrage:Stop(0.2);
+    end);
+    u2.runEffect("BaseBarrage", {
+        _uid,
+        u10._tool,
+        _character,
+        u10._skillId
+    }, "start");
+    u10:fireSkillREPromise("start");
+    local v23 = EZCameraShake.CameraShakeInstance.new(0.75, 20, 0, 1);
+    v23.PositionInfluence = Vector3.new(0.15, 0.15, 0.15);
+    local u24 = CameraShakers.main:ShakeSustain(v23);
+
+    function p12.fadeShake() -- Line: 116
+        -- upvalues: u24 (ref)
+        u24:StartFadeOut();
+    end;
+
+    local u25 = 0;
+    p12:GiveTask(u10.animations.barrage:GetMarkerReachedSignal("startSlash"):Connect(function(p26) -- Line: 121
+        -- upvalues: u25 (ref), onSlash (copy)
+        u25 = u25 + 1;
+        onSlash(p26 == "final", u25);
+    end));
+    p12:GiveTask(u10.animations.barrage:GetMarkerReachedSignal("endSlash"):Connect(function(p27) -- Line: 126
+        -- upvalues: onSlashEnd (copy), u25 (ref)
+        onSlashEnd(p27 == "final", u25);
+    end));
+    p12:GiveTask(u10.animations.barrage:GetMarkerReachedSignal("doHitDetection"):Connect(function(p28) -- Line: 129
+        -- upvalues: doHitDetection (copy)
+        doHitDetection(p28 == "final");
+    end));
+end;
+
+function u3.handleRelease(p29) -- Line: 134
+    p29:endSkill();
+end;
+
+function u3.handleUnequipped(p30) -- Line: 138
+    p30:endSkill();
+end;
+
+return u3;

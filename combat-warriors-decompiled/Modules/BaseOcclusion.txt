@@ -1,0 +1,54 @@
+--[[
+	NOMBRE: BaseOcclusion
+	RUTA:   Players.xbox_user699.PlayerScripts.PlayerModule.CameraModule.BaseOcclusion
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:33
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = require(game.ReplicatedStorage.Shared.Source.Log.Logger).new(script.Name);
+local u2 = {};
+u2.__index = u2;
+setmetatable(u2, {
+    __call = function(p3, ...) -- Line: 13, Name: __call
+        -- upvalues: u2 (copy)
+        return u2.new(...);
+    end
+});
+
+function u2.new() -- Line: 18
+    -- upvalues: u2 (copy)
+    return setmetatable({}, u2);
+end;
+
+function u2.CharacterAdded(p4: table, p5: userdata, p6: userdata) -- Line: 24
+end;
+
+function u2.CharacterRemoving(p7: table, p8: userdata, p9: userdata) -- Line: 28
+end;
+
+function u2.OnCameraSubjectChanged(p10, p11) -- Line: 31
+end;
+
+function u2.GetOcclusionMode(p12) -- Line: 35
+    -- upvalues: u1 (copy)
+    u1:Warn("BaseOcclusion GetOcclusionMode must be overridden by derived classes");
+
+    return nil;
+end;
+
+function u2.Enable(p13: table, p14: boolean) -- Line: 41
+    -- upvalues: u1 (copy)
+    u1:Warn("BaseOcclusion Enable must be overridden by derived classes");
+end;
+
+function u2.Update(p15: table, p16: number, p17, p18) -- Line: 45
+    -- upvalues: u1 (copy)
+    u1:Warn("BaseOcclusion Update must be overridden by derived classes");
+
+    return p17, p18;
+end;
+
+return u2;

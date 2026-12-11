@@ -1,0 +1,109 @@
+--[[
+	NOMBRE: BardicheGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BardicheGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local BaseDuoGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local Melee = game.ReplicatedStorage.Shared.Assets.Melee;
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(p2, p3, p4, p5, p6, p7, p8) -- Line: 10
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy)
+    local v9 = BaseDuoGkClient.new(p2, p3, p4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    u10:hookGkRE(function(p11) -- Line: 13
+        -- upvalues: u10 (copy)
+        if p11 == "slice" then
+            u10:onSlice();
+
+            return;
+        end;
+
+        if p11 == "slice2" then
+            u10:onSlice2();
+
+            return;
+        end;
+
+        if p11 == "pierce" then
+            u10:onPierce();
+
+            return;
+        end;
+
+        if p11 == "slam" then
+            u10:onSlam();
+        end;
+    end);
+
+    return u10;
+end;
+
+function u1.onSlice(p12) -- Line: 28
+    p12:createGenericCharacterHitVisuals(p12._characterToGk.Head, 24, CFrame.new(0, 0, 0), p12._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p12._isLocalPlayerGking then
+        p12:createGenericCharacterHitScreenVisuals(24);
+        p12:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onSlice2(p13) -- Line: 41
+    local Head = p13._characterToGk.Head;
+    p13:createGenericCharacterHitVisuals(Head, 24, CFrame.new(0, -Head.Size.Y / 2, 0), p13._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p13._isLocalPlayerGking then
+        p13:createGenericCharacterHitScreenVisuals(24);
+        p13:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onPierce(p14) -- Line: 54
+    local Torso = p14._characterToGk.Torso;
+    p14:createGenericCharacterHitVisuals(Torso, 24, CFrame.new(0, 0, Torso.Size.Z / 2), p14._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p14._isLocalPlayerGking then
+        p14:createGenericCharacterHitScreenVisuals(24);
+        p14:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onSlam(u15) -- Line: 67
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local _characterToGk = u15._characterToGk;
+    local Torso = _characterToGk.Torso;
+    u15:createGenericCharacterHitVisuals(Torso, _characterToGk.Humanoid.MaxHealth, CFrame.new(0, -Torso.Size.Y / 2, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+    u15:doGenericRaycastAndCreateCrater("normal", {
+        origin = _characterToGk.Torso.Position + u15._characterGking.HumanoidRootPart.CFrame.UpVector * 2,
+        direction = u15._characterGking.HumanoidRootPart.CFrame.UpVector * -8,
+
+        getMakeCraterParams = function(p16) -- Line: 83, Name: getMakeCraterParams
+            -- upvalues: u15 (copy)
+            return {
+                position = p16.Position,
+                normal = p16.Normal,
+                instance = p16.Instance,
+                material = p16.Material,
+                shouldCheckShouldRender = u15._shouldOptimize
+            };
+        end
+    });
+
+    if u15._isLocalPlayerGking then
+        u15:createGenericCharacterHitScreenVisuals(100);
+        u15:registerGenericHitmarker("crit");
+    end;
+end;
+
+return u1;

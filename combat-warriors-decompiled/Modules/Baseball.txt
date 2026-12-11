@@ -1,0 +1,77 @@
+--[[
+	NOMBRE: Baseball
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.Baseball
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Baseball = game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects.Baseball;
+
+return function() -- Line: 6
+    -- upvalues: Baseball (copy), SoundHandler (copy), VisualEffectsUtil (copy)
+    return {
+        displayName = "Baseball",
+        icon = "rbxassetid://11682508668",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "epic",
+        inItemShop = true,
+
+        apply = function(u1, p2) -- Line: 18
+            -- upvalues: Baseball (ref), SoundHandler (ref), VisualEffectsUtil (ref)
+            local KnockbackHandler = require(game.ReplicatedStorage.Shared.Source.Knockback.KnockbackHandler);
+            local HumanoidRootPart = u1.HumanoidRootPart;
+            HumanoidRootPart.Anchored = true;
+            local u3 = Baseball.Bat:Clone();
+            p2:GiveTask(u3);
+            p2:GiveTask(task.delay(4, function() -- Line: 27
+                -- upvalues: u3 (copy)
+                u3:Destroy();
+            end));
+            u3:PivotTo(HumanoidRootPart.CFrame);
+            u3.Parent = workspace.EffectsJunk;
+            local TrailPart = u3.TrailPart;
+            TrailPart.Anchored = false;
+            local ManualWeld = Instance.new("ManualWeld");
+            ManualWeld.Part0 = HumanoidRootPart;
+            ManualWeld.Part1 = TrailPart;
+            ManualWeld.Parent = TrailPart;
+            TrailPart.Parent = u1;
+            local v4 = u3.FBXImportGeneric.AnimationController:LoadAnimation(Baseball.Animation);
+            v4:Play();
+            p2:GiveTask(v4:GetMarkerReachedSignal("hit"):Once(function() -- Line: 45
+                -- upvalues: SoundHandler (ref), u3 (copy), TrailPart (copy), VisualEffectsUtil (ref), HumanoidRootPart (copy), KnockbackHandler (copy), u1 (copy)
+                SoundHandler.playSound({
+                    soundObject = u3.Part.HitSound
+                });
+
+                for _, child in pairs(TrailPart:GetChildren()) do
+                    if child:IsA("ParticleEmitter") then
+                        child.Enabled = true;
+                        VisualEffectsUtil.emit(child);
+                    end;
+                end;
+
+                for _, descendant in pairs(u3.Part:GetDescendants()) do
+                    if descendant:IsA("ParticleEmitter") then
+                        VisualEffectsUtil.emit(descendant);
+                    end;
+                end;
+
+                HumanoidRootPart.Anchored = false;
+                KnockbackHandler.knockbackCharacterPart(u1, HumanoidRootPart, {
+                    velocity = Vector3.new(HumanoidRootPart.CFrame.LookVector.X, 0, HumanoidRootPart.CFrame.LookVector.Z).Unit * 250 + Vector3.new(0, 250, 0)
+                });
+            end));
+            p2:GiveTask(v4.Stopped:Once(function() -- Line: 71
+                -- upvalues: u3 (copy)
+                u3.FBXImportGeneric.Cylinder.Transparency = 1;
+            end));
+        end
+    };
+end;

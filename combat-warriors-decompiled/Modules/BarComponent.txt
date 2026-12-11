@@ -1,0 +1,150 @@
+--[[
+	NOMBRE: BarComponent
+	RUTA:   ReplicatedStorage.Client.Source.InGameHud.Components.BottomStatusIndicatorsComponentClient.BarsComponent.BarComponent
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:51
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local Flipper = require(game.ReplicatedStorage.Shared.Vendor.Flipper);
+local RoactFlipper = require(game.ReplicatedStorage.Shared.Vendor.RoactFlipper);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local ProgressBarComponentClient = require(game.ReplicatedStorage.Client.Source.Progress.ReusableComponents.ProgressBarComponentClient);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local UDim_new_ret = UDim.new(0.5, 0);
+local Color3_fromRGB_ret = Color3.fromRGB(202, 71, 71);
+v1.defaultProps = {
+    shouldFadeOut = false,
+    barBorderColor = Color3.fromRGB(35, 35, 35)
+};
+
+function v1.getTransparency(p2, p3) -- Line: 28
+    return p2.props.shouldFadeOut and 1 or p3;
+end;
+
+function v1.getBarTransparency(p4) -- Line: 36
+    return p4:getTransparency(0);
+end;
+
+function v1.getBarBackgroundTransparency(p5) -- Line: 40
+    return p5:getTransparency(0.2);
+end;
+
+function v1.getBorderTransparency(p6) -- Line: 44
+    return p6:getTransparency(0.5);
+end;
+
+function v1.init(p7) -- Line: 48
+    -- upvalues: Maid (copy), Flipper (copy), RoactFlipper (copy), Roact (copy)
+    p7._maid = Maid.new();
+    p7.barTransparencyMotor = Flipper.SingleMotor.new(p7:getBarTransparency());
+    p7.barTransparency = RoactFlipper.getBinding(p7.barTransparencyMotor);
+    p7.barBackgroundTransparencyMotor = Flipper.SingleMotor.new(p7:getBarBackgroundTransparency());
+    p7.barBackgroundTransparency = RoactFlipper.getBinding(p7.barBackgroundTransparencyMotor);
+    p7.borderTransparencyMotor = Flipper.SingleMotor.new(p7:getBorderTransparency());
+    p7.borderTransparency = RoactFlipper.getBinding(p7.borderTransparencyMotor);
+    local v8, v9 = Roact.createBinding(p7.props.barBorderColor);
+    p7.borderColorBinding = v8;
+    p7.setBorderColor = v9;
+    local v10, v11 = Roact.createBinding(UDim2.new(1, 0, 1, 0));
+    p7.borderSizeBinding = v10;
+    p7.setBorderSize = v11;
+end;
+
+function v1.didUpdate(u12, p13) -- Line: 65
+    -- upvalues: Flipper (copy), RunService (copy), Color3_fromRGB_ret (copy)
+    local props = u12.props;
+
+    if props.shouldFadeOut ~= p13.shouldFadeOut then
+        u12.barTransparencyMotor:setGoal(Flipper.Spring.new(u12:getBarTransparency()));
+        u12.barBackgroundTransparencyMotor:setGoal(Flipper.Spring.new(u12:getBarBackgroundTransparency()));
+        u12.borderTransparencyMotor:setGoal(Flipper.Spring.new(u12:getBorderTransparency()));
+    end;
+
+    local isGainBlocked = props.isGainBlocked;
+
+    if p13.isGainBlocked ~= isGainBlocked then
+        if isGainBlocked then
+            u12._maid._gainBlockedHb = RunService.Heartbeat:Connect(function() -- Line: 80
+                -- upvalues: u12 (copy), Color3_fromRGB_ret (ref)
+                local v14 = tick() * 5;
+                local v15 = (math.sin(v14) + 1) / 2;
+                u12.setBorderColor(u12.props.barBorderColor:Lerp(Color3_fromRGB_ret, v15));
+                u12.setBorderSize(UDim2.new(1, v15 * 3, 1, v15 * 3));
+            end);
+
+            return;
+        end;
+
+        u12._maid._gainBlockedHb = nil;
+        u12.setBorderColor(u12.props.barBorderColor);
+        u12.setBorderSize(UDim2.new(1, 0, 1, 0));
+    end;
+end;
+
+function v1.willUnmount(p16) -- Line: 93
+    p16._maid:Destroy();
+end;
+
+function v1.render(p17) -- Line: 97
+    -- upvalues: Roact (copy), ProgressBarComponentClient (copy), UDim_new_ret (copy), FrameComponentClient (copy), TextComponentClient (copy)
+    local props = p17.props;
+    local value = props.value;
+    local text = props.text;
+    local maxValue = props.maxValue;
+    local layoutOrder = props.layoutOrder;
+    local size = props.size;
+    local barColor = props.barColor;
+    local shouldFadeOut = props.shouldFadeOut;
+    local textPosition = props.textPosition;
+    local textXAlignment = props.textXAlignment;
+    local v18 = {
+        ProgressBar = Roact.createElement(ProgressBarComponentClient, {
+            includeTrail = true,
+            axisToChange = "x",
+            zIndex = 2,
+            notEnoughCount = props.notEnoughCount,
+            percentageFraction = props.percentageFraction,
+            size = UDim2.new(1, -10, 1, -10),
+            color = Color3.fromRGB(35, 35, 35),
+            anchorPoint = Vector2.new(0.5, 0.5),
+            position = UDim2.new(0.5, 0, 0.5, 0),
+            backgroundTransparency = p17.barBackgroundTransparency,
+            barColor = barColor,
+            barBackgroundTransparency = p17.barTransparency,
+            cornerRadius = UDim_new_ret
+        }),
+        BackgroundBorder = Roact.createElement(FrameComponentClient, {
+            size = p17.borderSizeBinding,
+            color = p17.borderColorBinding,
+            position = UDim2.new(0.5, 0, 0.5, 0),
+            anchorPoint = Vector2.new(0.5, 0.5),
+            backgroundTransparency = p17.borderTransparency,
+            cornerRadius = UDim_new_ret
+        })
+    };
+    local v19 = not shouldFadeOut and Roact.createElement(TextComponentClient, {
+        textScaled = true,
+        textTransparency = 0.5,
+        zIndex = 100,
+        text = text or `{value} | {maxValue}`,
+        textXAlignment = textXAlignment,
+        size = UDim2.new(1, 0, 1, 0),
+        position = textPosition
+    });
+    v18.Text = v19;
+
+    return Roact.createElement("Frame", {
+        BackgroundTransparency = 1,
+        Size = size,
+        LayoutOrder = layoutOrder
+    }, v18);
+end;
+
+return v1;

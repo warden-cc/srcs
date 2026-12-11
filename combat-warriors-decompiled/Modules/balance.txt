@@ -1,0 +1,24 @@
+--[[
+	NOMBRE: balance
+	RUTA:   ReplicatedStorage.Shared.Source.Commands.CommandsMetadata.Metadata.balance
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:49
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CommandRoles = require(game.ReplicatedStorage.Shared.Source.Commands.CommandRoles);
+
+return function() -- Line: 3
+    -- upvalues: CommandRoles (copy)
+    return {
+        callbackId = "balance",
+        desc = "",
+        order = nil,
+        args = {},
+        aliases = {},
+        allowedRoles = { CommandRoles.DEV, CommandRoles.ADMIN },
+        executeGuards = {}
+    };
+end;

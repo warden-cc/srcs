@@ -1,0 +1,28 @@
+--[[
+	NOMBRE: Bat
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.Bat
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Bat = game.ReplicatedStorage.Shared.Assets.Cosmetics.CharacterAuras.Bat;
+
+return function() -- Line: 3
+    -- upvalues: Bat (copy)
+    return {
+        displayName = "Bat",
+        icon = "rbxassetid://11897710830",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "epic",
+        inItemShop = true,
+
+        apply = function(p1) -- Line: 15
+            -- upvalues: Bat (ref)
+            require(game.ReplicatedStorage.Shared.Source.CharacterAura.CharacterAuraUtil).applyFromDummy(Bat.Bat.Dummy, p1);
+        end
+    };
+end;

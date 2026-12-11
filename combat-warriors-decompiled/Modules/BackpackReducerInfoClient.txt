@@ -1,0 +1,158 @@
+--[[
+	NOMBRE: BackpackReducerInfoClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackReducerInfoClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local BackpackConstantsClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient);
+local RoduxStoreUtil = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStoreUtil);
+local v1 = {};
+local v30 = Rodux.createReducer({
+    isStorageOpen = false,
+    idxDragging = nil,
+    idxHovering = nil,
+    enabledCount = 0,
+    enabledFromCount = true,
+    storage = {},
+    numHotbarSlots = BackpackConstantsClient.MAX_HOTBAR_SLOTS
+}, {
+    BACKPACK_CLIENT_IS_STORAGE_OPEN_CHANGE = function(p2, p3) -- Line: 22
+        -- upvalues: TableUtil (copy)
+        local v4 = TableUtil.shallowCopyTable(p2);
+        v4.isStorageOpen = p3.payload;
+
+        return v4;
+    end,
+
+    BACKPACK_CLIENT_NUM_HOTBAR_SLOTS_CHANGE = function(p5, p6) -- Line: 30
+        -- upvalues: TableUtil (copy)
+        local v7 = TableUtil.shallowCopyTable(p5);
+        v7.numHotbarSlots = p6.payload;
+
+        return v7;
+    end,
+
+    BACKPACK_CLIENT_ENABLED_COUNT_ADD = RoduxStoreUtil.getToggleCountAddHandler("enabledCount", "enabledFromCount"),
+    BACKPACK_CLIENT_ENABLED_COUNT_REMOVE = RoduxStoreUtil.getToggleCountRemoveHandler("enabledCount", "enabledFromCount", nil, function(p8) -- Line: 39
+        if not p8.enabledFromCount then
+            p8.isStorageOpen = false;
+        end;
+    end),
+
+    BACKPACK_CLIENT_IDX_DRAGGING_CHANGE = function(p9, p10) -- Line: 45
+        -- upvalues: TableUtil (copy)
+        local v11 = TableUtil.shallowCopyTable(p9);
+        v11.idxDragging = p10.payload;
+        v11.idxHovering = nil;
+
+        return v11;
+    end,
+
+    BACKPACK_CLIENT_IDX_HOVERING_CHANGE = function(p12, p13) -- Line: 53
+        -- upvalues: TableUtil (copy)
+        local v14 = TableUtil.shallowCopyTable(p12);
+        v14.idxHovering = p13.payload;
+
+        return v14;
+    end,
+
+    BACKPACK_CLIENT_STORAGE_TOOL_ADD = function(p15, p16) -- Line: 61
+        -- upvalues: TableUtil (copy)
+        local payload = p16.payload;
+        local v17 = TableUtil.shallowCopyTable(p15);
+        local v18 = TableUtil.shallowCopyTable(p15.storage);
+        v17.storage = v18;
+
+        if payload.position then
+            if v18[payload.position] then
+                table.insert(v18, payload.position, payload.tool);
+
+                return v17;
+            end;
+
+            v18[payload.position] = payload.tool;
+
+            return v17;
+        end;
+
+        local v19 = nil;
+
+        for i = 1, #v18 do
+            if not v18[i] then
+                v19 = i;
+                break;
+            end;
+
+            local _ = i;
+        end;
+
+        if v19 then
+            v18[v19] = payload.tool;
+
+            return v17;
+        end;
+
+        table.insert(v18, payload.tool);
+
+        return v17;
+    end,
+
+    BACKPACK_CLIENT_STORAGE_TOOL_REMOVE = function(p20, p21) -- Line: 97
+        -- upvalues: TableUtil (copy)
+        local payload = p21.payload;
+        local v22 = nil;
+
+        for i, v in pairs(p20.storage) do
+            if v == payload.tool then
+                v22 = i;
+                break;
+            end;
+        end;
+
+        if not v22 then
+            return p20;
+        end;
+
+        local v23 = TableUtil.shallowCopyTable(p20);
+        local v24 = TableUtil.shallowCopyTable(p20.storage);
+        v23.storage = v24;
+        v24[v22] = nil;
+
+        return v23;
+    end,
+
+    BACKPACK_CLIENT_STORAGE_POSITION_SWAP = function(p25, p26) -- Line: 121
+        -- upvalues: TableUtil (copy)
+        local payload = p26.payload;
+        local position1 = payload.position1;
+
+        if not position1 then
+            return p25;
+        end;
+
+        local position2 = payload.position2;
+
+        if not position2 then
+            return p25;
+        end;
+
+        local v27 = TableUtil.shallowCopyTable(p25);
+        local v28 = TableUtil.shallowCopyTable(p25.storage);
+        v27.storage = v28;
+        local v29 = v28[position1];
+        v28[position1] = v28[position2];
+        v28[position2] = v29;
+
+        return v27;
+    end
+});
+v1.key = "backpackClient";
+v1.reducer = v30;
+
+return v1;

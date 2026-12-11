@@ -1,0 +1,92 @@
+--[[
+	NOMBRE: BanCommand
+	RUTA:   ReplicatedStorage.CmdrClient.Commands.BanCommand
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:36
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+
+return {
+    Name = "bans",
+    Description = "Manage the state of, view, or issue a ban from the server or the game",
+    Aliases = { "ban" },
+    Group = require(ReplicatedStorage.Shared.Source.Cmdr.CmdrConstants).MODERATOR_GROUP,
+    AutoExec = { "alias \"tempBan|Temporarily ban a player from the game\" bans add temporary $1{playerIds|Player(s)|The player(s) to ban from the game} $2{banReasonAutoCompleteType|Reason|The reason for the ban} $3{string|Evidence|The evidence, if any to support the ban} $4{duration|Length|The length of the temporary ban} ", "alias \"permBan|Permanently ban a player from the game\" bans add permanent $1{playerIds|Player(s)|The player(s) to ban from the game} $2{banReasonAutoCompleteType|Reason|The reason for the ban} $3{string|Evidence|The evidence, if any to support the ban}", "alias \"unban|Remove the ban currently associated with a given player\" bans remove $1{playerId|Player|The player to unban from the game}" },
+    Args = {
+        {
+            Type = "banManagementAction",
+            Name = "Action",
+            Description = "The action to perform"
+        },
+
+        function(p1) -- Line: 26
+            local v2 = p1.RawArguments[1];
+
+            return v2 and v2 ~= "add" and {
+                Type = "playerIds",
+                Name = "Reference",
+                Description = "The userIds of the banned users"
+            } or {
+                Type = "banType",
+                Name = "Type",
+                Description = "The type of ban to add/issue"
+            };
+        end,
+
+        function(p3) -- Line: 45
+            local v4 = p3.RawArguments[1];
+
+            if not v4 or v4 == "add" then
+                return {
+                    Type = "playerIds",
+                    Name = "Player(s)",
+                    Description = "The player(s) to ban from the server or game"
+                };
+            end;
+        end,
+
+        function(p5) -- Line: 60
+            local v6 = p5.RawArguments[1];
+
+            if not (v6 and (v6 ~= "add" and v6 ~= "remove")) then
+                return {
+                    Type = "banReasonAutoCompleteType",
+                    Name = "Reason",
+                    Description = "The reason behind this action"
+                };
+            end;
+        end,
+
+        function(p7) -- Line: 75
+            local v8 = p7.RawArguments[1];
+
+            if not v8 or v8 == "add" then
+                return {
+                    Type = "string",
+                    Name = "Evidence",
+                    Default = "None",
+                    Description = "The evidence associated, if any to support the ban"
+                };
+            end;
+        end,
+
+        function(p9) -- Line: 91
+            local RawArguments = p9.RawArguments;
+            local v10 = RawArguments[1];
+            local v11 = RawArguments[2];
+
+            if not (v10 and v10 ~= "add" or v11 and v11 ~= "temporary") then
+                return {
+                    Type = "duration",
+                    Name = "Length",
+                    Optional = true,
+                    Description = "The length of the ban to issue"
+                };
+            end;
+        end
+    }
+};

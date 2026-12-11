@@ -1,0 +1,147 @@
+--[[
+	NOMBRE: BackpackStorageComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackStorageComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local BackpackItemComponentClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackItemComponentClient);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local BackpackConstantsClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local ScrollingFrameComponentClient = require(game.ReplicatedStorage.Client.Source.ScrollingFrame.ReusableComponents.ScrollingFrameComponentClient);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local u4 = RoactRodux.connect({ "backpackClient", "tool" }, function(p2, p3) -- Line: 15
+    local tool = p3.tool;
+    local toolIdx = p3.toolIdx;
+
+    return {
+        isEquipped = tool and p2.tool.equipped == tool and true or false,
+        idx = toolIdx,
+        isBeingDragged = toolIdx == p2.backpackClient.idxDragging
+    };
+end, function() -- Line: 24
+    return {
+        shouldRender = true
+    };
+end)(BackpackItemComponentClient);
+local u11 = RoactRodux.connect({ "backpackClient" }, function(p5) -- Line: 30
+    -- upvalues: BackpackConstantsClient (copy)
+    return p5.backpackClient.idxDragging ~= nil and {
+        shouldRender = true,
+        isSelected = p5.backpackClient.idxHovering == BackpackConstantsClient.idxHoveringTypes.storage
+    } or {
+        shouldRender = false
+    };
+end)(function(p6) -- Line: 42
+    -- upvalues: Roact (copy), ButtonComponentClient (copy), Maid (copy), RoduxStore (copy), BackpackConstantsClient (copy)
+    if p6.shouldRender then
+        return Roact.createElement(ButtonComponentClient, {
+            includeHoverEffects = false,
+            includeClickEffects = false,
+            text = "",
+            backgroundTransparency = 1,
+            isSelected = p6.isSelected,
+
+            onInputBegan = function(p7, u8) -- Line: 55, Name: onInputBegan
+                -- upvalues: Maid (ref), RoduxStore (ref), BackpackConstantsClient (ref)
+                if (u8.UserInputType == Enum.UserInputType.MouseMovement or u8.UserInputType == Enum.UserInputType.Touch) and u8.UserInputState == Enum.UserInputState.Change then
+                    local u9 = Maid.new();
+                    RoduxStore.store:dispatch({
+                        type = "BACKPACK_CLIENT_IDX_HOVERING_CHANGE",
+                        payload = BackpackConstantsClient.idxHoveringTypes.storage
+                    });
+                    u9:GiveTask(function() -- Line: 66
+                        -- upvalues: RoduxStore (ref), BackpackConstantsClient (ref)
+                        if RoduxStore.store:getState().backpackClient.idxHovering == BackpackConstantsClient.idxHoveringTypes.storage then
+                            RoduxStore.store:dispatch({
+                                type = "BACKPACK_CLIENT_IDX_HOVERING_CHANGE",
+                                payload = nil
+                            });
+                        end;
+                    end);
+                    u9:GiveTask(p7.InputEnded:Connect(function(p10) -- Line: 75
+                        -- upvalues: u8 (copy), u9 (copy)
+                        if p10.UserInputType == u8.UserInputType and p10.UserInputState == Enum.UserInputState.Change then
+                            u9:Destroy();
+                        end;
+                    end));
+                end;
+            end,
+
+            size = UDim2.new(1, 0, 1, 0)
+        });
+    end;
+end);
+
+function v1.render(p12) -- Line: 90
+    -- upvalues: Roact (copy), UIConstants (copy), u4 (copy), ScrollingFrameComponentClient (copy), u11 (copy), FrameComponentClient (copy)
+    local props = p12.props;
+
+    if props.shouldRender then
+        local storage = props.storage;
+        local layoutOrder = props.layoutOrder;
+        local numHotbarSlots = props.numHotbarSlots;
+        local v13 = {
+            GridLayout = Roact.createElement("UIGridLayout", {
+                CellSize = UDim2.new(0, 50, 0, 50),
+                CellPadding = UDim2.new(0, UIConstants.PADDING_XS, 0, UIConstants.PADDING_XS),
+                VerticalAlignment = Enum.VerticalAlignment.Top,
+                HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            })
+        };
+
+        for i, v in pairs(storage) do
+            if numHotbarSlots < i then
+                v13[tostring(i)] = Roact.createElement(u4, {
+                    tool = v,
+                    toolIdx = i
+                });
+            end;
+        end;
+
+        local v14 = {
+            Padding = Roact.createElement("UIPadding", {
+                PaddingTop = UDim.new(0, UIConstants.PADDING_XS),
+                PaddingLeft = UDim.new(0, UIConstants.PADDING_XS),
+                PaddingBottom = UDim.new(0, UIConstants.PADDING_XS),
+                PaddingRight = UDim.new(0, UIConstants.PADDING_XS)
+            }),
+            SizeConstraint = Roact.createElement("UISizeConstraint", {
+                MaxSize = Vector2.new(600, (1 / 0))
+            }),
+            ScrollingFrame = Roact.createElement(ScrollingFrameComponentClient, {
+                scrollDirectionType = "y",
+                size = UDim2.new(1, 0, 1, 0),
+
+                createPadding = function() -- Line: 133, Name: createPadding
+                    -- upvalues: Roact (ref), UIConstants (ref)
+                    return Roact.createElement("UIPadding", {
+                        PaddingTop = UDim.new(0, UIConstants.PADDING_XXS),
+                        PaddingLeft = UDim.new(0, UIConstants.PADDING_XXS)
+                    });
+                end
+            }, v13),
+            HoveringButton = Roact.createElement(u11)
+        };
+
+        return Roact.createElement(FrameComponentClient, {
+            backgroundTransparency = 0.5,
+            size = UDim2.new(0.5, 0, 0, 160),
+            color = Color3.fromRGB(35, 35, 35),
+            layoutOrder = layoutOrder
+        }, v14);
+    end;
+end;
+
+return v1;

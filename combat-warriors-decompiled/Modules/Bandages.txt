@@ -1,0 +1,76 @@
+--[[
+	NOMBRE: Bandages
+	RUTA:   ReplicatedStorage.Shared.Source.Utility.UtilityMetadata.Metadata.Bandages
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Utility = Assets.Items.Utility;
+local Utility2 = Assets.Utility;
+
+return function() -- Line: 8
+    -- upvalues: Utility (copy), Utility2 (copy)
+    local v1 = {
+        displayName = "Bandages",
+        tool = Utility.Bandages,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Utility.Bandages.BandagesClient
+    };
+    local v2 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Utility.Bandages.BandagesServer;
+    v1.serverClassModulePath = v2;
+    v1.offsale = false;
+    v1.vaulted = false;
+    v1.refundIfVaulted = false;
+    v1.isHealItem = true;
+    v1.maxUses = 2;
+    v1.healAmount = 40;
+    v1.useTime = 2.4;
+    v1.usingWalkSpeedMultiplier = 0.0125;
+    v1.maxDistanceToHealOthers = 6;
+    v1.hpToAddAfterRevive = 25;
+    v1.reviveUseTime = 2.75;
+    v1.type = "utility";
+    v1.class = "supportUtility";
+    v1.creditsPrice = 1320;
+    v1.level = 0;
+    v1.unlockFirst = {};
+    v1.equipMetadata = {
+        animation = Utility2.Animations.RightArmEquip,
+        sound = Utility2.Bandages.Sounds.Equip
+    };
+    v1.rotateArmsWhenEquipped = false;
+    v1.unequipMetadata = {
+        sound = Utility2.Bandages.Sounds.Unequip
+    };
+    v1.idleMetadata = {
+        animation = Utility2.Bandages.Animations.Idle
+    };
+    v1.healMetadata = {
+        animation = Utility2.Bandages.Animations.Wrap,
+        healOtherAnimation = Utility2.Bandages.Animations.WrapOther,
+        holdAnimation = Utility2.Bandages.Animations.Wrap,
+        sound = Utility2.Bandages.Sounds.Wrap
+    };
+
+    function v1.statsToShow(p3) -- Line: 59
+        return {
+            {
+                displayName = "Heal Amount",
+                displayValue = p3.healAmount .. " HP"
+            },
+            {
+                displayName = "Use Time",
+                displayValue = p3.useTime .. " second(s)"
+            },
+            {
+                displayName = "Use Walk Speed Multiplier",
+                displayValue = p3.usingWalkSpeedMultiplier
+            }
+        };
+    end;
+
+    return v1;
+end;

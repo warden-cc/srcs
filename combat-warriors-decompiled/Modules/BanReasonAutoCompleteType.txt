@@ -1,0 +1,19 @@
+--[[
+	NOMBRE: BanReasonAutoCompleteType
+	RUTA:   ReplicatedStorage.CmdrClient.Types.BanReasonAutoCompleteType
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function(p1) -- Line: 1
+    p1:RegisterType("banReasonAutoCompleteType", {
+        DisplayName = "Reason",
+
+        Autocomplete = function() -- Line: 6, Name: Autocomplete
+            return { "Exploiting", "Abuse of Game Mechanics", "Violation of Community Rules", "Violation of Roblox TOS" };
+        end
+    });
+end;

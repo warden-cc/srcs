@@ -1,0 +1,40 @@
+--[[
+	NOMBRE: BaseDuoGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:47
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local BaseGkClient = require(ReplicatedStorage.Client.Source.GloryKill.BaseGkClient);
+local u1 = setmetatable({}, BaseGkClient);
+u1.__index = u1;
+u1.useLegacyGkSignature = true;
+
+function u1.new(p2, p3, p4, p5, p6, p7, p8) -- Line: 9
+    -- upvalues: BaseGkClient (copy), u1 (copy)
+    local v9 = BaseGkClient.new({
+        gkId = nil,
+        executorAnimationTracks = { p6 },
+        victimAnimationTracks = { p7 },
+        gkRE = p5,
+        executorSound = p8,
+        tools = { p2 },
+        executors = { p3 },
+        victims = { p4 }
+    });
+    local v10 = setmetatable(v9, u1);
+    v10._executorAnimationTrack = p6;
+    v10._victimAnimationTrack = p7;
+    v10._characterGking = p3;
+    v10._characterToGk = p4;
+    v10._itemId = v10._itemIds[1];
+    v10._itemConfig = v10._itemConfigs[1];
+
+    return v10;
+end;
+
+return u1;

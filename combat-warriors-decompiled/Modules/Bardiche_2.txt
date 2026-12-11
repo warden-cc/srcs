@@ -1,0 +1,343 @@
+--[[
+	NOMBRE: Bardiche
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.Bardiche
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local WeaponMetadataConstants = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponMetadataConstants);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local GloryKillsIds = require(game.ReplicatedStorage.Shared.Source.GloryKill.GloryKillsIds);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Melee = Assets.Melee;
+local Weapons = Assets.Items.Weapons;
+
+return function() -- Line: 12
+    -- upvalues: Melee (copy), TableUtil (copy), Weapons (copy), GloryKillsIds (copy), WeaponMetadataConstants (copy)
+    local function getSlashTrailInfo(p1) -- Line: 13
+        return {
+            partsToApplyTo = { p1.Contents.Handle.WeldParts.Axe }
+        };
+    end;
+
+    local function getSlashHitboxInfo(p2) -- Line: 23
+        return {
+            hitboxPartsToUse = p2.Hitboxes:GetChildren()
+        };
+    end;
+
+    local Children = Melee.IronSword.Sounds.DismembermentHits:GetChildren();
+
+    local function getRandomLimbDismembermentSound() -- Line: 34
+        -- upvalues: TableUtil (ref), Children (copy)
+        return TableUtil.chooseRandomValueFromArray(Children);
+    end;
+
+    local Children2 = Melee.IronSword.Sounds.Hits:GetChildren();
+
+    local function getRandomHitSound() -- Line: 39
+        -- upvalues: TableUtil (ref), Children2 (copy)
+        return TableUtil.chooseRandomValueFromArray(Children2);
+    end;
+
+    local Children3 = Melee.BattleAxe.Sounds.Slashes:GetChildren();
+
+    local function getRandomSlashSound() -- Line: 44
+        -- upvalues: TableUtil (ref), Children3 (copy)
+        return TableUtil.chooseRandomValueFromArray(Children3);
+    end;
+
+    local function getHitInfo() -- Line: 48
+        -- upvalues: TableUtil (ref), Children2 (copy)
+        return {
+            includeSlashLine = true,
+            sound = TableUtil.chooseRandomValueFromArray(Children2)
+        };
+    end;
+
+    local function _getSoundInfo(p3) -- Line: 56
+        -- upvalues: TableUtil (ref), Children3 (copy)
+        local Hitboxes = p3.Hitboxes;
+
+        return {
+            soundsToPlay = {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children3),
+                    parent = Hitboxes.Hitbox
+                }
+            }
+        };
+    end;
+
+    local v4, v5 = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponPresetSkillTemplateSets).create("heavyMelee", "axe");
+    local v6 = {
+        displayName = "Bardiche",
+        tool = Weapons.Bardiche,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Melee.MeleeWeaponClient
+    };
+    local v7 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Melee.MeleeWeaponServer;
+    v6.serverClassModulePath = v7;
+    v6.offsale = false;
+    v6.vaulted = false;
+    v6.refundIfVaulted = false;
+    v6.damage = 41;
+    v6.hitboxTipExtensions = {
+        Hitbox = Vector3.new(0, 2, 0),
+        Hitbox2 = Vector3.new(0, 2, 0)
+    };
+    v6.lethalLimbDismembermentChance = 0.04;
+    v6.nonLethalLimbDismembermentChance = 0.4;
+    v6.limbDismembermentChanceOnKill = 1;
+    v6.type = "weapon";
+    v6.archetype = "polearm";
+    v6.class = nil;
+    v6.rarity = "uncommon";
+    v6.equipDuration = nil;
+    v6.cooldown = 1.73;
+    v6.slashMetadata = {
+        {
+            animation = Melee.Bardiche.Animations.Slash1_2,
+
+            getLimbDismembermentInfo = function() -- Line: 107, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "detach",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 120, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = { {
+                            type = "slash",
+                            scale = 1.5
+                        } }
+                };
+            end,
+
+            getSoundInfo = function(p8) -- Line: 132, Name: getSoundInfo
+                -- upvalues: Melee (ref)
+                return {
+                    soundsToPlay = {
+                        {
+                            soundObject = Melee.BattleAxe.Sounds.Slashes["1"],
+                            parent = p8.Hitboxes.Hitbox
+                        }
+                    }
+                };
+            end
+        },
+        {
+            animation = Melee.Bardiche.Animations.Slash2_2,
+
+            getLimbDismembermentInfo = function() -- Line: 150, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "detach",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 163, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = { {
+                            type = "slash",
+                            scale = 1.5,
+                            rotationSign = -1
+                        } }
+                };
+            end,
+
+            getSoundInfo = function(p9) -- Line: 177, Name: getSoundInfo
+                -- upvalues: Melee (ref)
+                return {
+                    soundsToPlay = {
+                        {
+                            soundObject = Melee.BattleAxe.Sounds.Slashes["2"],
+                            parent = p9.Hitboxes.Hitbox
+                        }
+                    }
+                };
+            end
+        },
+        {
+            animation = Melee.Bardiche.Animations.Slash3_2,
+
+            getLimbDismembermentInfo = function() -- Line: 195, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "detach",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 208, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = { {
+                            type = "lunge"
+                        } }
+                };
+            end,
+
+            getSoundInfo = function(p10) -- Line: 218, Name: getSoundInfo
+                -- upvalues: Melee (ref)
+                return {
+                    soundsToPlay = {
+                        {
+                            soundObject = Melee.BattleAxe.Sounds.Slashes["3"],
+                            parent = p10.Hitboxes.Hitbox
+                        }
+                    }
+                };
+            end
+        }
+    };
+    v6.gkConfig = {
+        gkId = GloryKillsIds.bardiche,
+        getSlashTrailInfo = getSlashTrailInfo,
+
+        getSlashSoundInfo = function(p11) -- Line: 239, Name: getSlashSoundInfo
+            -- upvalues: TableUtil (ref), Children3 (copy)
+            local Hitboxes = p11.Hitboxes;
+
+            return {
+                soundsToPlay = {
+                    {
+                        soundObject = TableUtil.chooseRandomValueFromArray(Children3),
+                        parent = Hitboxes.Hitbox
+                    }
+                }
+            };
+        end,
+
+        getStabInSoundsToPlay = function() -- Line: 254, Name: getStabInSoundsToPlay
+            -- upvalues: TableUtil (ref), Children2 (copy)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children2)
+                }
+            };
+        end,
+
+        getStabOutSoundsToPlay = function() -- Line: 261, Name: getStabOutSoundsToPlay
+            -- upvalues: TableUtil (ref), Children2 (copy)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children2)
+                }
+            };
+        end
+    };
+    v6.finishMetadata = {
+        maxDistanceToFinish = 10,
+        animation = Melee.Bardiche.Animations.Finish,
+
+        getStartSoundInfo = function(p12) -- Line: 275, Name: getStartSoundInfo
+            -- upvalues: Melee (ref)
+            return {
+                soundsToPlay = {
+                    {
+                        soundObject = Melee.IronSword.Sounds.Finishes["1"],
+                        parent = p12.Contents.Handle
+                    }
+                }
+            };
+        end,
+
+        getCraterInfos = function(u13) -- Line: 288, Name: getCraterInfos
+            local Parent = u13.Parent;
+
+            return {
+                {
+                    craterType = "rectangle",
+
+                    getMakeCraterParams = function() -- Line: 295, Name: getMakeCraterParams
+                        -- upvalues: u13 (copy), Parent (copy)
+                        return {
+                            directionalOffset = 3,
+                            center = u13.Hitboxes.Hitbox.Position + Vector3.new(0, 2, 0),
+                            direction = Parent.HumanoidRootPart.CFrame.LookVector
+                        };
+                    end
+                }
+            };
+        end,
+
+        slashMetadata = {
+            {
+                getLimbDismembermentInfo = function() -- Line: 308, Name: getLimbDismembermentInfo
+                    -- upvalues: TableUtil (ref), Children (copy)
+                    return {
+                        type = "detach",
+                        sound = TableUtil.chooseRandomValueFromArray(Children)
+                    };
+                end,
+
+                getHitInfo = getHitInfo,
+                getHitboxInfo = getSlashHitboxInfo,
+                getTrailInfo = getSlashTrailInfo,
+
+                getSoundInfo = function(p14) -- Line: 337, Name: getSoundInfo
+                    -- upvalues: Melee (ref)
+                    return {
+                        soundsToPlay = {
+                            {
+                                soundObject = Melee.BattleAxe.Sounds.Slashes["4"],
+                                parent = p14.Hitboxes.Hitbox
+                            }
+                        }
+                    };
+                end
+            }
+        }
+    };
+    v6.flourishMetadata = {
+        animation = Melee.Bardiche.Animations.Flourish,
+        getTrailInfo = getSlashTrailInfo
+    };
+    v6.parryMetadata = {
+        {
+            animation = Melee.Bardiche.Animations.Parry
+        }
+    };
+    v6.idleMetadata = {
+        animation = Melee.Bardiche.Animations.Idle
+    };
+    v6.equipMetadata = {
+        animation = Melee.Bardiche.Animations.Equip,
+        getTrailInfo = getSlashTrailInfo,
+        sound = Melee.IronSword.Sounds.Equip
+    };
+    v6.unequipMetadata = {
+        sound = Melee.IronSword.Sounds.Unequip
+    };
+    v6.skillConfigs = v4;
+    v6.defaultSkillSlots = v5;
+    v6.creditsPrice = 12500;
+    v6.level = 0;
+    v6.unlockFirst = nil;
+    v6.attributes = {
+        form = "Double-Handed",
+        weight = "Heavy",
+        length = "Large"
+    };
+    v6.walkSpeedMultiplierWhenEquipped = 1;
+    v6.statsToShow = WeaponMetadataConstants.meleeStatsToShow;
+
+    return v6;
+end;

@@ -1,0 +1,448 @@
+--[[
+	NOMBRE: BackpackItemComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Backpack.BackpackItemComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local GuiService = game:GetService("GuiService");
+local UserInputService = game:GetService("UserInputService");
+local LocalPlayer = game.Players.LocalPlayer;
+local PlayerGui = LocalPlayer.PlayerGui;
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local UIColors = require(game.ReplicatedStorage.Shared.Source.UI.UIColors);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local BackpackConstantsClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackConstantsClient);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local MobileButtonsUtilClient = require(game.ReplicatedStorage.Client.Source.MobileButtons.MobileButtonsUtilClient);
+local ToolHandlerClient = require(game.ReplicatedStorage.Client.Source.Tool.ToolHandlerClient);
+local BackpackItemRechargeComponentClient = require(game.ReplicatedStorage.Client.Source.Backpack.BackpackItemRechargeComponentClient);
+local useItemState = require(game.ReplicatedStorage.Client.Source.Roact.Hooks.useItemState);
+local ItemHandler = require(game.ReplicatedStorage.Shared.Source.Item.ItemHandler);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local u2 = {
+    Enum.KeyCode.One,
+    Enum.KeyCode.Two,
+    Enum.KeyCode.Three,
+    Enum.KeyCode.Four,
+    Enum.KeyCode.Five,
+    Enum.KeyCode.Six,
+    Enum.KeyCode.Seven,
+    Enum.KeyCode.Eight,
+    Enum.KeyCode.Nine,
+    Enum.KeyCode.Zero
+};
+local u3 = {
+    [10] = "0"
+};
+
+function v1.toggleTool(p4) -- Line: 44
+    -- upvalues: RoduxStore (copy), ToolHandlerClient (copy)
+    local tool = p4.props.tool;
+
+    if tool == RoduxStore.store:getState().tool.equipped then
+        ToolHandlerClient.unequipTools();
+
+        return;
+    end;
+
+    ToolHandlerClient.equipTool(tool);
+end;
+
+function v1.init(p5) -- Line: 55
+    -- upvalues: Roact (copy)
+    local v6, v7 = Roact.createBinding(Vector2.new());
+    p5.mouseLocationBinding = v6;
+    p5.updateMouseLocationBinding = v7;
+    local v8, v9 = Roact.createBinding(Vector2.new());
+    p5.absSizeBinding = v8;
+    p5.updateAbsSizeBinding = v9;
+end;
+
+function v1.onIsBeingDraggedChanged(u10) -- Line: 60
+    -- upvalues: LocalPlayer (copy), UserInputService (copy)
+    local _maid = u10._maid;
+
+    if not u10.props.isBeingDragged then
+        _maid.dragConn = nil;
+
+        return;
+    end;
+
+    local Mouse = LocalPlayer:GetMouse();
+    u10.updateMouseLocationBinding(Vector2.new(Mouse.X, Mouse.Y));
+    _maid.dragConn = UserInputService.InputChanged:Connect(function(p11) -- Line: 69
+        -- upvalues: u10 (copy), Mouse (copy)
+        if p11.UserInputType == Enum.UserInputType.MouseMovement or (p11.UserInputType == Enum.UserInputType.Touch or p11.UserInputType == Enum.UserInputType.Gamepad1) then
+            u10.updateMouseLocationBinding(Vector2.new(Mouse.X, Mouse.Y));
+        end;
+    end);
+end;
+
+function v1.onIdxChanged(u12) -- Line: 79
+    -- upvalues: u2 (copy), UserInputService (copy)
+    local _maid = u12._maid;
+    local u13 = u2[u12.props.idx];
+
+    if u13 then
+        _maid.keybindConn = UserInputService.InputBegan:Connect(function(p14, p15) -- Line: 85
+            -- upvalues: u13 (copy), u12 (copy)
+            if p15 then
+                return;
+            end;
+
+            if u13 and p14.KeyCode == u13 then
+                u12:toggleTool();
+            end;
+        end);
+
+        return;
+    end;
+
+    _maid.keybindConn = nil;
+end;
+
+function v1.didMount(p16) -- Line: 99
+    -- upvalues: Maid (copy)
+    p16._maid = Maid.new();
+    p16:onIsBeingDraggedChanged();
+    p16:onIdxChanged();
+end;
+
+function v1.didUpdate(p17, p18) -- Line: 107
+    local props = p17.props;
+
+    if props.isBeingDragged ~= p18.isBeingDragged then
+        p17:onIsBeingDraggedChanged();
+    end;
+
+    if props.idx ~= p18.idx then
+        p17:onIdxChanged();
+    end;
+end;
+
+function v1.willUnmount(p19) -- Line: 118
+    p19._maid:Destroy();
+end;
+
+local u43 = RoactRodux.connect({ "backpackClient" }, function(p20, p21) -- Line: 122
+    local v22 = p20.backpackClient.idxDragging ~= nil;
+    local v23 = {
+        isDraggingSomething = v22
+    };
+
+    if v22 then
+        v22 = p20.backpackClient.idxHovering == p21.idx;
+    end;
+
+    v23.isSelected = v22;
+
+    return v23;
+end)(function(p24) -- Line: 129
+    -- upvalues: useItemState (copy), UIColors (copy), BackpackConstantsClient (copy), Roact (copy), ButtonComponentClient (copy), RoduxStore (copy), MobileButtonsUtilClient (copy), Maid (copy), GuiService (copy), UserInputService (copy), TextComponentClient (copy), ItemHandler (copy), UIConstants (copy), u3 (copy), BackpackItemRechargeComponentClient (copy)
+    local isForDragging = p24.isForDragging;
+    local tool = p24.tool;
+    local isEquipped = p24.isEquipped;
+    local size = p24.size;
+    local position = p24.position;
+    local onClick = p24.onClick;
+    local onInputBegan = p24.onInputBegan;
+    local idx = p24.idx;
+    local isDraggingSomething = p24.isDraggingSomething;
+    local isSelected = p24.isSelected;
+    local includeNameText = p24.includeNameText;
+    local v25 = includeNameText == nil and true or includeNameText;
+    local includeOrderText = p24.includeOrderText;
+    local v26 = includeOrderText == nil and true or includeOrderText;
+    local v27 = useItemState(tool, "RechargeCharges");
+    local v28 = v27 == 0;
+    local v29;
+
+    if isEquipped then
+        v29 = UIColors.blue50;
+    elseif v28 then
+        v29 = BackpackConstantsClient.RECHARGE_EMPTY_TEXT_COLOR;
+    else
+        v29 = Color3.fromRGB(255, 255, 255);
+    end;
+
+    local v30;
+
+    if v28 then
+        v30 = BackpackConstantsClient.RECHARGE_EMPTY_TEXT_STROKE_TRANSPARENCY;
+    else
+        v30 = nil;
+    end;
+
+    local createElement = Roact.createElement;
+    local v31 = {
+        text = "",
+        isSelected = isSelected
+    };
+    local v32;
+
+    if isForDragging or not onClick then
+        v32 = nil;
+    else
+        v32 = onClick;
+    end;
+
+    v31.onClick = v32;
+    v31.includeHoverEffects = not isForDragging and not isDraggingSomething;
+    v31.includeClickEffects = not isForDragging;
+    v31.includeStroke = isEquipped;
+    v31.strokeColor = v29;
+
+    function v31.onInputBegan(p33, u34) -- Line: 169
+        -- upvalues: onInputBegan (copy), tool (copy), RoduxStore (ref), MobileButtonsUtilClient (ref), Maid (ref), idx (copy), BackpackConstantsClient (ref), GuiService (ref), UserInputService (ref), onClick (copy)
+        if onInputBegan then
+            onInputBegan(p33, u34);
+        end;
+
+        if tool and (RoduxStore.store:getState().backpackClient.isStorageOpen and (u34.UserInputType == Enum.UserInputType.MouseButton1 or MobileButtonsUtilClient.getIsPressing(u34))) then
+            local u35 = Maid.new();
+            RoduxStore.store:dispatch({
+                type = "BACKPACK_CLIENT_IDX_DRAGGING_CHANGE",
+                payload = idx
+            });
+            u35:GiveTask(function() -- Line: 185
+                -- upvalues: RoduxStore (ref), BackpackConstantsClient (ref), idx (ref)
+                local v36;
+
+                if RoduxStore.store:getState().backpackClient.idxHovering == BackpackConstantsClient.idxHoveringTypes.storage then
+                    v36 = BackpackConstantsClient.MAX_HOTBAR_SLOTS + 1;
+
+                    for i in pairs(RoduxStore.store:getState().backpackClient.storage) do
+                        v36 = math.max(v36, i + 1);
+                    end;
+                else
+                    v36 = RoduxStore.store:getState().backpackClient.idxHovering;
+                end;
+
+                if v36 and v36 ~= idx then
+                    RoduxStore.store:dispatch({
+                        type = "BACKPACK_CLIENT_STORAGE_POSITION_SWAP",
+                        payload = {
+                            position1 = idx,
+                            position2 = v36
+                        }
+                    });
+                end;
+
+                RoduxStore.store:dispatch({
+                    type = "BACKPACK_CLIENT_IDX_DRAGGING_CHANGE",
+                    payload = nil
+                });
+            end);
+            local AbsolutePosition = p33.AbsolutePosition;
+            local AbsoluteSize = p33.AbsoluteSize;
+            local u37 = Vector2.new(AbsolutePosition.X + AbsoluteSize.X / 2, AbsolutePosition.Y + AbsoluteSize.Y / 2) + GuiService:GetGuiInset();
+            u35:GiveTask(function() -- Line: 218
+                -- upvalues: UserInputService (ref), u37 (copy), AbsoluteSize (copy), onClick (ref)
+                if (UserInputService:GetMouseLocation() - u37).Magnitude <= AbsoluteSize.Magnitude / 2 then
+                    onClick();
+                end;
+            end);
+            u35:GiveTask(UserInputService.InputEnded:Connect(function(p38) -- Line: 225
+                -- upvalues: u34 (copy), u35 (copy)
+                if p38.UserInputType == u34.UserInputType or p38.UserInputType == Enum.UserInputType.Gamepad1 then
+                    u35:Destroy();
+                end;
+            end));
+            u35:GiveTask(MobileButtonsUtilClient.connectToPressEnd(u34, function() -- Line: 230
+                -- upvalues: u35 (copy)
+                u35:Destroy();
+            end));
+        end;
+    end;
+
+    v31.color = Color3.fromRGB(35, 35, 35);
+    v31.backgroundTransparency = v28 and 0.4 or 0.5;
+    v31.size = size;
+    v31.position = position;
+    v31.active = not isForDragging;
+    local v39 = {};
+    local createElement2 = Roact.createElement;
+    local v40 = {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(1, 0, 1, 0)
+    };
+    local v41 = {};
+
+    if tool then
+        if v25 then
+            v25 = Roact.createElement(TextComponentClient, {
+                textTransparency = 0,
+                textWrapped = true,
+                fontSize = 12,
+                text = ItemHandler.getItemConfig(tool.Id, tool.Type).displayName,
+                textColor = v29,
+                textStrokeTransparency = v30,
+                size = UDim2.new(1, 0, 1, 0)
+            }, {
+                Padding = Roact.createElement("UIPadding", {
+                    PaddingTop = UDim.new(0, UIConstants.PADDING_XXS),
+                    PaddingLeft = UDim.new(0, UIConstants.PADDING_XXS),
+                    PaddingBottom = UDim.new(0, UIConstants.PADDING_XXS),
+                    PaddingRight = UDim.new(0, UIConstants.PADDING_XXS)
+                })
+            });
+        end;
+    else
+        v25 = tool;
+    end;
+
+    v41.ToolNameText = v25;
+
+    if v26 then
+        if idx <= BackpackConstantsClient.MAX_HOTBAR_SLOTS then
+            v26 = Roact.createElement(TextComponentClient, {
+                textScaled = true,
+                text = u3[idx] or tostring(idx),
+                textColor = v29,
+                textStrokeTransparency = v30,
+                textXAlignment = Enum.TextXAlignment.Left,
+                size = UDim2.new(1, -3, 0, 12),
+                position = UDim2.new(1, 0, 0, 0),
+                anchorPoint = Vector2.new(1, 0)
+            });
+        else
+            v26 = false;
+        end;
+    end;
+
+    v41.ToolOrderText = v26;
+    local v42;
+
+    if v27 == nil then
+        v42 = false;
+    else
+        v42 = Roact.createElement(BackpackItemRechargeComponentClient, {
+            tool = tool
+        });
+    end;
+
+    v41.Recharge = v42;
+    v39.FrameContainer = createElement2("Frame", v40, v41);
+
+    return createElement(ButtonComponentClient, v31, v39);
+end);
+
+function v1.render(u44) -- Line: 281
+    -- upvalues: Roact (copy), u43 (copy), Maid (copy), RoduxStore (copy), PlayerGui (copy)
+    local props = u44.props;
+
+    if props.shouldRender then
+        local tool = props.tool;
+        local idx = props.idx;
+        local isEquipped = props.isEquipped;
+        local isBeingDragged = props.isBeingDragged;
+        local createElement = Roact.createElement;
+        local v46 = {
+            Size = props.size,
+            SizeConstraint = props.sizeConstraint,
+            BackgroundTransparency = 1,
+            LayoutOrder = idx,
+
+            [Roact.Change.AbsoluteSize] = function(p45) -- Line: 300
+                -- upvalues: u44 (copy)
+                u44.updateAbsSizeBinding(p45.AbsoluteSize);
+            end
+        };
+        local v51 = {
+            Button = Roact.createElement(u43, {
+                includeNameText = not isBeingDragged,
+
+                onClick = function() -- Line: 307, Name: onClick
+                    -- upvalues: isBeingDragged (copy), u44 (copy)
+                    if isBeingDragged then
+                        return;
+                    end;
+
+                    u44:toggleTool();
+                end,
+
+                onInputBegan = function(p47, u48) -- Line: 315, Name: onInputBegan
+                    -- upvalues: isBeingDragged (copy), Maid (ref), RoduxStore (ref), idx (copy)
+                    if not (isBeingDragged or u48.UserInputType ~= Enum.UserInputType.MouseMovement and u48.UserInputType ~= Enum.UserInputType.Touch) and u48.UserInputState == Enum.UserInputState.Change then
+                        local u49 = Maid.new();
+                        RoduxStore.store:dispatch({
+                            type = "BACKPACK_CLIENT_IDX_HOVERING_CHANGE",
+                            payload = idx
+                        });
+                        u49:GiveTask(function() -- Line: 327
+                            -- upvalues: RoduxStore (ref), idx (ref)
+                            if RoduxStore.store:getState().backpackClient.idxHovering == idx then
+                                RoduxStore.store:dispatch({
+                                    type = "BACKPACK_CLIENT_IDX_HOVERING_CHANGE",
+                                    payload = nil
+                                });
+                            end;
+                        end);
+                        u49:GiveTask(p47.InputEnded:Connect(function(p50) -- Line: 336
+                            -- upvalues: u48 (copy), u49 (copy)
+                            if p50.UserInputType == u48.UserInputType and p50.UserInputState == Enum.UserInputState.Change then
+                                u49:Destroy();
+                            end;
+                        end));
+                    end;
+                end,
+
+                isEquipped = isEquipped,
+                tool = tool,
+                idx = idx,
+                size = UDim2.new(1, 0, 1, 0),
+                position = UDim2.new(0, 0, 0, 0)
+            })
+        };
+
+        if isBeingDragged then
+            isBeingDragged = Roact.createElement(Roact.Portal, {
+                target = PlayerGui
+            }, {
+                ScreenGuiContainer = Roact.createElement("ScreenGui", {
+                    IgnoreGuiInset = true,
+                    ResetOnSpawn = false,
+                    DisplayOrder = 100,
+                    ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+                }, {
+                    Button = Roact.createElement(u43, {
+                        isForDragging = true,
+                        includeOrderText = false,
+
+                        onClick = function() -- Line: 365, Name: onClick
+                            -- upvalues: u44 (copy)
+                            u44:toggleTool();
+                        end,
+
+                        isEquipped = isEquipped,
+                        tool = tool,
+                        idx = idx,
+                        size = u44.absSizeBinding:map(function(p52) -- Line: 371
+                            return UDim2.new(0, p52.X, 0, p52.Y);
+                        end),
+                        position = Roact.joinBindings({ u44.mouseLocationBinding, u44.absSizeBinding }):map(function(p53) -- Line: 379
+                            local v54 = p53[1];
+                            local v55 = p53[2];
+
+                            return UDim2.new(0, v54.X - v55.X / 2, 0, v54.Y + v55.Y / 2);
+                        end)
+                    })
+                })
+            });
+        end;
+
+        v51.ButtonDragging = isBeingDragged;
+
+        return createElement("Frame", v46, v51);
+    end;
+end;
+
+return v1;

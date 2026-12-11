@@ -1,0 +1,97 @@
+--[[
+	NOMBRE: BallroomWaltzEmote
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.BallroomWaltzEmote
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local Assets = ReplicatedStorage.Shared.Assets;
+local RaycastUtil = require(ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local BallroomWaltz = Assets.Cosmetics.Emote.BallroomWaltz;
+local u1 = {
+    emoteMaids = {}
+};
+
+function u1.start(p2: any, p3: userdata, p4: boolean) -- Line: 18
+    -- upvalues: u1 (copy), Maid (copy), SoundHandler (copy), BallroomWaltz (copy)
+    if u1.emoteMaids[p3] then
+        u1.emoteMaids[p3]:Destroy();
+        u1.emoteMaids[p3] = nil;
+    end;
+
+    local v5 = Maid.createInstanceMaid(p3);
+    u1.emoteMaids[p3] = v5;
+    local HumanoidRootPart = p3:WaitForChild("HumanoidRootPart");
+    v5:GiveTask(SoundHandler.playSound({
+        playType = "destroyAfter",
+        shouldCloneSoundObject = true,
+        soundObject = BallroomWaltz.Sounds.AwaitRequest,
+        parent = HumanoidRootPart
+    }));
+end;
+
+function u1.dance(p6: any, p7: userdata) -- Line: 37
+    -- upvalues: u1 (copy), Maid (copy), VisualEffectsUtil (copy), BallroomWaltz (copy), RunService (copy), RaycastUtil (copy), SoundHandler (copy)
+    if not u1.emoteMaids[p7] then
+        u1.emoteMaids[p7] = Maid.createInstanceMaid(p7);
+    end;
+
+    local HumanoidRootPart = p7:WaitForChild("HumanoidRootPart");
+    local Torso = p7:WaitForChild("Torso");
+    local u8 = u1.emoteMaids[p7];
+    local u9 = VisualEffectsUtil.createRelativeVfx(HumanoidRootPart, BallroomWaltz.Effects.RootPart, BallroomWaltz.Effects.WorldOfBeauty);
+    u8:GiveTask(u9);
+    local u10 = u9.Size.Y / 2;
+    u8:GiveTask(RunService.Heartbeat:Connect(function(p11) -- Line: 51
+        -- upvalues: Torso (copy), RaycastUtil (ref), u10 (copy), u9 (copy)
+        local Position = Torso.Position;
+        local v12 = RaycastUtil.genericRaycast({
+            direction = Vector3.new(-0, -10, -0),
+            ignoreCharacters = true,
+            origin = Position
+        });
+        local _, v13 = RaycastUtil.getRayCf(Position, Vector3.new(-0, -10, -0), v12);
+
+        if v13 then
+            local CFrame_new_ret = CFrame.new(v13 + Vector3.new(0, u10, 0));
+            u9:PivotTo(u9:GetPivot():Lerp(CFrame_new_ret, 1 - 0.01 ^ p11));
+        end;
+    end));
+    local v14 = SoundHandler.playSound({
+        playType = "destroyAfter",
+        shouldCloneSoundObject = true,
+        soundObject = BallroomWaltz.Sounds.Loop1,
+        parent = u9
+    });
+    u8:GiveTask(v14.Ended:Connect(function() -- Line: 73
+        -- upvalues: u8 (copy), SoundHandler (ref), BallroomWaltz (ref), HumanoidRootPart (copy)
+        u8:GiveTask(SoundHandler.playSound({
+            playType = "loop",
+            shouldCloneSoundObject = true,
+            soundObject = BallroomWaltz.Sounds.Loop2,
+            parent = HumanoidRootPart
+        }));
+    end));
+    u8:GiveTask(v14);
+    print(u9, u9.Parent);
+end;
+
+function u1.stop(p15: any, p16: userdata) -- Line: 86
+    -- upvalues: u1 (copy)
+    print("Destroy Immediately");
+
+    if u1.emoteMaids[p16] then
+        u1.emoteMaids[p16]:Destroy();
+        u1.emoteMaids[p16] = nil;
+    end;
+end;
+
+return u1;

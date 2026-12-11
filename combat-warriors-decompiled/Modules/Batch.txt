@@ -1,0 +1,69 @@
+--[[
+	NOMBRE: Batch
+	RUTA:   ReplicatedStorage.Packages.Insight.Batch
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:21
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Codec = require(script.Parent.Codec);
+local u1 = {};
+local u2 = { "analytics", "telemetry", "errors", "servers" };
+u1.MAX_BYTES = 921600;
+u1.MAX_ROWS = 500;
+
+function u1.envelope(p3, p4) -- Line: 8
+    -- upvalues: Codec (copy)
+    return "{\"place_id\":" .. Codec.encode(p3) .. ",\"server_id\":" .. Codec.encode(p4);
+end;
+
+function u1.isAcknowledged(p5, p6) -- Line: 12
+    for i, v in pairs(p5) do
+        if v > 0 and not p6[i] then
+            return false;
+        end;
+    end;
+
+    return true;
+end;
+
+function u1.build(p7, p8, p9, p10) -- Line: 22
+    -- upvalues: u1 (copy), u2 (copy)
+    local v11 = p7:select(math.min(p9, u1.MAX_ROWS - (p10 and 1 or 0)), u1.MAX_BYTES - (p10 and (#p10 or 0) or 0) - #p8 - 256);
+    local v12 = {
+        analytics = {},
+        telemetry = {},
+        errors = {},
+        servers = {}
+    };
+
+    if p10 then
+        table.insert(v12.servers, p10);
+    end;
+
+    for _, v in ipairs(v11) do
+        table.insert(v12[v.stream], v.json);
+    end;
+
+    local v13 = {};
+    local v14 = {};
+
+    for _, v in ipairs(u2) do
+        v13[v] = #v12[v];
+
+        if v13[v] > 0 then
+            local v15 = "\"" .. v .. "\":[" .. table.concat(v12[v], ",") .. "]";
+            table.insert(v14, v15);
+        end;
+    end;
+
+    local v16 = p8 .. "," .. table.concat(v14, ",") .. "}";
+    assert(#v16 <= u1.MAX_BYTES, "Batch exceeds byte budget");
+    assert(#v11 > 0 and true or p10, "No events fit in batch");
+
+    return v16, v13, v11;
+end;
+
+return u1;

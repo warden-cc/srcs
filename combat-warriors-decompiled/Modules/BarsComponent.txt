@@ -1,0 +1,234 @@
+--[[
+	NOMBRE: BarsComponent
+	RUTA:   ReplicatedStorage.Client.Source.InGameHud.Components.BottomStatusIndicatorsComponentClient.BarsComponent
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:51
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local DefaultStaminaHandlerClient = require(ReplicatedStorage.Client.Source.DefaultStamina.DefaultStaminaHandlerClient);
+local useSessionSelector = require(ReplicatedStorage.Client.Source.Roact.Hooks.useSessionSelector);
+local DownedConstants = require(ReplicatedStorage.Shared.Source.Downed.DownedConstants);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local NumberUtil = require(ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local React = require(ReplicatedStorage.Packages.React);
+local Roact = require(ReplicatedStorage.Packages.Roact);
+local SprintConstants = require(ReplicatedStorage.Shared.Source.Sprint.SprintConstants);
+local RoactRodux = require(ReplicatedStorage.Shared.Vendor.RoactRodux);
+local UIConstants = require(ReplicatedStorage.Shared.Source.UI.UIConstants);
+local v1 = Roact.Component:extend(script.Name);
+local script_BarComponent = require(script.BarComponent);
+local PADDING_S = UIConstants.PADDING_S;
+local STAMINA_DRAIN_PER_SECOND = SprintConstants.STAMINA_DRAIN_PER_SECOND;
+local u4 = RoactRodux.connect({ "inGameHudUIScale" }, function(p2) -- Line: 22
+    return {
+        uiScale = p2.inGameHudUIScale
+    };
+end)(function(p3) -- Line: 26
+    -- upvalues: Roact (copy)
+    return Roact.createElement("UIScale", {
+        Scale = p3.uiScale
+    });
+end);
+local u24 = RoactRodux.connect({ "staminaClient" }, function(p5) -- Line: 34
+    return {
+        notEnoughCount = p5.staminaClient.notEnoughCount
+    };
+end)(function(p6) -- Line: 38
+    -- upvalues: React (copy), DefaultStaminaHandlerClient (copy), STAMINA_DRAIN_PER_SECOND (copy), Maid (copy), NumberUtil (copy), Roact (copy), script_BarComponent (copy), PADDING_S (copy), UIConstants (copy)
+    local notEnoughCount = p6.notEnoughCount;
+    local v7, u8 = React.useState(1);
+    local v9, u10 = React.useState(false);
+    local DefaultStamina = DefaultStaminaHandlerClient.getDefaultStamina();
+    local Stamina = DefaultStamina:getStamina();
+    local math_round_ret = math.round(Stamina);
+    local MaxStamina = DefaultStamina:getMaxStamina();
+    local math_round_ret2 = math.round(MaxStamina);
+
+    local function getBarColor() -- Line: 48
+        -- upvalues: STAMINA_DRAIN_PER_SECOND (ref), DefaultStaminaHandlerClient (ref)
+        return STAMINA_DRAIN_PER_SECOND >= DefaultStaminaHandlerClient.staminaDrainPerSecond and Color3.fromRGB(38, 166, 154) or Color3.fromRGB(21, 82, 76);
+    end;
+
+    local function getMultiplierText() -- Line: 52
+        -- upvalues: math_round_ret (copy), math_round_ret2 (copy), STAMINA_DRAIN_PER_SECOND (ref), DefaultStaminaHandlerClient (ref)
+        local v11 = `{math_round_ret} | {math_round_ret2}`;
+        local v12 = STAMINA_DRAIN_PER_SECOND;
+
+        if v12 <= 0 then
+            return v11;
+        end;
+
+        local v13 = math.round(DefaultStaminaHandlerClient.staminaDrainPerSecond / v12 * 100) / 100;
+
+        if v13 == 1 then
+            return v11;
+        end;
+
+        return `{v11} -({v13}x)`;
+    end;
+
+    React.useEffect(function() -- Line: 72
+        -- upvalues: Maid (ref), DefaultStaminaHandlerClient (ref), NumberUtil (ref), u8 (copy), u10 (copy)
+        local u14 = Maid.new();
+        local DefaultStamina2 = DefaultStaminaHandlerClient.getDefaultStamina();
+        local u15 = nil;
+        local u16 = nil;
+        local u17 = nil;
+
+        local function onNextStep() -- Line: 81
+            -- upvalues: u16 (ref), u17 (ref)
+            u16 = nil;
+            u17();
+        end;
+
+        u17 = function() -- Line: 86, Name: updatePercentageFraction
+            -- upvalues: u16 (ref), DefaultStamina2 (copy), NumberUtil (ref), u15 (ref), u8 (ref), onNextStep (copy)
+            if u16 then
+                task.cancel(u16);
+                u16 = nil;
+            end;
+
+            local MaxStamina2 = DefaultStamina2:getMaxStamina();
+            local v18 = NumberUtil.truncateNumber(DefaultStamina2:getStamina() / MaxStamina2, 0.01);
+            local v19 = v18 ~= v18 and 1 or v18;
+
+            if v19 ~= u15 then
+                u8(v19);
+                u15 = v19;
+            end;
+
+            local SecondsUntilStepChange = DefaultStamina2:getSecondsUntilStepChange(MaxStamina2 * 0.01);
+
+            if SecondsUntilStepChange then
+                u16 = task.delay(SecondsUntilStepChange + 0.001, onNextStep);
+            end;
+        end;
+
+        u17();
+        u14:GiveTask(function() -- Line: 113
+            -- upvalues: u16 (ref)
+            if u16 then
+                task.cancel(u16);
+            end;
+        end);
+        u14:GiveTask(DefaultStamina2:getStaminaChangedSignal():Connect(u17));
+        u14:GiveTask(DefaultStamina2:getMaxStaminaChangedSignal():Connect(u17));
+
+        local function updateIsGainBlocked() -- Line: 122
+            -- upvalues: u10 (ref), DefaultStamina2 (copy)
+            u10(DefaultStamina2:getIsGainBlocked());
+        end;
+
+        u10(DefaultStamina2:getIsGainBlocked());
+        u14:GiveTask(DefaultStamina2:getIsGainBlockedChangedSignal():Connect(updateIsGainBlocked));
+
+        return function() -- Line: 129
+            -- upvalues: u14 (copy)
+            u14:Destroy();
+        end;
+    end, { u8 });
+    local createElement = Roact.createElement;
+    local v20 = {
+        layoutOrder = 2,
+        notEnoughCount = notEnoughCount,
+        shouldFadeOut = v7 >= 1,
+        isGainBlocked = v9,
+        percentageFraction = v7,
+        value = math_round_ret,
+        maxValue = math_round_ret2,
+        size = UDim2.new(0.5, -PADDING_S / 2, 1, 0),
+        textPosition = UDim2.new(1, UIConstants.PADDING_XS, 0, 0),
+        barColor = STAMINA_DRAIN_PER_SECOND >= DefaultStaminaHandlerClient.staminaDrainPerSecond and Color3.fromRGB(38, 166, 154) or Color3.fromRGB(21, 82, 76)
+    };
+    local v21 = `{math_round_ret} | {math_round_ret2}`;
+    local v22 = STAMINA_DRAIN_PER_SECOND;
+    local staminaDrainPerSecond = DefaultStaminaHandlerClient.staminaDrainPerSecond;
+
+    if v22 > 0 then
+        local v23 = math.round(staminaDrainPerSecond / v22 * 100) / 100;
+
+        if v23 ~= 1 then
+            v21 = `{v21} -({v23}x)`;
+        end;
+    end;
+
+    v20.text = v21;
+    v20.textXAlignment = Enum.TextXAlignment.Left;
+
+    return createElement(script_BarComponent, v20);
+end);
+local u33 = RoactRodux.connect({ "health" }, function(p25) -- Line: 150
+    -- upvalues: DownedConstants (copy)
+    local health = p25.health;
+    local v26 = health.current <= DownedConstants.HP_TO_DOWN_AT;
+    local math_round_ret = math.round(v26 and health.current or health.current - DownedConstants.HP_TO_DOWN_AT);
+    local math_round_ret2 = math.round(v26 and DownedConstants.HP_TO_DOWN_AT or health.max - DownedConstants.HP_TO_DOWN_AT);
+    local v27 = math_round_ret / math_round_ret2;
+    local v28 = v26 and Color3.fromHSV(1, 0.8, 0.8) or Color3.fromHSV(v27 / 3, 0.8, 0.8);
+    local v29 = v26 and Color3.fromHSV(1, 0.8, 0.8) or nil;
+    local v30;
+
+    if v27 == 1 then
+        v30 = not v26;
+    else
+        v30 = false;
+    end;
+
+    return {
+        shouldFadeOut = v30,
+        percentageFraction = v27,
+        value = math_round_ret,
+        maxValue = math_round_ret2,
+        barColor = v28,
+        barBorderColor = v29
+    };
+end, function() -- Line: 173
+    -- upvalues: PADDING_S (copy), UIConstants (copy)
+    return {
+        layoutOrder = 1,
+        size = UDim2.new(0.5, -PADDING_S / 2, 1, 0),
+        textPosition = UDim2.new(-1, -UIConstants.PADDING_XS, 0, 0),
+        textXAlignment = Enum.TextXAlignment.Right
+    };
+end)(function(p31) -- Line: 180
+    -- upvalues: useSessionSelector (copy), Roact (copy), script_BarComponent (copy)
+    local table_clone_ret = table.clone(p31);
+
+    if useSessionSelector(function(p32) -- Line: 182
+        return p32.death.suppressDeath();
+    end) and p31.percentageFraction <= 0.01 then
+        table_clone_ret.shouldFadeOut = true;
+    end;
+
+    return Roact.createElement(script_BarComponent, table_clone_ret);
+end);
+
+function v1.render(p34) -- Line: 193
+    -- upvalues: Roact (copy), PADDING_S (copy), u4 (copy), u24 (copy), u33 (copy)
+    local layoutOrder = p34.props.layoutOrder;
+    local v35 = {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, PADDING_S),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Horizontal,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        UIScale = Roact.createElement(u4),
+        StaminaBar = Roact.createElement(u24),
+        HealthBar = Roact.createElement(u33)
+    };
+
+    return Roact.createElement("Frame", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0, 350, 0, 15),
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        LayoutOrder = layoutOrder
+    }, v35);
+end;
+
+return v1;
