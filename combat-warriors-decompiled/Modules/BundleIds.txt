@@ -1,0 +1,59 @@
+--[[
+	NOMBRE: BundleIds
+	RUTA:   ReplicatedStorage.Shared.Source.Bundle.BundleIds
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    none = "bundle1",
+    berserker = "bundle2",
+    saiyan = "bundle3",
+    epicKnight = "bundle4",
+    gladiator = "bundle5",
+    batmanWhoLaughs = "bundle6",
+    headlessHorseman = "bundle7",
+    chainsawMan = "bundle8",
+    mysticWarrior = "bundle9",
+    waterPrincess = "bundle10",
+    knight = "bundle11",
+    mercenaryKnight = "bundle12",
+    monsterHunter = "bundle13",
+    darkCat = "bundle14",
+    goblinSlayer = "bundle15",
+    catPrince = "bundle16",
+    royalCat = "bundle17",
+    tailedBeastForm2 = "bundle18",
+    tailedBeastForm1 = "bundle19",
+    tailedBeastForm1Style2 = "bundle20",
+    tailedBeastForm2Style2 = "bundle21",
+    grimReaper = "bundle22",
+    winterWarrior = "bundle23",
+    sgtClaus = "bundle24",
+    rookieChestplate = "bundle25",
+    redKnight = "bundle26",
+    ronin = "bundle27",
+    jokester = "bundle28",
+    scarecrow = "bundle29",
+    rogueKnight = "bundle30",
+    royalDefender = "bundle31",
+    oniAssassin = "bundle32",
+    lionGeneral = "bundle33",
+    juggernaut = "bundle34",
+    metalKnight = "bundle35",
+    bloodKnight = "bundle36",
+    wizardKnight = "bundle37",
+    skeletal = "bundle38",
+    aotCape = "bundle39",
+    wizardRobes = "bundle40",
+    susanooRibcage = "bundle41",
+    susanooV1 = "bundle42",
+    susanooV2 = "bundle43",
+    nightSkeleton = "bundle44",
+    demonKnight = "bundle45",
+    hoodedRobe = "bundle46",
+    icyFrostRevenant = "bundle47"
+};

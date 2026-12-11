@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: BundlePieceConfig
+	RUTA:   ReplicatedStorage.Shared.Assets.Cosmetics.Bundles.Berserker.Chestplate.BundlePieceConfig
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:32
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    type = "body",
+    isMetal = true,
+
+    getCharacterPart = function(p1) -- Line: 5, Name: getCharacterPart
+        return p1.Torso;
+    end,
+
+    getC0 = function() -- Line: 9, Name: getC0
+        return CFrame.new(0, 0.0123713017, -0.45029068, 1, 0, 0, 0, 1, 0, 0, 0, 1);
+    end
+};

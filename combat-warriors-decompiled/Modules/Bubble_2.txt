@@ -1,0 +1,50 @@
+--[[
+	NOMBRE: Bubble
+	RUTA:   ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConfigs.Configs.Bubble
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:04
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ParryShield = game.ReplicatedStorage.Shared.Assets.Cosmetics.ParryShield;
+
+return function() -- Line: 4
+    -- upvalues: ParryShield (copy)
+    return {
+        displayName = "Bubble",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+        shieldInstance = ParryShield.Shields.Bubble,
+        characterC1 = CFrame.new(0, 0, 0),
+
+        onToggleChanged = function(p1, p2, p3) -- Line: 18, Name: onToggleChanged
+            local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+            local PrimaryPart = p1.PrimaryPart;
+            PrimaryPart.BubbleOuter.Transparency = p2 and 0 or 1;
+            PrimaryPart.BubbleColor.Transparency = p2 and 0.01 or 1;
+            VFXClient.runEffect("DefaultParryToggle", {
+                p1,
+                p2,
+                {
+                    includeTransparency = false
+                }
+            }, nil, p3);
+        end,
+
+        onParried = function(p4, p5, p6) -- Line: 31, Name: onParried
+            require(game.ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryHit", {
+                p4,
+                p6,
+                p5,
+                {
+                    includeExpand = true,
+                    expandScale = 1.25
+                }
+            });
+        end
+    };
+end;

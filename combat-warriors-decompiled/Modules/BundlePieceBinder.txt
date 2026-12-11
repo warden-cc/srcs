@@ -1,0 +1,14 @@
+--[[
+	NOMBRE: BundlePieceBinder
+	RUTA:   ReplicatedStorage.Shared.Source.Bundle.BundlePieceBinder
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:45
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Binder = require(game.ReplicatedStorage.Shared.Vendor.Binder.Binder);
+local BundlePiece = require(game.ReplicatedStorage.Shared.Source.Bundle.BundlePiece);
+
+return Binder.new("BundlePiece", BundlePiece);

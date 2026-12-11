@@ -1,0 +1,33 @@
+--[[
+	NOMBRE: BreathWindup
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Bosses.SaintNick.BreathWindup
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:13
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+
+return {
+    start = function(p1: any, p2: userdata) -- Line: 7, Name: start
+        -- upvalues: ReplicatedStorage (copy), SoundHandler (copy), ForgeVFX (copy)
+        local v3 = ReplicatedStorage.Shared.Assets.NPCs.SaintNick.VFX.Breath.Enable2:Clone();
+        v3:PivotTo(p2.CFrame);
+        v3.Parent = workspace.EffectsJunk;
+        SoundHandler.playSound({
+            shouldCloneSoundObject = true,
+            playType = "destroyAfter",
+            soundObject = ReplicatedStorage.Shared.Assets.NPCs.SaintNick.SFX.Breath.Action,
+            parent = p2,
+            props = {
+                Volume = 2.5
+            }
+        });
+        ForgeVFX.emit(v3).Finished:await();
+        v3:Destroy();
+    end
+};

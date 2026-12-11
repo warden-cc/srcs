@@ -1,0 +1,57 @@
+--[[
+	NOMBRE: BowSwapCooldown
+	RUTA:   ReplicatedStorage.Shared.Source.Ranged.BowSwapCooldown
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:05
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local WeaponIds = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local UtilityIds = require(game.ReplicatedStorage.Shared.Source.Utility.UtilityIds);
+local v1 = {
+    COOLDOWN = 0.6
+};
+local u2 = {
+    [WeaponIds.longbow] = true,
+    [WeaponIds.crossbow] = true,
+    [WeaponIds.heavyBow] = true,
+    [WeaponIds.cupidsLongbow] = true,
+    [WeaponIds.thornedCrossbow] = true,
+    [UtilityIds.armCrossbow] = true
+};
+local u3 = {
+    [WeaponIds.throwableKunai] = true,
+    [WeaponIds.throwableShuriken] = true,
+    [UtilityIds.throwableKunai] = true,
+    [UtilityIds.throwableShuriken] = true
+};
+
+function v1.isBowItemId(p4: string?) -- Line: 31
+    -- upvalues: u2 (copy)
+    local v5;
+
+    if p4 == nil then
+        v5 = false;
+    else
+        v5 = u2[p4] == true;
+    end;
+
+    return v5;
+end;
+
+function v1.isThrowableItemId(p6: string?) -- Line: 35
+    -- upvalues: u3 (copy)
+    local v7;
+
+    if p6 == nil then
+        v7 = false;
+    else
+        v7 = u3[p6] == true;
+    end;
+
+    return v7;
+end;
+
+return v1;

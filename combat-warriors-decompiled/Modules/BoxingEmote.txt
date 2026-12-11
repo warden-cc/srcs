@@ -1,0 +1,62 @@
+--[[
+	NOMBRE: BoxingEmote
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.Boxing.BoxingEmote
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local WeldUtil = require(ReplicatedStorage.Shared.Source.Weld.WeldUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Boxing = ReplicatedStorage.Shared.Assets.Cosmetics.Emote.Boxing;
+local u7 = {
+    emoteMaids = {},
+
+    _createGloves = function(p1: userdata) -- Line: 11, Name: _createGloves
+        -- upvalues: Maid (copy), Boxing (copy), WeldUtil (copy)
+        local v2 = Maid.new();
+        local v3 = p1:FindFirstChild("Left Arm");
+        local v4 = p1:FindFirstChild("Right Arm");
+
+        if v3 then
+            local v5 = Boxing.Props.LGlove:Clone();
+            v5.CFrame = v3.CFrame * CFrame.new(-0.09, -1.087, -0.02);
+            v5.Parent = v3;
+            WeldUtil.createWeldConstraint(v5, v3);
+            v2:GiveTask(v5);
+        end;
+
+        if v4 then
+            local v6 = Boxing.Props.RGlove:Clone();
+            v6.CFrame = v4.CFrame * CFrame.new(0.09, -1.087, -0.02);
+            v6.Parent = v4;
+            WeldUtil.createWeldConstraint(v6, v4);
+            v2:GiveTask(v6);
+        end;
+
+        return v2;
+    end
+};
+
+function u7.start(p8: any, p9: userdata, p10: boolean) -- Line: 40
+    -- upvalues: u7 (copy), Maid (copy)
+    if u7.emoteMaids[p9] then
+        u7.emoteMaids[p9]:Destroy();
+    end;
+
+    local v11 = Maid.createInstanceMaid(p9);
+    u7.emoteMaids[p9] = v11;
+    v11:GiveTask(u7._createGloves(p9));
+end;
+
+function u7.stop(p12: any, p13: userdata) -- Line: 53
+    -- upvalues: u7 (copy)
+    if u7.emoteMaids[p13] then
+        u7.emoteMaids[p13]:Destroy();
+    end;
+end;
+
+return u7;

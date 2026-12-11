@@ -1,0 +1,209 @@
+--[[
+	NOMBRE: BoxingEmoteAnimationVariant2
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.Boxing.BoxingEmoteAnimationVariant2
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Assets = ReplicatedStorage.Shared.Assets;
+local BoxingEmote = require(ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.Boxing.BoxingEmote);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Boxing = Assets.Cosmetics.Emote.Boxing;
+local u1 = {};
+
+return {
+    start = function(p2, p3) -- Line: 17, Name: start
+        -- upvalues: u1 (copy), Maid (copy), BoxingEmote (copy), SoundHandler (copy), Boxing (copy)
+        if u1[p3.player] then
+            return;
+        end;
+
+        local v4 = Maid.new();
+        local u5 = {
+            isCancelled = false,
+            maid = v4,
+            root = p3.player.Character.HumanoidRootPart
+        };
+        u1[p3.player] = u5;
+        v4:GiveTask(BoxingEmote._createGloves(p3.player.Character));
+        local u6 = SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = Boxing.Sounds.Variant2,
+            parent = u5.root
+        });
+        v4:GiveTask(function() -- Line: 39
+            -- upvalues: u5 (copy), u6 (copy)
+            if u5.isCancelled then
+                u6:Destroy();
+            end;
+        end);
+    end,
+
+    destroy = function(p7, p8, p9) -- Line: 46, Name: destroy
+        -- upvalues: u1 (copy)
+        local v10 = u1[p8.player];
+
+        if v10 then
+            v10.isCancelled = p9;
+            v10.maid:Destroy();
+            u1[p8.player] = nil;
+        end;
+    end,
+
+    Event1 = function(p11, p12) -- Line: 56, Name: Event1
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v13 = u1[p12.player];
+
+        if not v13 then
+            return;
+        end;
+
+        local u14 = VisualEffectsUtil.createRelativeVfx(v13.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.FightStartSpecs);
+        ForgeVFX.emit(u14).Finished:andThen(function() -- Line: 63
+            -- upvalues: u14 (copy)
+            u14:Destroy();
+        end);
+    end,
+
+    Event2 = function(p15, p16) -- Line: 68, Name: Event2
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v17 = u1[p16.player];
+
+        if not v17 then
+            return;
+        end;
+
+        local u18 = VisualEffectsUtil.createRelativeVfx(v17.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.GutHit);
+        ForgeVFX.emit(u18).Finished:andThen(function() -- Line: 75
+            -- upvalues: u18 (copy)
+            u18:Destroy();
+        end);
+    end,
+
+    Event3 = function(p19, p20) -- Line: 80, Name: Event3
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v21 = u1[p20.player];
+
+        if not v21 then
+            return;
+        end;
+
+        local u22 = VisualEffectsUtil.createRelativeVfx(v21.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.FloorDust1);
+        ForgeVFX.emit(u22).Finished:andThen(function() -- Line: 87
+            -- upvalues: u22 (copy)
+            u22:Destroy();
+        end);
+    end,
+
+    Event4 = function(p23, p24) -- Line: 92, Name: Event4
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v25 = u1[p24.player];
+
+        if not v25 then
+            return;
+        end;
+
+        local u26 = VisualEffectsUtil.createRelativeVfx(v25.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.FloorDust1);
+        ForgeVFX.emit(u26).Finished:andThen(function() -- Line: 99
+            -- upvalues: u26 (copy)
+            u26:Destroy();
+        end);
+    end,
+
+    Event5 = function(p27, p28) -- Line: 104, Name: Event5
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v29 = u1[p28.player];
+
+        if not v29 then
+            return;
+        end;
+
+        local u30 = VisualEffectsUtil.createRelativeVfx(v29.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.GutHit2);
+        ForgeVFX.emit(u30).Finished:andThen(function() -- Line: 111
+            -- upvalues: u30 (copy)
+            u30:Destroy();
+        end);
+    end,
+
+    Event6 = function(p31, p32) -- Line: 116, Name: Event6
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v33 = u1[p32.player];
+
+        if not v33 then
+            return;
+        end;
+
+        local u34 = VisualEffectsUtil.createRelativeVfx(v33.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.FaceHit);
+        ForgeVFX.emit(u34).Finished:andThen(function() -- Line: 123
+            -- upvalues: u34 (copy)
+            u34:Destroy();
+        end);
+    end,
+
+    Event7 = function(p35, p36) -- Line: 128, Name: Event7
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v37 = u1[p36.player];
+
+        if not v37 then
+            return;
+        end;
+
+        local u38 = VisualEffectsUtil.createRelativeVfx(v37.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.Uptilt);
+        ForgeVFX.emit(u38).Finished:andThen(function() -- Line: 135
+            -- upvalues: u38 (copy)
+            u38:Destroy();
+        end);
+    end,
+
+    Event8 = function(p39, p40) -- Line: 140, Name: Event8
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v41 = u1[p40.player];
+
+        if not v41 then
+            return;
+        end;
+
+        local u42 = VisualEffectsUtil.createRelativeVfx(v41.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.PreSlamJuice);
+        ForgeVFX.emit(u42).Finished:andThen(function() -- Line: 147
+            -- upvalues: u42 (copy)
+            u42:Destroy();
+        end);
+    end,
+
+    Event9 = function(p43, p44) -- Line: 152, Name: Event9
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v45 = u1[p44.player];
+
+        if not v45 then
+            return;
+        end;
+
+        local u46 = VisualEffectsUtil.createRelativeVfx(v45.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.FinalHit);
+        ForgeVFX.emit(u46).Finished:andThen(function() -- Line: 159
+            -- upvalues: u46 (copy)
+            u46:Destroy();
+        end);
+    end,
+
+    Event10 = function(p47, p48) -- Line: 164, Name: Event10
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Boxing (copy), ForgeVFX (copy)
+        local v49 = u1[p48.player];
+
+        if not v49 then
+            return;
+        end;
+
+        local u50 = VisualEffectsUtil.createRelativeVfx(v49.root, Boxing.Effects.Variant2.RootPart, Boxing.Effects.Variant2.KnockOut);
+        ForgeVFX.emit(u50).Finished:andThen(function() -- Line: 171
+            -- upvalues: u50 (copy)
+            u50:Destroy();
+        end);
+    end
+};

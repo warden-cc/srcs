@@ -1,0 +1,23 @@
+--[[
+	NOMBRE: BreathBegin
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Bosses.SaintNick.BreathBegin
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:13
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+
+return {
+    start = function(p1: any, p2: userdata) -- Line: 6, Name: start
+        -- upvalues: ReplicatedStorage (copy), ForgeVFX (copy)
+        local v3 = ReplicatedStorage.Shared.Assets.NPCs.SaintNick.VFX.Breath.Enable:Clone();
+        v3:PivotTo(p2.CFrame);
+        v3.Parent = workspace.EffectsJunk;
+        ForgeVFX.emit(v3).Finished:await();
+        v3:Destroy();
+    end
+};

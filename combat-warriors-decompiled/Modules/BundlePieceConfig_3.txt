@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: BundlePieceConfig
+	RUTA:   ReplicatedStorage.Shared.Assets.Cosmetics.Bundles.AOTCape.RightArm.BundlePieceConfig
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:32
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    type = "body",
+    isMetal = false,
+
+    getCharacterPart = function(p1) -- Line: 5, Name: getCharacterPart
+        return p1["Right Arm"];
+    end,
+
+    getC0 = function() -- Line: 9, Name: getC0
+        return CFrame.new(0.035, 0.15, 0);
+    end
+};

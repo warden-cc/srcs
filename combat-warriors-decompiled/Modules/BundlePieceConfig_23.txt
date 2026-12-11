@@ -1,0 +1,23 @@
+--[[
+	NOMBRE: BundlePieceConfig
+	RUTA:   ReplicatedStorage.Shared.Assets.Cosmetics.Bundles.BloodKnight.Head.BundlePieceConfig
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:32
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    type = "head",
+    isMetal = true,
+    hideLimbPart = true,
+
+    getCharacterPart = function(p1) -- Line: 5, Name: getCharacterPart
+        return p1.Head;
+    end,
+
+    getC0 = function() -- Line: 9, Name: getC0
+        return CFrame.new(0.00322723389, 0.338493347, -0.0853805542, 1, 0, 0, 0, 1, 0, 0, 0, 1);
+    end
+};

@@ -1,0 +1,23 @@
+--[[
+	NOMBRE: BrokenHeart
+	RUTA:   ReplicatedStorage.Shared.Source.EmoteIcon.EmoteIconConfigs.Configs.BrokenHeart
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:54
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local CaseIds = require(ReplicatedStorage.Shared.Source.Case.CaseIds);
+
+return function() -- Line: 5
+    -- upvalues: CaseIds (copy)
+    return {
+        displayName = "Broken Heart",
+        rarity = "epic",
+        image = "rbxassetid://139664730474689",
+        imageScale = 1,
+        caseIds = { CaseIds.valentines2026 }
+    };
+end;

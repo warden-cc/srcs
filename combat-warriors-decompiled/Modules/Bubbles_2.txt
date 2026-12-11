@@ -1,0 +1,14 @@
+--[[
+	NOMBRE: Bubbles
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.Bubbles
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.Enchant.GetConfigCreators.GetBubblesEnchantConfigCreator)({
+    displayName = "Bubbles",
+    icon = "rbxassetid://9612799959"
+});

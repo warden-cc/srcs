@@ -1,0 +1,87 @@
+--[[
+	NOMBRE: BranchBatonGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BranchBatonGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local BaseDuoGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(p2, p3, p4, p5, p6, p7, p8) -- Line: 6
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy)
+    local v9 = BaseDuoGkClient.new(p2, p3, p4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    u10._tool = p2;
+    u10:hookGkRE(function(p11) -- Line: 11
+        -- upvalues: u10 (copy)
+        if p11 == "torsoHit" then
+            u10:onTorsoHit();
+
+            return;
+        end;
+
+        if p11 == "headHit" then
+            u10:onHeadHit();
+
+            return;
+        end;
+
+        if p11 == "finalHit" then
+            u10:onFinalHit();
+        end;
+    end);
+
+    return u10;
+end;
+
+function u1.onTorsoHit(p12) -- Line: 24
+    p12:createGenericCharacterHitVisuals(p12._characterToGk.Torso, 24, CFrame.new(0, 0, 0), p12._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p12._isLocalPlayerGking then
+        p12:createGenericCharacterHitScreenVisuals(24, false);
+        p12:doGenericFovImpulse();
+        p12:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onHeadHit(p13) -- Line: 39
+    p13:createGenericCharacterHitVisuals(p13._characterToGk.Head, 24, CFrame.new(0, 0, 0), p13._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p13._isLocalPlayerGking then
+        p13:createGenericCharacterHitScreenVisuals(24, false);
+        p13:doGenericFovImpulse();
+        p13:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onFinalHit(u14) -- Line: 54
+    local _characterToGk = u14._characterToGk;
+    local _characterGking = u14._characterGking;
+    local Head = u14._characterToGk.Head;
+    u14:createGenericCharacterHitVisuals(Head, _characterToGk.Humanoid.MaxHealth, CFrame.new(0, Head.Size.Y / 2, 0), u14._itemConfig.gkConfig.getStabOutSoundsToPlay());
+    u14:doGenericRaycastAndCreateCrater("rectangle", {
+        getMakeCraterParams = function() -- Line: 66, Name: getMakeCraterParams
+            -- upvalues: _characterToGk (copy), _characterGking (copy), u14 (copy)
+            return {
+                rayDistance = 8,
+                directionalOffset = 4,
+                center = _characterToGk.Torso.Position + _characterGking.HumanoidRootPart.CFrame.LookVector * 2 + _characterGking.HumanoidRootPart.CFrame.UpVector * 2,
+                direction = -_characterGking.HumanoidRootPart.CFrame.RightVector,
+                shouldCheckShouldRender = u14._shouldOptimize
+            };
+        end
+    });
+
+    if u14._isLocalPlayerGking then
+        u14:createGenericCharacterHitScreenVisuals(100, false);
+        u14:doGenericFovImpulse(7.5);
+        u14:registerGenericHitmarker("crit");
+    end;
+end;
+
+return u1;

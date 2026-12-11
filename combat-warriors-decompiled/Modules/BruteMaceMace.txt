@@ -1,0 +1,52 @@
+--[[
+	NOMBRE: BruteMaceMace
+	RUTA:   ReplicatedStorage.Shared.Source.GloryKill.GloryKillsConfigs.Configs.SharedSpecial.BruteMaceMace
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:59
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local GloryKillConstants = require(ReplicatedStorage.Shared.Source.GloryKill.GloryKillConstants);
+require(ReplicatedStorage.Shared.Source.GloryKill.GloryKillsConfigs.GkConfigUtils);
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local BruteMaceMace = game.ReplicatedStorage.Shared.Assets.GloryKills.BruteMaceMace;
+
+return function() -- Line: 8
+    -- upvalues: BruteMaceMace (copy), GloryKillConstants (copy), WeaponIds (copy)
+    local v5 = {
+        version = "multi",
+        damageMultiplier = 0.35,
+        requiredExecutors = 2,
+        requiredVictims = 1,
+        executorAnimationSpeed = 1.25,
+        victimAnimationSpeed = 1.25,
+        teleportExecutorToTorsoWhenDone = true,
+        order = nil,
+        preloadFolder = BruteMaceMace,
+        priority = GloryKillConstants.PRIORITY_SPECIAL,
+        executorAnimations = { BruteMaceMace.Animations.BruteMace, BruteMaceMace.Animations.Mace },
+        executorPredicates = { function(p1) -- Line: 25
+                -- upvalues: WeaponIds (ref)
+                return p1 == WeaponIds.bruteMace;
+            end, function(p2) -- Line: 28
+                -- upvalues: WeaponIds (ref)
+                return p2 == WeaponIds.mace;
+            end },
+        victimAnimations = { BruteMaceMace.Animations.Victim },
+
+        getCharacterCFrames = function(p3) -- Line: 39, Name: getCharacterCFrames
+            local v4 = p3[1];
+
+            return { v4, v4 }, { v4 };
+        end,
+
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.SharedSpecial.BruteMaceMaceGkClient
+    };
+    local v6 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.GloryKill.GloryKillClasses.SharedSpecial.BruteMaceMaceGkServer;
+    v5.serverClassModulePath = v6;
+
+    return v5;
+end;

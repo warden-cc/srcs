@@ -1,0 +1,119 @@
+--[[
+	NOMBRE: BowerstoneSiege
+	RUTA:   ReplicatedStorage.Shared.Source.Map.MapMetadata.Metadata.BowerstoneSiege
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:01
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = game:GetService("RunService"):IsServer();
+local v2;
+
+if u1 then
+    v2 = game.ServerStorage.Server.Assets;
+else
+    v2 = u1;
+end;
+
+local u3;
+
+if u1 then
+    u3 = v2.MapModels;
+else
+    u3 = u1;
+end;
+
+return function() -- Line: 8
+    -- upvalues: u1 (copy), u3 (copy)
+    local v4 = {
+        displayName = "Bowerstone Siege",
+        displayNameShort = "BS",
+        mapIcon = "rbxassetid://128362748372497"
+    };
+    v4.mapModel = u1 and u3.BowerstoneSiege;
+    v4.gamemodes = { "ffa", "tdm" };
+    v4.discordImage = "bowerstone_siege";
+    v4.mainMenuCameraCFrame = CFrame.new(
+        -30.5709553,
+        51.2858772,
+        108.309906,
+        0.951777399,
+        -0.079278864,
+        0.296369106,
+        -0,
+        0.966034174,
+        0.258414567,
+        -0.306789458,
+        -0.245953143,
+        0.919449508
+    );
+    v4.deprecated_baseLightingProps = {
+        Ambient = Color3.fromRGB(84, 79, 105),
+        Brightness = 1,
+        ColorShift_Bottom = Color3.fromRGB(0, 0, 0),
+        ColorShift_Top = Color3.fromRGB(0, 0, 0),
+        EnvironmentDiffuseScale = 0.05,
+        EnvironmentSpecularScale = 0.2,
+        OutdoorAmbient = Color3.fromRGB(112, 96, 76),
+        ShadowSoftness = 0.2
+    };
+    v4.deprecated_lightingObjectConfigs = {
+        sky = {
+            className = "Sky",
+            baseProps = {
+                CelestialBodiesShown = true,
+                MoonAngularSize = 11,
+                MoonTextureId = "rbxasset://sky/moon.jpg",
+                SkyboxBk = "http://www.roblox.com/asset/?id=150552488",
+                SkyboxDn = "http://www.roblox.com/asset/?id=150552459",
+                SkyboxFt = "http://www.roblox.com/asset/?id=150552505",
+                SkyboxLf = "http://www.roblox.com/asset/?id=150552438",
+                SkyboxRt = "http://www.roblox.com/asset/?id=150552478",
+                SkyboxUp = "http://www.roblox.com/asset/?id=150552520",
+                StarCount = 1334,
+                SunAngularSize = 21,
+                SunTextureId = "rbxasset://sky/sun.jpg"
+            }
+        },
+        atmosphere = {
+            className = "Atmosphere",
+            baseProps = {
+                Density = 0.125,
+                Offset = 0,
+                Color = Color3.fromRGB(52, 187, 199),
+                Decay = Color3.fromRGB(255, 255, 255),
+                Glare = 0.75,
+                Haze = 1
+            }
+        },
+        colorCorrection = {
+            className = "ColorCorrectionEffect",
+            baseProps = {
+                Brightness = 0,
+                Contrast = 0.05,
+                Saturation = 0.1,
+                TintColor = Color3.fromRGB(255, 255, 255)
+            }
+        },
+        sunRays = {
+            className = "SunRaysEffect",
+            baseProps = {
+                Intensity = 0.325,
+                Spread = 0.125
+            }
+        },
+        clouds = {
+            className = "Clouds",
+            baseProps = {
+                Cover = 0,
+                Density = 0
+            }
+        }
+    };
+    local v5 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Weather.WeatherFSMCreators.CreateBowerstoneSiegeWeatherFsmServer;
+    v4.createWeatherFsmModulePath = v5;
+
+    return v4;
+end;

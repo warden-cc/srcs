@@ -1,0 +1,208 @@
+--[[
+	NOMBRE: BundleHandler
+	RUTA:   ReplicatedStorage.Shared.Source.Bundle.BundleHandler
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CollectionService = game:GetService("CollectionService");
+local LocalPlayer = game.Players.LocalPlayer;
+local BundlesConfigs = require(game.ReplicatedStorage.Shared.Source.Bundle.BundlesConfigs);
+local CosmeticGroups = require(game.ReplicatedStorage.Shared.Source.Cosmetic.CosmeticGroups);
+local CharacterHandler = require(game.ReplicatedStorage.Shared.Source.Character.CharacterHandler);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local u3 = {
+    setBundlePieceProps = function(p1) -- Line: 13, Name: setBundlePieceProps
+        p1.CanCollide = false;
+        p1.Massless = true;
+        p1.Anchored = false;
+        p1.CanQuery = false;
+        p1.CastShadow = false;
+
+        if p1:HasTag("SmartBone") and p1:GetAttribute("ClientOnly") == nil then
+            p1:SetAttribute("ClientOnly", true);
+        end;
+    end,
+
+    getBundlePieceConfig = function(p2) -- Line: 27, Name: getBundlePieceConfig
+        local BundlePieceConfig = p2:FindFirstChild("BundlePieceConfig");
+
+        return require(BundlePieceConfig), BundlePieceConfig;
+    end
+};
+
+function u3.doesBundleTypeExistInBundleModel(p4, p5) -- Line: 33
+    -- upvalues: u3 (copy)
+    for _, child in pairs(p4:GetChildren()) do
+        if u3.getBundlePieceConfig(child).type == p5 then
+            return true;
+        end;
+    end;
+
+    return false;
+end;
+
+function u3.iterBundlePiecesFromBundleType(p6, p7, p8) -- Line: 44
+    -- upvalues: u3 (copy)
+    for _, child in pairs(p6:GetChildren()) do
+        if u3.getBundlePieceConfig(child).type == p7 and p8 then
+            p8(child);
+        end;
+    end;
+end;
+
+function u3.addBlacklistedBundleTypeToCharacter(p9, p10) -- Line: 55
+    p9:SetAttribute(`blacklistedBundleType_{p10}`, true);
+end;
+
+function u3.putBundleOnCharacter(u11, p12, p13, u14) -- Line: 59
+    -- upvalues: BundlesConfigs (copy), CosmeticGroups (copy), Assets (copy), LocalPlayer (copy), CharacterHandler (copy), u3 (copy), CollectionService (copy)
+    local PlayerFromCharacter = game.Players:GetPlayerFromCharacter(u11);
+    local v15 = {};
+    local u16 = {};
+
+    for i, v in pairs(p12) do
+        local u17 = BundlesConfigs[v];
+
+        if u17.model then
+            local bundleType = CosmeticGroups.individualTypeConfigs[i].bundleType;
+
+            if not (p13 and not p13[bundleType] or u11:GetAttribute((`blacklistedBundleType_{bundleType}`))) then
+                local model = u17.model;
+
+                if not v15[bundleType] then
+                    v15[bundleType] = {};
+                end;
+
+                if not v15[bundleType][v] then
+                    v15[bundleType][v] = true;
+
+                    if u14 and bundleType == "body" then
+                        local function replaceClothes() -- Line: 95
+                            -- upvalues: u14 (copy), model (copy), Assets (ref), u11 (copy), v (copy)
+                            if u14.shirt then
+                                local v18 = model:FindFirstChildOfClass("Shirt");
+                                local v19;
+
+                                if v18 then
+                                    v19 = v18:Clone();
+                                else
+                                    v19 = Assets.Character.Clothing.DefaultShirt:Clone();
+                                end;
+
+                                local v20 = u11:FindFirstChildOfClass("Shirt");
+
+                                if v20 then
+                                    v20:Destroy();
+                                end;
+
+                                v19:SetAttribute("BundleId", v);
+                                v19.Parent = u11;
+                            end;
+
+                            if u14.pants then
+                                local v21 = model:FindFirstChildOfClass("Pants");
+                                local v22;
+
+                                if v21 then
+                                    v22 = v21:Clone();
+                                else
+                                    v22 = Assets.Character.Clothing.DefaultPants:Clone();
+                                end;
+
+                                local v23 = u11:FindFirstChildOfClass("Pants");
+
+                                if v23 then
+                                    v23:Destroy();
+                                end;
+
+                                v22:SetAttribute("BundleId", v);
+                                v22.Parent = u11;
+                            end;
+                        end;
+
+                        if PlayerFromCharacter then
+                            task.spawn(function() -- Line: 132
+                                -- upvalues: PlayerFromCharacter (copy), replaceClothes (copy)
+                                if not PlayerFromCharacter:HasAppearanceLoaded() then
+                                    PlayerFromCharacter.CharacterAppearanceLoaded:Wait();
+                                end;
+
+                                replaceClothes();
+                            end);
+                        else
+                            replaceClothes();
+                        end;
+                    end;
+
+                    if u11 == LocalPlayer.Character then
+                        task.spawn(function() -- Line: 145
+                            -- upvalues: CharacterHandler (ref), u11 (copy), u17 (copy), bundleType (copy)
+                            CharacterHandler.waitForCharacterDataLoaded(u11);
+                            local CharacterDataRS = CharacterHandler.getCharacterDataRS(u11);
+                            local bundleTypesToFootstepModifiers = u17.bundleTypesToFootstepModifiers;
+
+                            if bundleTypesToFootstepModifiers then
+                                bundleTypesToFootstepModifiers = bundleTypesToFootstepModifiers[bundleType];
+                            end;
+
+                            if bundleTypesToFootstepModifiers then
+                                for _, v2 in pairs(bundleTypesToFootstepModifiers) do
+                                    CharacterDataRS:dispatch({
+                                        type = "BUNDLE_FOOTSTEP_MODIFIERS_ADD",
+                                        payload = {
+                                            id = v2
+                                        }
+                                    });
+                                end;
+                            end;
+                        end);
+                    end;
+
+                    u3.iterBundlePiecesFromBundleType(model, bundleType, function(p24) -- Line: 165
+                        -- upvalues: u11 (copy), v (copy), CollectionService (ref), u16 (copy)
+                        local BundlePieceConfig = p24:FindFirstChild("BundlePieceConfig");
+
+                        if BundlePieceConfig then
+                            local u25 = require(BundlePieceConfig);
+
+                            if not u25.getCharacterPart then
+                                return;
+                            end;
+
+                            local success, result = pcall(function() -- Line: 175
+                                -- upvalues: u25 (copy), u11 (ref)
+                                return u25.getCharacterPart(u11);
+                            end);
+
+                            if not success then
+                                return;
+                            end;
+
+                            local v26 = p24:Clone();
+                            v26:SetAttribute("BundleId", v);
+                            local Motor6D = Instance.new("Motor6D");
+                            Motor6D.Name = "BundleWeld";
+                            Motor6D.Part0 = result;
+                            Motor6D.Part1 = v26;
+                            Motor6D.C0 = u25.getC0 and u25.getC0() or CFrame.new();
+                            Motor6D.C1 = u25.getC1 and u25.getC1() or CFrame.new();
+                            Motor6D.Parent = v26;
+                            v26.Parent = result;
+                            CollectionService:AddTag(v26, "BundlePiece");
+                            table.insert(u16, v26);
+                        end;
+                    end);
+                    u11:SetAttribute("equippedBundle_" .. i, v);
+                end;
+            end;
+        end;
+    end;
+
+    return u16;
+end;
+
+return u3;

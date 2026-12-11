@@ -1,0 +1,152 @@
+--[[
+	NOMBRE: BundlePiece
+	RUTA:   ReplicatedStorage.Shared.Source.Bundle.BundlePiece
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = game:GetService("RunService"):IsClient();
+local LocalPlayer = game.Players.LocalPlayer;
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local DataHandler = require(game.ReplicatedStorage.Shared.Source.Data.DataHandler);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local MapCallbacks = require(game.ReplicatedStorage.Shared.Source.Map.MapCallbacks);
+local u2 = {};
+u2.__index = u2;
+
+function u2.getShouldBeEnabledFromCount(p3) -- Line: 15
+    return not p3 and true or p3 >= 0;
+end;
+
+function u2.new(u4) -- Line: 23
+    -- upvalues: u2 (copy), Maid (copy), u1 (copy), LocalPlayer (copy), MapCallbacks (copy), DataHandler (copy), VisualEffectsUtil (copy)
+    local u5 = setmetatable({}, u2);
+    local u6 = Maid.new();
+    u5._maid = u6;
+    u5._bundlePiece = u4;
+    u5._limbPart = u4.Parent;
+    u5._character = u4.Parent.Parent;
+
+    if u1 then
+        u4:SetAttribute("reparentOnDeath", true);
+        local Attribute = u4:GetAttribute("BundlePieceType");
+
+        if Attribute and Attribute == "tool" then
+            local Parent = u4.Parent;
+
+            while Parent and Parent:GetAttribute("ItemId") == nil do
+                Parent = Parent.Parent;
+            end;
+
+            if Parent then
+                u5._character = Parent.Parent;
+            end;
+        end;
+
+        u5._isUnderLocalPlayer = u4:IsDescendantOf(LocalPlayer.Character) or u4:IsDescendantOf(LocalPlayer);
+        task.spawn(function() -- Line: 53
+            -- upvalues: u4 (copy), u5 (copy), MapCallbacks (ref)
+            local BundlePieceConfig = u4:WaitForChild("BundlePieceConfig");
+
+            if BundlePieceConfig then
+                BundlePieceConfig = require(BundlePieceConfig);
+            end;
+
+            if BundlePieceConfig then
+                if BundlePieceConfig.loadCallback then
+                    task.spawn(function() -- Line: 59
+                        -- upvalues: BundlePieceConfig (copy), u5 (ref), MapCallbacks (ref)
+                        BundlePieceConfig.loadCallback(u5, MapCallbacks);
+                    end);
+                end;
+
+                if BundlePieceConfig.hideLimb then
+                    u5._limbPart.Transparency = 1;
+                    local v7 = u5._limbPart:FindFirstChildWhichIsA("Decal");
+
+                    if v7 then
+                        v7.Transparency = 1;
+                    end;
+                end;
+            end;
+        end);
+
+        if u5._isUnderLocalPlayer then
+            local SessionDataRoduxStoreForPlayer = DataHandler.getSessionDataRoduxStoreForPlayer(LocalPlayer);
+            local Humanoid = u5._character.Humanoid;
+            local HumanoidRootPart = u5._character.HumanoidRootPart;
+
+            local function getShouldDisableVFXFromState(p8) -- Line: 81
+                return p8.firstPersonClient.isIn or p8.rangedClient.currAimInfo and p8.rangedClient.currAimInfo.isAiming;
+            end;
+
+            local function onShouldDisableVFXChanged(p9) -- Line: 85
+                -- upvalues: Maid (ref), u6 (copy), u4 (copy), SessionDataRoduxStoreForPlayer (copy), getShouldDisableVFXFromState (copy)
+                if p9 then
+                    local v10 = Maid.new();
+                    u6.disableVFXMaid = v10;
+
+                    for _, v in u4:QueryDescendants("ParticleEmitter, Trail, Beam") do
+                        v:SetAttribute("EnabledCount", v:GetAttribute("EnabledCount") - 1);
+                        v10:GiveTask(function() -- Line: 92
+                            -- upvalues: v (copy)
+                            v:SetAttribute("EnabledCount", v:GetAttribute("EnabledCount") + 1);
+                        end);
+                    end;
+
+                    v10:GiveTask(SessionDataRoduxStoreForPlayer:listenToKeys({ "firstPersonClient", "rangedClient" }, getShouldDisableVFXFromState, function(p11) -- Line: 97
+                        -- upvalues: u6 (ref)
+                        if not p11 then
+                            u6.disableVFXMaid = nil;
+                        end;
+                    end));
+                end;
+            end;
+
+            local v12 = false;
+
+            for _, v in u4:QueryDescendants("ParticleEmitter, Trail, Beam") do
+                v:SetAttribute("EnabledCount", 0);
+
+                if v.Enabled then
+                    u6:GiveTask(v:GetAttributeChangedSignal("EnabledCount"):Connect(function() -- Line: 112
+                        -- upvalues: v (copy), u2 (ref)
+                        local Attribute2 = v:GetAttribute("EnabledCount");
+                        v.Enabled = u2.getShouldBeEnabledFromCount(Attribute2);
+                    end));
+                    v12 = true;
+                end;
+            end;
+
+            if v12 then
+                local State = SessionDataRoduxStoreForPlayer:getState();
+                onShouldDisableVFXChanged(State.firstPersonClient.isIn or State.rangedClient.currAimInfo and State.rangedClient.currAimInfo.isAiming);
+                u6:GiveTask(SessionDataRoduxStoreForPlayer:listenToKeys({ "firstPersonClient", "rangedClient" }, getShouldDisableVFXFromState, onShouldDisableVFXChanged));
+                u6:GiveTask(VisualEffectsUtil.setupHideVisualsOnMoveDir({
+                    inst = u4,
+
+                    hookMoveDirectionChanged = function(p13) -- Line: 126, Name: hookMoveDirectionChanged
+                        -- upvalues: Humanoid (copy)
+                        return Humanoid:GetPropertyChangedSignal("MoveDirection"):Connect(p13);
+                    end,
+
+                    getDirectionVec3 = function() -- Line: 129, Name: getDirectionVec3
+                        -- upvalues: HumanoidRootPart (copy), Humanoid (copy)
+                        return HumanoidRootPart.CFrame:VectorToObjectSpace(Humanoid.MoveDirection);
+                    end
+                }).maid);
+            end;
+        end;
+    end;
+
+    return u5;
+end;
+
+function u2.Destroy(p14) -- Line: 140
+    p14._maid:Destroy();
+end;
+
+return u2;

@@ -1,0 +1,16 @@
+--[[
+	NOMBRE: BundleConstants
+	RUTA:   ReplicatedStorage.Shared.Source.Bundle.BundleConstants
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    LEGENDARY_PRICE = 14000,
+    EPIC_PRICE = 7000,
+    RARE_PRICE = 2000,
+    UNCOMMON_PRICE = 800
+};

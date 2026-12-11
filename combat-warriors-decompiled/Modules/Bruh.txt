@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: Bruh
+	RUTA:   ReplicatedStorage.Shared.Source.EmoteIcon.EmoteIconConfigs.Configs.Bruh
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:54
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Bruh",
+        rarity = "epic",
+        image = "rbxassetid://13336661724",
+        imageScale = 1
+    };
+end;

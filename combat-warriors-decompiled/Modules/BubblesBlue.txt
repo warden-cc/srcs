@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: BubblesBlue
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.BubblesBlue
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.CharacterAura.GetConfigCreators.GetBubblesCharacterAuraConfigCreator)({
+    color = Color3.fromRGB(0, 0, 255),
+    displayName = "Bubbles (Blue)",
+    icon = "rbxassetid://12006666310"
+});

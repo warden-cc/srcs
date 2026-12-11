@@ -1,0 +1,139 @@
+--[[
+	NOMBRE: BruteMaceGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BruteMaceGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local BaseDuoGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local Melee = game.ReplicatedStorage.Shared.Assets.Melee;
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(p2, p3, p4, p5, p6, p7, p8) -- Line: 10
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy)
+    local v9 = BaseDuoGkClient.new(p2, p3, p4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    u10:hookGkRE(function(p11) -- Line: 13
+        -- upvalues: u10 (copy)
+        if p11 == "hit" then
+            u10:onHit();
+
+            return;
+        end;
+
+        if p11 == "slam" then
+            u10:onSlam();
+
+            return;
+        end;
+
+        if p11 == "headSlam" then
+            u10:onHeadSlam();
+
+            return;
+        end;
+
+        if p11 == "headSlam3" then
+            u10:onHeadSlam3();
+        end;
+    end);
+
+    return u10;
+end;
+
+function u1.onHit(p12) -- Line: 28
+    local Torso = p12._characterToGk.Torso;
+    p12:createGenericCharacterHitVisuals(Torso, 24, CFrame.new(0, 0, Torso.Size.Z / 2), p12._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p12._isLocalPlayerGking then
+        p12:createGenericCharacterHitScreenVisuals(24, false);
+        p12:doGenericFovImpulse();
+        p12:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onSlam(u13) -- Line: 43
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local Head = u13._characterToGk.Head;
+    u13:createGenericCharacterHitVisuals(Head, 24, CFrame.new(0, 0, Head.Size.Z / 2), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+    u13:doGenericRaycastAndCreateCrater("normal", {
+        origin = Head.Position + u13._characterGking.HumanoidRootPart.CFrame.UpVector * 2,
+        direction = u13._characterGking.HumanoidRootPart.CFrame.UpVector * -8,
+
+        getMakeCraterParams = function(p14) -- Line: 56, Name: getMakeCraterParams
+            -- upvalues: u13 (copy)
+            return {
+                position = p14.Position,
+                normal = p14.Normal,
+                instance = p14.Instance,
+                material = p14.Material,
+                shouldCheckShouldRender = u13._shouldOptimize
+            };
+        end
+    });
+
+    if u13._isLocalPlayerGking then
+        u13:createGenericCharacterHitScreenVisuals(24, false);
+        u13:doGenericFovImpulse();
+        u13:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onHeadSlam(p15) -- Line: 77
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local Head = p15._characterToGk.Head;
+    p15:createGenericCharacterHitVisuals(Head, 24, CFrame.new(0, 0, Head.Size.Z / 2), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+
+    if p15._isLocalPlayerGking then
+        p15:createGenericCharacterHitScreenVisuals(24, false);
+        p15:doGenericFovImpulse();
+        p15:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onHeadSlam3(u16) -- Line: 96
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local _characterToGk = u16._characterToGk;
+    local Head = _characterToGk.Head;
+    u16:createGenericCharacterHitVisuals(Head, _characterToGk.Humanoid.MaxHealth, CFrame.new(0, 0, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+    u16:doGenericRaycastAndCreateCrater("normal", {
+        origin = Head.Position + u16._characterGking.HumanoidRootPart.CFrame.UpVector * 2,
+        direction = u16._characterGking.HumanoidRootPart.CFrame.UpVector * -8,
+
+        getMakeCraterParams = function(p17) -- Line: 112, Name: getMakeCraterParams
+            -- upvalues: u16 (copy)
+            return {
+                position = p17.Position,
+                normal = p17.Normal,
+                instance = p17.Instance,
+                material = p17.Material,
+                shouldCheckShouldRender = u16._shouldOptimize
+            };
+        end
+    });
+
+    if u16._isLocalPlayerGking then
+        u16:createGenericCharacterHitScreenVisuals(100, false);
+        u16:doGenericFovImpulse(7.5);
+        u16:registerGenericHitmarker("crit");
+    end;
+end;
+
+return u1;

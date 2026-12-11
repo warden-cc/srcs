@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: BowSwapCooldownClient
+	RUTA:   ReplicatedStorage.Client.Source.Tool.BowSwapCooldownClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:06
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local BowSwapCooldown = require(game.ReplicatedStorage.Shared.Source.Ranged.BowSwapCooldown);
+local v1 = {};
+local u2 = (-1 / 0);
+v1.isBowItemId = BowSwapCooldown.isBowItemId;
+v1.isThrowableItemId = BowSwapCooldown.isThrowableItemId;
+
+function v1.registerBowAction() -- Line: 15
+    -- upvalues: u2 (ref)
+    u2 = os.clock();
+end;
+
+function v1.getIsThrowableActionBlocked() -- Line: 19
+    -- upvalues: u2 (ref), BowSwapCooldown (copy)
+    return os.clock() - u2 < BowSwapCooldown.COOLDOWN;
+end;
+
+return v1;

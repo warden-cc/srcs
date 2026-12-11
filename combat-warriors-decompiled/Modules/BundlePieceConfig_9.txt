@@ -1,0 +1,25 @@
+--[[
+	NOMBRE: BundlePieceConfig
+	RUTA:   ReplicatedStorage.Shared.Assets.Cosmetics.Bundles.BatmanWhoLaughs.RightArm.BundlePieceConfig
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:32
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    type = "body",
+
+    getCharacterPart = function(p1) -- Line: 4, Name: getCharacterPart
+        return p1["Right Arm"];
+    end,
+
+    getC0 = function() -- Line: 8, Name: getC0
+        return CFrame.new(0.22, 0.1, 0.0111369789, 1, 0, 0, 0, 0.999999881, 0, 0, 0, 1);
+    end,
+
+    loadCallback = function(p2, p3) -- Line: 12, Name: loadCallback
+        p3.setBundlePieceLimbColor(p2, Color3.new(0.5, 0.5, 0.5));
+    end
+};

@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: BundlePieceConfig
+	RUTA:   ReplicatedStorage.Shared.Assets.Cosmetics.Bundles.BatmanWhoLaughs.Torso.BundlePieceConfig
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:32
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    type = "body",
+    hideLimb = true,
+
+    getCharacterPart = function(p1) -- Line: 4, Name: getCharacterPart
+        return p1.Torso;
+    end,
+
+    getC0 = function() -- Line: 8, Name: getC0
+        return CFrame.new(0.000473022461, 0.5, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1);
+    end
+};

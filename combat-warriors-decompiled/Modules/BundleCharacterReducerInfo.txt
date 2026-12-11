@@ -1,0 +1,39 @@
+--[[
+	NOMBRE: BundleCharacterReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Bundle.BundleCharacterReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer({
+        footstepModifiers = {}
+    }, {
+        BUNDLE_FOOTSTEP_MODIFIERS_ADD = function(p1, p2) -- Line: 10
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            local v4 = TableUtil.shallowCopyTable(v3.footstepModifiers);
+            v3.footstepModifiers = v4;
+            v4[p2.payload.id] = true;
+
+            return v3;
+        end,
+
+        BUNDLE_FOOTSTEP_MODIFIERS_REMOVE = function(p5, p6) -- Line: 20
+            -- upvalues: TableUtil (copy)
+            local v7 = TableUtil.shallowCopyTable(p5);
+            local v8 = TableUtil.shallowCopyTable(v7.footstepModifiers);
+            v7.footstepModifiers = v8;
+            v8[p6.payload.id] = nil;
+
+            return v7;
+        end
+    }),
+    key = "bundle"
+};

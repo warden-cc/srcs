@@ -1,0 +1,43 @@
+--[[
+	NOMBRE: BruteMaceMaceGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.SharedSpecial.BruteMaceMaceGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:50
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local BaseGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseGkClient);
+local BruteMaceMace = game.ReplicatedStorage.Shared.Assets.GloryKills.BruteMaceMace;
+local u1 = setmetatable({}, BaseGkClient);
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 9
+    -- upvalues: BaseGkClient (copy), u1 (copy), BruteMaceMace (copy)
+    local v3 = BaseGkClient.new(p2);
+    local v4 = setmetatable(v3, u1);
+    v4:createSyncedAudioTracks({ BruteMaceMace.Sounds.BruteMace, BruteMaceMace.Sounds.Mace }, { BruteMaceMace.Sounds.Victim });
+    v4:createGenericHitHook(1, {
+        Hit1 = "Head",
+        Hit2 = "Head",
+        Hit3 = "Torso",
+        Hit4 = "Torso",
+        Hit5 = "Torso"
+    });
+    v4:createGenericHitHook(
+        2,
+        {
+            Hit1 = "Torso",
+            Hit2 = "Torso",
+            Hit3 = "Torso",
+            Hit4 = "Torso",
+            Hit5 = "Torso",
+            Hit6 = "Head"
+        }
+    );
+
+    return v4;
+end;
+
+return u1;

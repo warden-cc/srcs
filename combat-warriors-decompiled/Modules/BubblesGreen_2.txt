@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: BubblesGreen
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.BubblesGreen
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.Enchant.GetConfigCreators.GetBubblesEnchantConfigCreator)({
+    displayName = "Green Bubbles",
+    icon = "rbxassetid://9726015864",
+    color = Color3.fromRGB(0, 255, 0)
+});

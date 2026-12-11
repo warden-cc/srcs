@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: BundleHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Bundle.BundleHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:39
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local BundleHandler = require(game.ReplicatedStorage.Shared.Source.Bundle.BundleHandler);
+local v1 = {};
+
+local function onPutBundleOnCharacter(...) -- Line: 6
+    -- upvalues: BundleHandler (copy)
+    BundleHandler.putBundleOnCharacter(...);
+end;
+
+function v1._startModule() -- Line: 10
+    -- upvalues: Network (copy), onPutBundleOnCharacter (copy)
+    Network:BindEvents({
+        PutBundleOnCharacter = onPutBundleOnCharacter
+    });
+end;
+
+return v1;

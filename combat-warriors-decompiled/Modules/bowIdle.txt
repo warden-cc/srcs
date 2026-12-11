@@ -1,0 +1,21 @@
+--[[
+	NOMBRE: bowIdle
+	RUTA:   ReplicatedStorage.Shared.Source.Emote.EmotesMetadata.Configs.bowIdle
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:52
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Emote = game.ReplicatedStorage.Shared.Assets.Cosmetics.Emote;
+
+return function() -- Line: 5
+    -- upvalues: Emote (copy)
+    return {
+        displayName = "BowIdle",
+        animation = Emote.BowIdle.Animations.Emote,
+        rarity = "uncommon",
+        order = nil
+    };
+end;

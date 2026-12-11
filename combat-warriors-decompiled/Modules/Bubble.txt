@@ -1,0 +1,95 @@
+--[[
+	NOMBRE: Bubble
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.Bubble
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TweenService = game:GetService("TweenService");
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Bubble = game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects.Bubble;
+
+return function() -- Line: 8
+    -- upvalues: Maid (copy), Bubble (copy), VisualEffectsUtil (copy), TweenService (copy)
+    return {
+        displayName = "Bubble",
+        icon = "rbxassetid://74992504509610",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+
+        apply = function(u1, u2) -- Line: 20
+            -- upvalues: Maid (ref), Bubble (ref), VisualEffectsUtil (ref), TweenService (ref)
+            local KillEffectsUtilClient = require(game.ReplicatedStorage.Client.Source.KillEffect.KillEffectsUtilClient);
+            local HumanoidRootPart = u1.HumanoidRootPart;
+            local u3 = Maid.new();
+            u2:GiveTask(u3);
+            u2:GiveTask(task.delay(0.66, function() -- Line: 27
+                -- upvalues: u3 (copy)
+                u3:Destroy();
+            end));
+            local u4 = Bubble.Bubble:Clone();
+            u2:GiveTask(u4);
+            u4.Anchored = true;
+            u4.CanCollide = false;
+            u4.CFrame = HumanoidRootPart.CFrame;
+            u4.Parent = workspace.EffectsJunk;
+            local Weld = Instance.new("Weld");
+            Weld.Part0 = u4;
+            Weld.Part1 = HumanoidRootPart;
+            Weld.Parent = u4;
+            local capture = u4.capture;
+            u2:GiveTask(capture);
+            u2:GiveTask(task.delay(4, function() -- Line: 45
+                -- upvalues: capture (copy)
+                capture:Destroy();
+            end));
+            local WorldCFrame = capture.WorldCFrame;
+            capture.Parent = workspace.Terrain;
+            capture.WorldCFrame = WorldCFrame;
+            VisualEffectsUtil.emitObject(capture, nil, true);
+            local Position = HumanoidRootPart.Position;
+            local v5 = Random.new():NextNumber(-50, 50);
+            local v6 = Random.new():NextNumber(30, 40);
+            local Random_new_ret = Random.new();
+            local v7 = Position + Vector3.new(v5, v6, Random_new_ret:NextNumber(-50, 50));
+            local TweenInfo_new_ret = TweenInfo.new(4, Enum.EasingStyle.Linear);
+            local v8 = {};
+            local CFrame_new_ret = CFrame.new(v7);
+            local CFrame_Angles = CFrame.Angles;
+            local v9 = Random.new():NextNumber(-180, 180);
+            local math_rad_ret = math.rad(v9);
+            local v10 = Random.new():NextNumber(-180, 180);
+            local math_rad_ret2 = math.rad(v10);
+            local v11 = Random.new():NextNumber(-180, 180);
+            v8.CFrame = CFrame_new_ret * CFrame_Angles(math_rad_ret, math_rad_ret2, (math.rad(v11)));
+            local u12 = TweenService:Create(u4, TweenInfo_new_ret, v8);
+            u12:Play();
+            u2:GiveTask(u12.Completed:Once(function() -- Line: 61
+                -- upvalues: u3 (copy)
+                u3:Destroy();
+            end));
+            u3:GiveTask(function() -- Line: 65
+                -- upvalues: u12 (copy), KillEffectsUtilClient (copy), u1 (copy), u4 (copy), u2 (copy), VisualEffectsUtil (ref)
+                u12:Cancel();
+                KillEffectsUtilClient.makeCharacterDisappear(u1);
+                local explode = u4.explode;
+                u2:GiveTask(explode);
+                u2:GiveTask(task.delay(4, function() -- Line: 72
+                    -- upvalues: explode (copy)
+                    explode:Destroy();
+                end));
+                local WorldCFrame2 = explode.WorldCFrame;
+                explode.Parent = workspace.Terrain;
+                explode.WorldCFrame = WorldCFrame2;
+                VisualEffectsUtil.emitObject(explode, nil, true);
+                u4:Destroy();
+            end);
+        end
+    };
+end;

@@ -1,0 +1,40 @@
+--[[
+	NOMBRE: BoxingGloves
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.Boxing.BoxingGloves
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local BoxingEmote = require(ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.Boxing.BoxingEmote);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local u1 = {
+    emoteMaids = {}
+};
+
+function u1.start(p2, p3) -- Line: 8
+    -- upvalues: u1 (copy), Maid (copy), BoxingEmote (copy)
+    local Character = p3.player.Character;
+
+    if u1.emoteMaids[Character] then
+        u1.emoteMaids[Character]:Destroy();
+    end;
+
+    local v4 = Maid.createInstanceMaid(Character);
+    u1.emoteMaids[Character] = v4;
+    v4:GiveTask(BoxingEmote._createGloves(Character));
+end;
+
+function u1.destroy(p5, p6) -- Line: 23
+    -- upvalues: u1 (copy)
+    local Character = p6.player.Character;
+
+    if u1.emoteMaids[Character] then
+        u1.emoteMaids[Character]:Destroy();
+    end;
+end;
+
+return u1;
