@@ -1,0 +1,50 @@
+--[[
+	NOMBRE: BattlePassRewardIconComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassRewardIconComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local RewardTypes = require(game.ReplicatedStorage.Shared.Source.Reward.RewardTypes);
+local RewardTypesConfigs = require(game.ReplicatedStorage.Shared.Source.Reward.RewardTypesConfigs);
+local CosmeticIconComponentClient = require(game.ReplicatedStorage.Client.Source.Cosmetic.ReusableComponents.CosmeticIconComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+
+function v1.render(p2) -- Line: 8
+    -- upvalues: RewardTypesConfigs (copy), RewardTypes (copy), Roact (copy), CosmeticIconComponentClient (copy)
+    local props = p2.props;
+    local singleReward = props.singleReward;
+    local RewardIcon = RewardTypesConfigs[singleReward.type].getRewardIcon(singleReward);
+    local size = props.size;
+    local v3 = {};
+
+    if singleReward.type == RewardTypes.cosmetic then
+        v3.Icon = Roact.createElement(CosmeticIconComponentClient, {
+            cosmeticId = singleReward.cosmeticId,
+            cosmeticType = singleReward.cosmeticType,
+            anchorPoint = Vector2.new(0.5, 0.5),
+            position = UDim2.new(0.5, 0, 0.5, 0),
+            size = UDim2.new(1, 0, 1, 0)
+        });
+    else
+        v3.Icon = Roact.createElement("ImageLabel", {
+            BackgroundTransparency = 1,
+            Image = RewardIcon,
+            ScaleType = Enum.ScaleType.Fit,
+            Size = UDim2.new(1, 0, 1, 0)
+        });
+    end;
+
+    return Roact.createElement("Frame", {
+        BackgroundTransparency = 1,
+        Size = size,
+        AnchorPoint = Vector2.new(0.5, 0.5),
+        Position = UDim2.new(0.5, 0, 0.5, 0)
+    }, v3);
+end;
+
+return v1;

@@ -1,0 +1,62 @@
+--[[
+	NOMBRE: BenchSitEmote
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.BenchSitEmote
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Assets = ReplicatedStorage.Shared.Assets;
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local BenchSit = Assets.Cosmetics.Emote.BenchSit;
+local u1 = {
+    emoteMaids = {}
+};
+
+function u1.start(p2: any, p3: userdata, p4: boolean) -- Line: 13
+    -- upvalues: u1 (copy), Maid (copy), BenchSit (copy), SoundHandler (copy)
+    if u1.emoteMaids[p3] then
+        u1.emoteMaids[p3]:Destroy();
+    end;
+
+    local v5 = Maid.createInstanceMaid(p3);
+    u1.emoteMaids[p3] = v5;
+    local HumanoidRootPart = p3:WaitForChild("HumanoidRootPart");
+    local v6 = p3:FindFirstAncestorWhichIsA("WorldModel") or workspace.EffectsJunk;
+    local v7 = BenchSit.Props.Bench:Clone();
+    v7:PivotTo(HumanoidRootPart.CFrame * CFrame.new(0, -1.144, 0) * CFrame.Angles(0, 1.5707963267948966, 0));
+    v7.Parent = v6;
+    local v8 = BenchSit.Effects.DetailFloor:Clone();
+    v8:PivotTo(HumanoidRootPart.CFrame * CFrame.new(-0.359, -2.999, 0.81));
+    v8.Parent = v6;
+    local v9 = BenchSit.Effects.GrassFloor:Clone();
+    v9:PivotTo(HumanoidRootPart.CFrame * CFrame.new(-0.498, -2.999, -0.057));
+    v9.Parent = v6;
+    local v10 = BenchSit.Effects.WindFloor:Clone();
+    v10:PivotTo(HumanoidRootPart.CFrame * CFrame.new(-0.757, 0.412, 0.728) * CFrame.Angles(0, -1.5865042900628457, 0));
+    v10.Parent = v6;
+    v5:GiveTask(v7);
+    v5:GiveTask(v8);
+    v5:GiveTask(v9);
+    v5:GiveTask(v10);
+
+    if not p4 then
+        local v11 = SoundHandler.restoreContent(BenchSit.Sounds.Wind:Clone());
+        v11.Parent = v10;
+        v11:Play();
+        v5:GiveTask(v11);
+    end;
+end;
+
+function u1.stop(p12: any, p13: userdata) -- Line: 57
+    -- upvalues: u1 (copy)
+    if u1.emoteMaids[p13] then
+        u1.emoteMaids[p13]:Destroy();
+    end;
+end;
+
+return u1;

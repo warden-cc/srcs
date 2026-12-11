@@ -1,0 +1,1023 @@
+--[[
+	NOMBRE: BattlePassFrameComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassFrameComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local MarketplaceService = game:GetService("MarketplaceService");
+local LocalPlayer = game.Players.LocalPlayer;
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local BattlePassConfigs = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassConfigs);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local UIColors = require(game.ReplicatedStorage.Shared.Source.UI.UIColors);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local RewardTypes = require(game.ReplicatedStorage.Shared.Source.Reward.RewardTypes);
+local CurrencyConfigs = require(game.ReplicatedStorage.Shared.Source.Currency.CurrencyConfigs);
+local ColorUtil = require(game.ReplicatedStorage.Shared.Source.Color.ColorUtil);
+local CosmeticGroups = require(game.ReplicatedStorage.Shared.Source.Cosmetic.CosmeticGroups);
+local BattlePassHandler = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassHandler);
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+local RewardTypesConfigs = require(game.ReplicatedStorage.Shared.Source.Reward.RewardTypesConfigs);
+local BattlePassRewardIconComponentClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BattlePassRewardIconComponentClient);
+local CosmeticsHandler = require(game.ReplicatedStorage.Shared.Source.Cosmetic.CosmeticsHandler);
+local RarityMetadata = require(game.ReplicatedStorage.Shared.Source.Rarity.RarityMetadata);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local ProgressBarComponentClient = require(game.ReplicatedStorage.Client.Source.Progress.ReusableComponents.ProgressBarComponentClient);
+local ToolTipComponentClient = require(game.ReplicatedStorage.Client.Source.ToolTip.ReusableComponents.ToolTipComponentClient);
+local ScrollingFrameComponentClient = require(game.ReplicatedStorage.Client.Source.ScrollingFrame.ReusableComponents.ScrollingFrameComponentClient);
+local GiftingButtonFrameComponentClient = require(game.ReplicatedStorage.Client.Source.Gift.GiftingButtonFrameComponentClient);
+local LevelConstants = require(game.ReplicatedStorage.Shared.Source.Level.LevelConstants);
+local MonetizationHandler = require(game.ReplicatedStorage.Shared.Source.Monetization.MonetizationHandler);
+local BattlePassRewardSlotComponentClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BattlePassRewardSlotComponentClient);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local PurchasePromptActionsClient = require(game.ReplicatedStorage.Client.Source.PurchasePrompt.PurchasePromptActionsClient);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local ToastNotificationActionsClient = require(game.ReplicatedStorage.Client.Source.ToastNotification.ToastNotificationActionsClient);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Sounds = game.ReplicatedStorage.Shared.Assets.Sounds;
+local v1 = Roact.Component:extend(script.Name);
+local v2 = Roact.Component:extend("BuyButtonComponent");
+
+function v2.getDevProductId(p3) -- Line: 46
+    -- upvalues: BattlePassConfigs (copy)
+    return BattlePassConfigs[p3.props.battlePassId].devProductId;
+end;
+
+function v2.init(p4) -- Line: 57
+    p4:setState({
+        devProductInfo = nil
+    });
+end;
+
+function v2.didMount(u5) -- Line: 63
+    -- upvalues: Maid (copy), Promise (copy), MarketplaceService (copy)
+    local v6 = Maid.new();
+    u5._maid = v6;
+    local DevProductId = u5:getDevProductId();
+    v6:GiveTask(Promise.new(function(p7) -- Line: 69
+        -- upvalues: MarketplaceService (ref), DevProductId (copy)
+        p7(MarketplaceService:GetProductInfo(DevProductId, Enum.InfoType.Product));
+    end):andThen(function(p8) -- Line: 71
+        -- upvalues: u5 (copy)
+        u5:setState({
+            devProductInfo = p8
+        });
+    end));
+end;
+
+function v2.willUnmount(p9) -- Line: 78
+    p9._maid:Destroy();
+end;
+
+function v2.render(p10) -- Line: 82
+    -- upvalues: BattlePassConfigs (copy), CurrencyConfigs (copy), NumberUtil (copy), Roact (copy), UIConstants (copy), ButtonComponentClient (copy), MonetizationHandler (copy), LocalPlayer (copy), UIColors (copy), TextComponentClient (copy), RoduxStore (copy), PurchasePromptActionsClient (copy), Promise (copy), Network (copy), SoundHandler (copy), Sounds (copy), ToastNotificationActionsClient (copy)
+    local props = p10.props;
+    local state = p10.state;
+    local isOwned = props.isOwned;
+    local isGifting = props.isGifting;
+    local battlePassId = props.battlePassId;
+    local u11 = BattlePassConfigs[battlePassId];
+    local currencyPriceConfig = u11.currencyPriceConfig;
+    local currencyPrice = currencyPriceConfig.currencyPrice;
+    local u12 = CurrencyConfigs[currencyPriceConfig.currencyType];
+    local dataValueName = u12.dataValueName;
+    local u13 = `{NumberUtil.addCommasToNumber(currencyPrice)} {u12.displayName}`;
+    local DevProductId = p10:getDevProductId();
+    local devProductInfo = state.devProductInfo;
+    local v14 = not isGifting and isOwned;
+
+    return Roact.createElement("Frame", {
+        BackgroundTransparency = 1,
+        LayoutOrder = 3,
+        Size = UDim2.new(0, 175, 0, 45)
+    }, {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Left,
+            FillDirection = Enum.FillDirection.Horizontal,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        RobuxBuyButton = Roact.createElement(ButtonComponentClient, {
+            layoutOrder = 1,
+            isDisabled = v14,
+            isLoading = devProductInfo == nil,
+
+            onClick = function() -- Line: 127, Name: onClick
+                -- upvalues: MonetizationHandler (ref), LocalPlayer (ref), DevProductId (copy)
+                MonetizationHandler.promptProductPurchase(LocalPlayer, DevProductId);
+            end,
+
+            text = devProductInfo and string.format("%s Robux", devProductInfo.PriceInRobux) or "",
+            textColor = Color3.fromRGB(255, 255, 255),
+            color = UIColors.green50,
+            size = UDim2.new(1, 0, 1, 0)
+        }),
+        DividerText = Roact.createElement(TextComponentClient, {
+            text = "OR",
+            textScaled = true,
+            textTransparency = 0.25,
+            layoutOrder = 2,
+            size = UDim2.new(0, 0, 0.5, 0),
+            automaticSize = Enum.AutomaticSize.X
+        }),
+        CurrencyBuyButton = Roact.createElement(ButtonComponentClient, {
+            layoutOrder = 3,
+            isDisabled = v14,
+
+            onClick = function() -- Line: 150, Name: onClick
+                -- upvalues: RoduxStore (ref), dataValueName (copy), currencyPrice (copy), u12 (copy), PurchasePromptActionsClient (ref), u11 (copy), NumberUtil (ref), u13 (copy), Promise (ref), Network (ref), battlePassId (copy), SoundHandler (ref), Sounds (ref), ToastNotificationActionsClient (ref)
+                if RoduxStore.store:getState()[dataValueName] < currencyPrice then
+                    local notEnoughCurrencyMainMenuCallback = u12.notEnoughCurrencyMainMenuCallback;
+
+                    if notEnoughCurrencyMainMenuCallback then
+                        task.spawn(notEnoughCurrencyMainMenuCallback);
+                    end;
+
+                    return;
+                end;
+
+                local u15 = false;
+                RoduxStore.store:dispatch(PurchasePromptActionsClient.changePurchasePrompt({
+                    confirmRichText = true,
+                    confirmText = `Purchase <u>{u11.displayName} Battle Pass</u> for <u>{NumberUtil.addCommasToNumber(currencyPrice)} {u12.displayName}</u>?`,
+                    confirmButtonText = u13,
+
+                    onConfirmClick = function() -- Line: 167, Name: onConfirmClick
+                        -- upvalues: Promise (ref), Network (ref), battlePassId (ref), SoundHandler (ref), Sounds (ref), RoduxStore (ref), ToastNotificationActionsClient (ref), u15 (ref)
+                        Promise.new(function(p16, p17) -- Line: 168
+                            -- upvalues: Network (ref), battlePassId (ref)
+                            local v18, v19 = Network:InvokeServer("BuyBattlePassWithCurrency", battlePassId);
+
+                            if v18 then
+                                p16(v19);
+
+                                return;
+                            end;
+
+                            p17(v19);
+                        end):andThen(function() -- Line: 176
+                            -- upvalues: SoundHandler (ref), Sounds (ref)
+                            SoundHandler.playSound({
+                                soundObject = Sounds.Success2,
+                                parent = workspace.Sounds
+                            });
+                        end, function(p20) -- Line: 181
+                            -- upvalues: RoduxStore (ref), ToastNotificationActionsClient (ref), SoundHandler (ref), Sounds (ref)
+                            RoduxStore.store:dispatch(ToastNotificationActionsClient.add("error", (tostring(p20))));
+                            SoundHandler.playSound({
+                                soundObject = Sounds.ShopInteractError,
+                                parent = workspace.Sounds
+                            });
+                        end):finally(function() -- Line: 189
+                            -- upvalues: u15 (ref)
+                            u15 = false;
+                        end);
+                    end,
+
+                    getIsLoading = function() -- Line: 193, Name: getIsLoading
+                        -- upvalues: u15 (ref)
+                        return u15;
+                    end
+                }));
+            end,
+
+            text = u13,
+            textColor = Color3.fromRGB(255, 255, 255),
+            color = UIColors.blue40,
+            size = UDim2.new(1.25, 0, 1, 0)
+        })
+    });
+end;
+
+local u23 = RoactRodux.connect({ "BattlePassesOwned", "gifts" }, function(p21, p22) -- Line: 208
+    return {
+        isOwned = p21.BattlePassesOwned[p22.battlePassId] == true,
+        isGifting = p21.gifts.gifting.battlePass ~= nil
+    };
+end)(v2);
+
+local function getIsSlotClaimed(p24, p25, p26) -- Line: 217
+    local v27;
+
+    if p26 <= p24.battlePass.levels[p25] then
+        v27 = p24.battlePass.unclaimedSlots[p25][tostring(p26)] == nil;
+    else
+        v27 = false;
+    end;
+
+    return v27;
+end;
+
+function v1.getSecondsLeft(p28) -- Line: 221
+    -- upvalues: BattlePassConfigs (copy)
+    local v29 = BattlePassConfigs[p28.props.battlePassId].endDateTime.UnixTimestamp - DateTime.now().UnixTimestamp;
+
+    return math.max(v29, 0);
+end;
+
+function v1.init(p30) -- Line: 229
+    -- upvalues: BattlePassConfigs (copy), Roact (copy)
+    local v31 = BattlePassConfigs[p30.props.battlePassId];
+    local v32 = {};
+    p30.rewardSlotsXSizeBindings = v32;
+
+    for i in pairs(v31.rewardSlots) do
+        local v33, v34 = Roact.createBinding(0);
+        v32[i] = {
+            binding = v33,
+            update = v34
+        };
+    end;
+
+    local v35, v36 = Roact.createBinding(p30:getSecondsLeft());
+    p30.secondsLeftBinding = v35;
+    p30.updateSecondsLeftBinding = v36;
+end;
+
+function v1.didMount(u37) -- Line: 247
+    -- upvalues: Maid (copy), RunService (copy)
+    local v38 = Maid.new();
+    u37._maid = v38;
+    local u39 = 0;
+    v38:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 252
+        -- upvalues: u39 (ref), u37 (copy)
+        debug.profilebegin("heartbeat_battlePassUI");
+
+        if tick() - u39 >= 1 then
+            u39 = tick();
+            u37.updateSecondsLeftBinding(u37:getSecondsLeft());
+        end;
+
+        debug.profileend();
+    end));
+end;
+
+function v1.willUnmount(p40) -- Line: 265
+    p40._maid:Destroy();
+end;
+
+function v1.getRewardsSummaryText(p41) -- Line: 269
+    -- upvalues: BattlePassConfigs (copy), CosmeticGroups (copy), CurrencyConfigs (copy), RewardTypes (copy), ColorUtil (copy), NumberUtil (copy)
+    local v42 = BattlePassConfigs[p41.props.battlePassId];
+    local v43 = {
+        cosmeticTypes = {},
+        currencies = {}
+    };
+    local v44 = {};
+    local v45 = "";
+
+    for i in pairs(CosmeticGroups.typeConfigs) do
+        v43.cosmeticTypes[i] = {
+            amount = 0
+        };
+    end;
+
+    for i in pairs(CurrencyConfigs) do
+        v43.currencies[i] = {
+            amount = 0
+        };
+    end;
+
+    for _, v in pairs(v42.rewardSlots) do
+        for _, v3 in pairs(v) do
+            if v3.type == RewardTypes.currency then
+                local v46 = v43.currencies[v3.currencyType];
+                v46.amount = v46.amount + v3.amount;
+            elseif v3.type == RewardTypes.cosmetic then
+                local v47 = v43.cosmeticTypes[v3.cosmeticType];
+                v47.amount = v47.amount + 1;
+            end;
+        end;
+    end;
+
+    for i, v in pairs(v43.currencies) do
+        if v.amount > 0 then
+            local v48 = CurrencyConfigs[i];
+            local v49 = {
+                isCurrency = true,
+                text = string.format("<font color=%s>%s %s</font>", ColorUtil.colorToRichText(v48.colorTheme), NumberUtil.addCommasToNumber(v.amount), v48.displayNameUnsure),
+                currencyType = i
+            };
+            table.insert(v44, v49);
+        end;
+    end;
+
+    for i, v in pairs(v43.cosmeticTypes) do
+        if v.amount > 0 then
+            local v50 = {
+                isCosmetic = true,
+                text = string.format("%s %s", v.amount, CosmeticGroups.typeConfigs[i].displayNameUnsure),
+                cosmeticType = i
+            };
+            table.insert(v44, v50);
+        end;
+    end;
+
+    table.sort(v44, function(p51, p52) -- Line: 331
+        -- upvalues: CurrencyConfigs (ref), CosmeticGroups (ref)
+        if p51.isCurrency then
+            if p52.isCurrency then
+                return CurrencyConfigs[p51.currencyType].order <= CurrencyConfigs[p52.currencyType].order;
+            end;
+
+            return false;
+        end;
+
+        if p51.isCosmetic then
+            return not p52.isCosmetic and true or CosmeticGroups.typeConfigs[p51.cosmeticType].order <= CosmeticGroups.typeConfigs[p52.cosmeticType].order;
+        end;
+    end);
+
+    for _, v in pairs(v44) do
+        v45 = v45 .. v.text .. " | ";
+    end;
+
+    return string.sub(v45, 1, #v45 - 3);
+end;
+
+local function battlePassSingleIconFrameComponent(p53) -- Line: 355
+    -- upvalues: BattlePassConfigs (copy), Roact (copy), TextComponentClient (copy)
+    local v54 = BattlePassConfigs[p53.battlePassId];
+    local isPaid = p53.isPaid;
+    local size = p53.size;
+    local layoutOrder = p53.layoutOrder;
+    local v55 = isPaid and v54.paidIcon or v54.freeIcon;
+    local v56 = isPaid and Enum.Font.SourceSansSemibold or Enum.Font.SourceSans;
+    local v57 = {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, 0),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        IconImage = Roact.createElement("ImageLabel", {
+            BackgroundTransparency = 1,
+            LayoutOrder = 1,
+            Image = v55,
+            Size = UDim2.new(0.75, 0, 0.75, 0),
+            SizeConstraint = Enum.SizeConstraint.RelativeXX
+        }),
+        VersionText = Roact.createElement(TextComponentClient, {
+            textScaled = true,
+            layoutOrder = 2,
+            text = isPaid and "Paid Pass" or "Free Pass",
+            font = v56,
+            textTransparency = isPaid and 0 or 0.25,
+            size = UDim2.new(1, 0, 0, 24)
+        })
+    };
+
+    return Roact.createElement("Frame", {
+        BackgroundTransparency = 1,
+        Size = size,
+        LayoutOrder = layoutOrder
+    }, v57);
+end;
+
+function v1.getRewardsSlotsScrollingFrameChildren(p58) -- Line: 400
+    -- upvalues: BattlePassConfigs (copy), Roact (copy), UIConstants (copy), BattlePassRewardSlotComponentClient (copy), getIsSlotClaimed (copy)
+    local battlePassId = p58.props.battlePassId;
+    local v59 = BattlePassConfigs[battlePassId];
+    local v60 = {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_S),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Left,
+            FillDirection = Enum.FillDirection.Horizontal,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        })
+    };
+
+    for i, v in pairs(v59.rewardSlots) do
+        local v61 = i;
+        local v62 = {};
+        local v63 = {};
+
+        for _, v3 in pairs(v) do
+            if v3.isPaid then
+                table.insert(v62, v3);
+            else
+                table.insert(v63, v3);
+            end;
+        end;
+
+        v60["RewardSlot_" .. tostring(v61)] = Roact.createElement(BattlePassRewardSlotComponentClient, {
+            battlePassId = battlePassId,
+            rewardSlotNum = v61,
+            freeRewards = v63,
+            paidRewards = v62,
+            rewardSlotsXSizeBindings = p58.rewardSlotsXSizeBindings,
+            getIsSlotClaimed = getIsSlotClaimed
+        });
+    end;
+
+    return v60;
+end;
+
+local u68 = RoactRodux.connect({ "BattlePassesOwned" }, function(p64, p65) -- Line: 440
+    return {
+        isOwned = p64.BattlePassesOwned[p65.battlePassId] ~= nil
+    };
+end)(function(p66) -- Line: 446
+    -- upvalues: BattlePassConfigs (copy), Roact (copy)
+    local v67 = BattlePassConfigs[p66.battlePassId];
+
+    return Roact.createElement("ImageLabel", {
+        BackgroundTransparency = 1,
+        LayoutOrder = 1,
+        Image = p66.isOwned and v67.paidIcon or v67.freeIcon,
+        Size = UDim2.new(0, 100, 0, 100),
+        SizeConstraint = Enum.SizeConstraint.RelativeYY
+    });
+end);
+local u72 = RoactRodux.connect({ "battlePass" }, function(p69, p70) -- Line: 461
+    return {
+        level = p69.battlePass.levels[p70.battlePassId]
+    };
+end)(function(p71) -- Line: 467
+    -- upvalues: Roact (copy), TextComponentClient (copy)
+    return Roact.createElement(TextComponentClient, {
+        textScaled = true,
+        text = "Level " .. tostring(p71.level),
+        textXAlignment = Enum.TextXAlignment.Left,
+        size = UDim2.new(1, 0, 1, 0)
+    });
+end);
+local u77 = RoactRodux.connect({ "battlePass" }, function(p73, p74) -- Line: 478
+    return {
+        level = p73.battlePass.levels[p74.battlePassId]
+    };
+end)(function(p75) -- Line: 484
+    -- upvalues: BattlePassConfigs (copy), Roact (copy), TextComponentClient (copy)
+    local level = p75.level;
+    local v76 = #BattlePassConfigs[p75.battlePassId].rewardSlots <= level and "" or "Level " .. tostring(level + 1);
+
+    return Roact.createElement(TextComponentClient, {
+        textTransparency = 0.25,
+        textScaled = true,
+        text = v76,
+        textXAlignment = Enum.TextXAlignment.Right,
+        size = UDim2.new(1, 0, 1, 0)
+    });
+end);
+local u82 = RoactRodux.connect({ "battlePass", "BattlePassesBXP" }, function(p78, p79) -- Line: 501
+    local battlePassId = p79.battlePassId;
+
+    return {
+        level = p78.battlePass.levels[battlePassId],
+        xp = p78.BattlePassesBXP[battlePassId]
+    };
+end)(function(p80) -- Line: 508
+    -- upvalues: BattlePassHandler (copy), Roact (copy), ProgressBarComponentClient (copy)
+    local CurrentXpInGapAndGap, v81 = BattlePassHandler.getCurrentXpInGapAndGap(p80.level, p80.xp);
+    local battlePassId = p80.battlePassId;
+
+    return Roact.createElement(ProgressBarComponentClient, {
+        size = UDim2.new(1, 0, 1, 0),
+        percentageFraction = CurrentXpInGapAndGap / v81,
+        barColor = BattlePassHandler.getColorTheme(battlePassId)
+    });
+end);
+local u87 = RoactRodux.connect({ "battlePass", "BattlePassesBXP" }, function(p83, p84) -- Line: 523
+    local battlePassId = p84.battlePassId;
+
+    return {
+        level = p83.battlePass.levels[battlePassId],
+        xp = p83.BattlePassesBXP[battlePassId]
+    };
+end)(function(p85) -- Line: 530
+    -- upvalues: BattlePassHandler (copy), Roact (copy), TextComponentClient (copy), NumberUtil (copy)
+    local CurrentXpInGapAndGap, v86 = BattlePassHandler.getCurrentXpInGapAndGap(p85.level, p85.xp);
+
+    return Roact.createElement(TextComponentClient, {
+        textTransparency = 0.25,
+        textScaled = true,
+        text = string.format("%s / %s BXP", NumberUtil.addCommasToNumber(CurrentXpInGapAndGap), NumberUtil.addCommasToNumber(v86)),
+        textXAlignment = Enum.TextXAlignment.Right,
+        size = UDim2.new(1, 0, 1, 0)
+    });
+end);
+local u106 = RoactRodux.connect({ "battlePass", "battlePassClient", "BattlePassesOwned" }, function(p88, p89) -- Line: 544
+    local battlePassId = p89.battlePassId;
+    local rewardSelectedInfo = p88.battlePassClient.rewardSelectedInfo;
+    local v90;
+
+    if rewardSelectedInfo then
+        local rewardSlotNum = rewardSelectedInfo.rewardSlotNum;
+        local v91;
+
+        if rewardSlotNum <= p88.battlePass.levels[battlePassId] then
+            v91 = p88.battlePass.unclaimedSlots[battlePassId][tostring(rewardSlotNum)] == nil;
+        else
+            v91 = false;
+        end;
+
+        v90 = v91 or false;
+    else
+        v90 = false;
+    end;
+
+    if rewardSelectedInfo and rewardSelectedInfo.singleReward.isPaid then
+        if v90 then
+            v90 = p88.BattlePassesOwned[battlePassId];
+        end;
+    end;
+
+    return {
+        rewardSelectedInfo = rewardSelectedInfo,
+        isClaimed = v90
+    };
+end)(function(p92) -- Line: 557
+    -- upvalues: RewardTypesConfigs (copy), RewardTypes (copy), CosmeticsHandler (copy), RarityMetadata (copy), ColorUtil (copy), Roact (copy), FrameComponentClient (copy), UIConstants (copy), BattlePassRewardIconComponentClient (copy), TextComponentClient (copy)
+    local rewardSelectedInfo = p92.rewardSelectedInfo;
+    local isClaimed = p92.isClaimed;
+    local v93, v94, v95, v96, v97;
+
+    if rewardSelectedInfo then
+        v93 = rewardSelectedInfo.singleReward;
+        local v98 = RewardTypesConfigs[v93.type];
+        v94 = v98.getSpecificDisplayName(v93);
+        v95 = v98.getSpecificColorTheme(v93);
+        v96 = v98.getRewardDisplayName(v93);
+        v97 = v98.getRewardColorTheme(v93);
+    else
+        v93 = nil;
+        v94 = nil;
+        v95 = nil;
+        v97 = nil;
+        v96 = nil;
+    end;
+
+    if v93 then
+        if v93.type == RewardTypes.cosmetic then
+            local v99 = RarityMetadata[CosmeticsHandler.getCosmeticConfig(v93.cosmeticId, v93.cosmeticType).rarity];
+            v94 = string.format("%s <font color=%s size=\"20\">%s</font>", v94, ColorUtil.colorToRichText(v99.color), v99.displayName);
+        end;
+    else
+        v94 = nil;
+    end;
+
+    local createElement = Roact.createElement;
+    local v100 = {
+        backgroundTransparency = 0.25,
+        size = UDim2.new(1, 0, 1, 0),
+        color = v97 or Color3.fromRGB(255, 255, 255)
+    };
+    local v101 = {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_S),
+            VerticalAlignment = Enum.VerticalAlignment.Bottom,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        Padding = Roact.createElement("UIPadding", {
+            PaddingTop = UDim.new(0, UIConstants.PADDING_S),
+            PaddingLeft = UDim.new(0, UIConstants.PADDING_S),
+            PaddingBottom = UDim.new(0, UIConstants.PADDING_S),
+            PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+        }),
+        Gradient = Roact.createElement("UIGradient", {
+            Rotation = -135,
+            Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(155, 155, 155)) })
+        })
+    };
+    local v102;
+
+    if v93 then
+        v102 = Roact.createElement(BattlePassRewardIconComponentClient, {
+            layoutOrder = 1,
+            singleReward = v93,
+            size = UDim2.new(1, 0, 0.7, -UIConstants.PADDING_S)
+        }) or nil;
+    else
+        v102 = nil;
+    end;
+
+    v101.Icon = v102;
+    local createElement2 = Roact.createElement;
+    local v103 = {
+        backgroundTransparency = 0.25,
+        layoutOrder = 2,
+        size = UDim2.new(1, 0, 0.3, 0),
+        position = UDim2.new(0, 0, 1, 0),
+        anchorPoint = Vector2.new(0, 1),
+        color = Color3.fromRGB(35, 35, 35)
+    };
+    local v104 = {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, 0),
+            VerticalAlignment = Enum.VerticalAlignment.Top,
+            HorizontalAlignment = Enum.HorizontalAlignment.Left,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        Padding = Roact.createElement("UIPadding", {
+            PaddingTop = UDim.new(0, UIConstants.PADDING_S),
+            PaddingLeft = UDim.new(0, UIConstants.PADDING_S),
+            PaddingBottom = UDim.new(0, UIConstants.PADDING_S),
+            PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+        }),
+        RewardTypeText = Roact.createElement(TextComponentClient, {
+            richText = true,
+            fontSize = 28,
+            textScaled = true,
+            layoutOrder = 1,
+            text = v94 or "",
+            textColor = v95,
+            textXAlignment = Enum.TextXAlignment.Left,
+            font = Enum.Font.SourceSansSemibold,
+            size = UDim2.new(1, 0, 0, 28)
+        }),
+        RewardNameText = Roact.createElement(TextComponentClient, {
+            textScaled = true,
+            layoutOrder = 2,
+            text = v96 or "",
+            textColor = v97,
+            textXAlignment = Enum.TextXAlignment.Left,
+            font = Enum.Font.SourceSansSemibold,
+            size = UDim2.new(1, 0, 0, 36)
+        })
+    };
+    local v105 = v93 and (v93.isPaid and not isClaimed) and Roact.createElement(TextComponentClient, {
+        text = "Requires Paid Pass",
+        textTransparency = 0.25,
+        textScaled = true,
+        layoutOrder = 3,
+        textColor = Color3.fromRGB(255, 255, 255),
+        textXAlignment = Enum.TextXAlignment.Left,
+        font = Enum.Font.SourceSansSemibold,
+        size = UDim2.new(1, 0, 0, 24)
+    });
+    v104.RequiresPaidPassText = v105;
+
+    if rewardSelectedInfo or isClaimed then
+        isClaimed = Roact.createElement(TextComponentClient, {
+            textTransparency = 0.25,
+            textScaled = true,
+            layoutOrder = 4,
+            text = isClaimed and "Claimed" or string.format("Requires Level %s", rewardSelectedInfo.rewardSlotNum),
+            textColor = Color3.fromRGB(255, 255, 255),
+            textXAlignment = Enum.TextXAlignment.Left,
+            font = Enum.Font.SourceSansSemibold,
+            size = UDim2.new(1, 0, 0, 24)
+        });
+    end;
+
+    v104.ClaimedText = isClaimed;
+    v101.RewardSelectedInfoFrame = createElement2(FrameComponentClient, v103, v104);
+
+    return createElement(FrameComponentClient, v100, v101);
+end);
+
+function v1.render(p107) -- Line: 689
+    -- upvalues: BattlePassConfigs (copy), Roact (copy), UIConstants (copy), FrameComponentClient (copy), u68 (copy), TextComponentClient (copy), NumberUtil (copy), BattlePassHandler (copy), LevelConstants (copy), u72 (copy), u77 (copy), u82 (copy), ToolTipComponentClient (copy), u87 (copy), GiftingButtonFrameComponentClient (copy), u23 (ref), battlePassSingleIconFrameComponent (copy), ScrollingFrameComponentClient (copy), u106 (copy)
+    local props = p107.props;
+
+    if props.shouldRender then
+        local battlePassId = props.battlePassId;
+        local v108 = BattlePassConfigs[battlePassId];
+        local RewardsSummaryText = p107:getRewardsSummaryText();
+        local v112 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_S),
+                VerticalAlignment = Enum.VerticalAlignment.Center,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            LeftFrame = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                LayoutOrder = 1,
+                Size = UDim2.new(0.7, -UIConstants.PADDING_S, 1, 0)
+            }, {
+                ListLayout = Roact.createElement("UIListLayout", {
+                    Padding = UDim.new(0, UIConstants.PADDING_S),
+                    VerticalAlignment = Enum.VerticalAlignment.Center,
+                    HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                    FillDirection = Enum.FillDirection.Vertical,
+                    SortOrder = Enum.SortOrder.LayoutOrder
+                }),
+                TopFrame = Roact.createElement("Frame", {
+                    BackgroundTransparency = 1,
+                    LayoutOrder = 1,
+                    Size = UDim2.new(1, 0, 0.4, 0)
+                }, {
+                    ListLayout = Roact.createElement("UIListLayout", {
+                        Padding = UDim.new(0, UIConstants.PADDING_S),
+                        VerticalAlignment = Enum.VerticalAlignment.Center,
+                        HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                        FillDirection = Enum.FillDirection.Horizontal,
+                        SortOrder = Enum.SortOrder.LayoutOrder
+                    }),
+                    SeasonInfoFrame = Roact.createElement("Frame", {
+                        BackgroundTransparency = 1,
+                        LayoutOrder = 1,
+                        Size = UDim2.new(0.5, -UIConstants.PADDING_S, 1, 0)
+                    }, {
+                        ListLayout = Roact.createElement("UIListLayout", {
+                            Padding = UDim.new(0, 0),
+                            VerticalAlignment = Enum.VerticalAlignment.Center,
+                            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                            FillDirection = Enum.FillDirection.Vertical,
+                            SortOrder = Enum.SortOrder.LayoutOrder
+                        }),
+                        SeasonNumberFrame = Roact.createElement(FrameComponentClient, {
+                            backgroundTransparency = 0.5,
+                            layoutOrder = 1,
+                            size = UDim2.new(1, 0, 0.7, 0),
+                            color = Color3.fromRGB(35, 35, 35)
+                        }, {
+                            ListLayout = Roact.createElement("UIListLayout", {
+                                Padding = UDim.new(0, UIConstants.PADDING_S),
+                                VerticalAlignment = Enum.VerticalAlignment.Top,
+                                HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                                FillDirection = Enum.FillDirection.Horizontal,
+                                SortOrder = Enum.SortOrder.LayoutOrder
+                            }),
+                            Padding = Roact.createElement("UIPadding", {
+                                PaddingTop = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingLeft = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingBottom = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+                            }),
+                            Icon = Roact.createElement(u68, {
+                                battlePassId = battlePassId
+                            }),
+                            TextFrame = Roact.createElement("Frame", {
+                                BackgroundTransparency = 1,
+                                LayoutOrder = 2,
+                                Size = UDim2.new(1, -100 - UIConstants.PADDING_S, 1, 0)
+                            }, {
+                                ListLayout = Roact.createElement("UIListLayout", {
+                                    Padding = UDim.new(0, 0),
+                                    VerticalAlignment = Enum.VerticalAlignment.Center,
+                                    HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                                    FillDirection = Enum.FillDirection.Vertical,
+                                    SortOrder = Enum.SortOrder.LayoutOrder
+                                }),
+                                SeasonNameText = Roact.createElement(TextComponentClient, {
+                                    textScaled = true,
+                                    layoutOrder = 1,
+                                    text = v108.displayName,
+                                    textXAlignment = Enum.TextXAlignment.Left,
+                                    size = UDim2.new(0.8, 0, 0, 30)
+                                }),
+                                DescriptionText = Roact.createElement(TextComponentClient, {
+                                    richText = true,
+                                    textWrapped = true,
+                                    textTransparency = 0.25,
+                                    fontSize = 22,
+                                    layoutOrder = 2,
+                                    text = p107.secondsLeftBinding:map(function(p109) -- Line: 792
+                                        -- upvalues: NumberUtil (ref), BattlePassHandler (ref), LevelConstants (ref)
+                                        if p109 <= 0 then
+                                            return "This Battle Pass\' season has ended. You are still able to purchase the Battle Pass and buy BXP to obtain its rewards, but you can no longer <b>earn</b> BXP through traditional ways for this Battle Pass.";
+                                        end;
+
+                                        local v110 = NumberUtil.secondsToMetrics(p109, true, true);
+
+                                        return `<b><u>{math.floor(v110.days)} day(s) {math.floor(v110.hours)} hour(s) {math.floor(v110.minutes)} minute(s)</u></b> left before the season ends. <b>Get kills/assists</b>, <b>complete daily quests</b>, <b>and more</b> to earn <font color="#{BattlePassHandler.getColorTheme():ToHex()}">BXP</font>!\n\n<font color="#{LevelConstants.XP_COLOR_THEME:ToHex()}">1 XP from kills/assists</font> = <font color="#{BattlePassHandler.getColorTheme():ToHex()}">1 BXP</font>`;
+                                    end),
+                                    textXAlignment = Enum.TextXAlignment.Left,
+                                    textYAlignment = Enum.TextYAlignment.Top,
+                                    size = UDim2.new(0.8, 0, 1, -30)
+                                })
+                            })
+                        }),
+                        SeasonLevelFrame = Roact.createElement(FrameComponentClient, {
+                            backgroundTransparency = 0.25,
+                            layoutOrder = 2,
+                            size = UDim2.new(1, 0, 0.3, 0),
+                            color = Color3.fromRGB(35, 35, 35)
+                        }, {
+                            ListLayout = Roact.createElement("UIListLayout", {
+                                Padding = UDim.new(0, 0),
+                                VerticalAlignment = Enum.VerticalAlignment.Center,
+                                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                                FillDirection = Enum.FillDirection.Vertical,
+                                SortOrder = Enum.SortOrder.LayoutOrder
+                            }),
+                            Padding = Roact.createElement("UIPadding", {
+                                PaddingTop = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingLeft = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingBottom = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+                            }),
+                            TopFrame = Roact.createElement("Frame", {
+                                BackgroundTransparency = 1,
+                                LayoutOrder = 1,
+                                Size = UDim2.new(1, 0, 0, 24)
+                            }, {
+                                CurrentLevelText = Roact.createElement(u72, {
+                                    battlePassId = battlePassId
+                                }),
+                                NextLevelText = Roact.createElement(u77, {
+                                    battlePassId = battlePassId
+                                })
+                            }),
+                            MiddleFrame = Roact.createElement("Frame", {
+                                BackgroundTransparency = 1,
+                                LayoutOrder = 2,
+                                Size = UDim2.new(1, 0, 0, 3)
+                            }, {
+                                LevelProgressBar = Roact.createElement(u82, {
+                                    battlePassId = battlePassId
+                                })
+                            }),
+                            BottomFrame = Roact.createElement("Frame", {
+                                BackgroundTransparency = 1,
+                                LayoutOrder = 3,
+                                Size = UDim2.new(1, 0, 0, 20)
+                            }, {
+                                HowToGetXpTextToolTip = Roact.createElement(TextComponentClient, {
+                                    richText = true,
+                                    text = "<u>How do I get BXP?</u>",
+                                    fontSize = 20,
+                                    textXAlignment = Enum.TextXAlignment.Left,
+                                    manualAutomaticSize = Enum.AutomaticSize.X,
+                                    size = UDim2.new(0, 0, 1, 0)
+                                }, {
+                                    ToolTip = Roact.createElement(ToolTipComponentClient, {
+                                        text = "BXP is primarily gained through kills/assists and by completing daily quests\n\nYou can also buy BXP by clicking the header button above",
+                                        size = UDim2.new(1, 0, 1, 0)
+                                    })
+                                }),
+                                XpNeededText = Roact.createElement(u87, {
+                                    battlePassId = battlePassId
+                                })
+                            })
+                        })
+                    }),
+                    SeasonBuyFrame = Roact.createElement("Frame", {
+                        BackgroundTransparency = 1,
+                        LayoutOrder = 2,
+                        Size = UDim2.new(0.5, 0, 1, 0)
+                    }, {
+                        ListLayout = Roact.createElement("UIListLayout", {
+                            Padding = UDim.new(0, UIConstants.PADDING_XS),
+                            VerticalAlignment = Enum.VerticalAlignment.Center,
+                            HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                            FillDirection = Enum.FillDirection.Vertical,
+                            SortOrder = Enum.SortOrder.LayoutOrder
+                        }),
+                        SeasonRewardsFrame = Roact.createElement(FrameComponentClient, {
+                            backgroundTransparency = 0.5,
+                            layoutOrder = 1,
+                            size = UDim2.new(1, 0, 1, -81 - UIConstants.PADDING_XS * 2),
+                            color = Color3.fromRGB(35, 35, 35)
+                        }, {
+                            ListLayout = Roact.createElement("UIListLayout", {
+                                Padding = UDim.new(0, UIConstants.PADDING_S),
+                                VerticalAlignment = Enum.VerticalAlignment.Top,
+                                HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                                FillDirection = Enum.FillDirection.Horizontal,
+                                SortOrder = Enum.SortOrder.LayoutOrder
+                            }),
+                            Padding = Roact.createElement("UIPadding", {
+                                PaddingTop = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingLeft = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingBottom = UDim.new(0, UIConstants.PADDING_S),
+                                PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+                            }),
+                            TextFrame = Roact.createElement("Frame", {
+                                BackgroundTransparency = 1,
+                                LayoutOrder = 2,
+                                Size = UDim2.new(1, 0, 1, 0)
+                            }, {
+                                ListLayout = Roact.createElement("UIListLayout", {
+                                    Padding = UDim.new(0, 0),
+                                    VerticalAlignment = Enum.VerticalAlignment.Center,
+                                    HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                                    FillDirection = Enum.FillDirection.Vertical,
+                                    SortOrder = Enum.SortOrder.LayoutOrder
+                                }),
+                                TitleText = Roact.createElement(TextComponentClient, {
+                                    text = "Rewards",
+                                    textScaled = true,
+                                    layoutOrder = 1,
+                                    textXAlignment = Enum.TextXAlignment.Left,
+                                    size = UDim2.new(0.8, 0, 0, 30)
+                                }),
+                                RewardsText = Roact.createElement(TextComponentClient, {
+                                    richText = true,
+                                    textWrapped = true,
+                                    textTransparency = 0.25,
+                                    fontSize = 22,
+                                    layoutOrder = 2,
+                                    text = RewardsSummaryText,
+                                    textXAlignment = Enum.TextXAlignment.Left,
+                                    textYAlignment = Enum.TextYAlignment.Top,
+                                    size = UDim2.new(0.8, 0, 1, -30)
+                                })
+                            })
+                        }),
+                        GiftingButtonFrame = Roact.createElement(GiftingButtonFrameComponentClient, {
+                            giftingType = "battlePass",
+                            giftingSizeY = 36,
+                            fontSize = 28,
+                            layoutOrder = 2,
+                            giftingTemplateRewardInput = battlePassId,
+                            listLayoutHorizontalAlignment = Enum.HorizontalAlignment.Left
+                        }),
+                        BuyButton = Roact.createElement(u23, {
+                            battlePassId = battlePassId
+                        })
+                    })
+                }),
+                BottomFrame = Roact.createElement("Frame", {
+                    BackgroundTransparency = 1,
+                    LayoutOrder = 2,
+                    Size = UDim2.new(1, 0, 0.6, -UIConstants.PADDING_S)
+                }, {
+                    ListLayout = Roact.createElement("UIListLayout", {
+                        Padding = UDim.new(0, UIConstants.PADDING_S),
+                        VerticalAlignment = Enum.VerticalAlignment.Center,
+                        HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                        FillDirection = Enum.FillDirection.Horizontal,
+                        SortOrder = Enum.SortOrder.LayoutOrder
+                    }),
+                    PassIconFrameContainer = Roact.createElement("Frame", {
+                        BackgroundTransparency = 1,
+                        LayoutOrder = 1,
+                        Size = UDim2.new(0, 125, 1, 0)
+                    }, {
+                        PassIconFrame = Roact.createElement("Frame", {
+                            BackgroundTransparency = 1,
+                            LayoutOrder = 1,
+                            Size = UDim2.new(0, 125, 1, -65),
+                            Position = UDim2.new(0, 0, 1, -20),
+                            AnchorPoint = Vector2.new(0, 1)
+                        }, {
+                            ListLayout = Roact.createElement("UIListLayout", {
+                                Padding = UDim.new(0, UIConstants.PADDING_S),
+                                VerticalAlignment = Enum.VerticalAlignment.Center,
+                                HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                                FillDirection = Enum.FillDirection.Vertical,
+                                SortOrder = Enum.SortOrder.LayoutOrder
+                            }),
+                            PaidPassFrame = Roact.createElement(battlePassSingleIconFrameComponent, {
+                                isPaid = true,
+                                layoutOrder = 1,
+                                battlePassId = battlePassId,
+                                size = UDim2.new(1, 0, 0.5, 0)
+                            }),
+                            FreePassFrame = Roact.createElement(battlePassSingleIconFrameComponent, {
+                                isPaid = false,
+                                layoutOrder = 2,
+                                battlePassId = battlePassId,
+                                size = UDim2.new(1, 0, 0.5, -UIConstants.PADDING_S)
+                            })
+                        })
+                    }),
+                    BattlePassRewardSlotsFrame = Roact.createElement("Frame", {
+                        BackgroundTransparency = 1,
+                        LayoutOrder = 2,
+                        Size = UDim2.new(1, -125 - UIConstants.PADDING_S, 1, 0)
+                    }, {
+                        BattlePassRewardsSlotsScrollingFrame = Roact.createElement(ScrollingFrameComponentClient, {
+                            scrollDirectionType = "x",
+                            backgroundTransparency = 1,
+                            size = UDim2.new(1, 0, 1, 0),
+                            automaticCanvasSize = Enum.AutomaticSize.X,
+
+                            createPadding = function(p111) -- Line: 1023, Name: createPadding
+                                -- upvalues: Roact (ref), UIConstants (ref)
+                                return Roact.createElement("UIPadding", {
+                                    PaddingBottom = UDim.new(0, p111 + UIConstants.PADDING_S)
+                                });
+                            end
+                        }, p107:getRewardsSlotsScrollingFrameChildren())
+                    })
+                })
+            }),
+            RightFrame = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                LayoutOrder = 2,
+                Size = UDim2.new(0.3, 0, 1, 0)
+            }, {
+                BackgroundFrame = Roact.createElement(u106, {
+                    battlePassId = battlePassId
+                })
+            })
+        };
+
+        return Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 1, -36 - UIConstants.PADDING_S)
+        }, v112);
+    end;
+end;
+
+return v1;

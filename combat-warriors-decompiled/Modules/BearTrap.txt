@@ -1,0 +1,71 @@
+--[[
+	NOMBRE: BearTrap
+	RUTA:   ReplicatedStorage.Shared.Source.Utility.UtilityMetadata.Metadata.BearTrap
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Utility = Assets.Items.Utility;
+local Utility2 = Assets.Utility;
+
+return function() -- Line: 8
+    -- upvalues: Utility (copy), Utility2 (copy)
+    local v1 = {
+        displayName = "Bear Trap",
+        tool = Utility.BearTrap,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Utility.BearTrap.BearTrapClient
+    };
+    local v2 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Utility.BearTrap.BearTrapServer;
+    v1.serverClassModulePath = v2;
+    v1.offsale = false;
+    v1.vaulted = false;
+    v1.refundIfVaulted = false;
+    v1.damage = 60;
+    v1.ragdollTime = 2;
+    v1.creditsMultiplier = 1.5;
+    v1.useTime = 1.75;
+    v1.placingWalkSpeedMultiplier = 0.1;
+    v1.type = "utility";
+    v1.class = "offenseUtility";
+    v1.creditsPrice = 0;
+    v1.level = 0;
+    v1.unlockFirst = {};
+    v1.equipMetadata = {
+        animation = Utility2.Animations.RightArmEquip,
+        sound = Utility2.BearTrap.Sounds.Equip
+    };
+    v1.rotateArmsWhenEquipped = false;
+    v1.unequipMetadata = {
+        sound = Utility2.BearTrap.Sounds.Unequip
+    };
+    v1.idleMetadata = {
+        animation = Utility2.BearTrap.Animations.Idle
+    };
+    v1.placeMetadata = {
+        animation = Utility2.BearTrap.Animations.Set,
+        sound = Utility2.BearTrap.Sounds.Set
+    };
+
+    function v1.statsToShow(p3) -- Line: 54
+        return {
+            {
+                displayName = "Damage",
+                displayValue = p3.damage
+            },
+            {
+                displayName = "Ragdoll Duration",
+                displayValue = p3.ragdollTime .. " second(s)"
+            },
+            {
+                displayName = "Use Time",
+                displayValue = p3.useTime .. " second(s)"
+            }
+        };
+    end;
+
+    return v1;
+end;

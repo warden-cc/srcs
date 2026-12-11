@@ -1,0 +1,48 @@
+--[[
+	NOMBRE: Berserker
+	RUTA:   ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConfigs.Configs.Berserker
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:03
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ParryShieldConstants = require(game.ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConstants);
+local ParryShield = game.ReplicatedStorage.Shared.Assets.Cosmetics.ParryShield;
+
+return function() -- Line: 6
+    -- upvalues: ParryShieldConstants (copy), ParryShield (copy)
+    return {
+        displayName = "Berserker",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+        order = nil,
+        aetherPrice = ParryShieldConstants.LEGENDARY_PRICE,
+        shieldInstance = ParryShield.Shields.Berserker,
+        characterC1 = CFrame.new(0, 0, 2.5),
+
+        onToggleChanged = function(p1, p2, p3) -- Line: 22, Name: onToggleChanged
+            require(game.ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryToggle", {
+                p1,
+                p2,
+                {
+                    onTransparency = 0
+                }
+            }, nil, p3);
+        end,
+
+        onParried = function(p4, p5, p6) -- Line: 30, Name: onParried
+            require(game.ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryHit", {
+                p4,
+                p6,
+                p5,
+                {
+                    includeExpand = false
+                }
+            });
+        end
+    };
+end;

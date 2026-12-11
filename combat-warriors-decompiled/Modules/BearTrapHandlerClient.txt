@@ -1,0 +1,81 @@
+--[[
+	NOMBRE: BearTrapHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Utility.BearTrap.BearTrapHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:12
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local LocalPlayer = game.Players.LocalPlayer;
+local HealthHandler = require(game.ReplicatedStorage.Shared.Source.Health.HealthHandler);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local BleedHandlerClient = require(game.ReplicatedStorage.Client.Source.Blood.BleedHandlerClient);
+local VisualEffectsHandlerClient = require(game.ReplicatedStorage.Client.Source.VisualEffects.VisualEffectsHandlerClient);
+local OpenBearTrapPartBinderClient = require(game.ReplicatedStorage.Client.Source.Utility.BearTrap.OpenBearTrapPartBinderClient);
+local v1 = {};
+
+local function onCharacterTookDamageFromBearTrap(u2, u3, u4) -- Line: 12
+    -- upvalues: HealthHandler (copy), VisualEffectsHandlerClient (copy), LocalPlayer (copy), NumberUtil (copy), BleedHandlerClient (copy)
+    if not u2 then
+        return;
+    end;
+
+    if not u2.Parent then
+        return;
+    end;
+
+    local u5 = u3 / HealthHandler.getRealMaxHealth(u2);
+    VisualEffectsHandlerClient.createHitEffect("bloodHit", {
+        hitPart = u4,
+        damage = u3,
+        cframe = u4.CFrame,
+        shouldCheckShouldRender = u2 ~= LocalPlayer.Character
+    });
+    task.spawn(function() -- Line: 31
+        -- upvalues: NumberUtil (ref), u5 (copy), BleedHandlerClient (ref), u2 (copy), u4 (copy), u3 (copy)
+        for i = 1, 10 do
+            local v6;
+
+            if NumberUtil.rollChance(u5 * 2) then
+                BleedHandlerClient.bleedFromCharacterPart(u2, u4, nil, {
+                    damage = u3 * 0.75
+                });
+                task.wait(Random.new():NextNumber(0.05, 0.125));
+                v6 = i;
+            else
+                v6 = i;
+            end;
+        end;
+
+        for i = 1, 5 do
+            local v7;
+
+            if NumberUtil.rollChance(u5 * 2.5) then
+                task.wait(Random.new():NextNumber(0.4, 0.6));
+                BleedHandlerClient.bleedFromCharacterPart(u2, u4, nil, {
+                    damage = u3 * 0.75
+                });
+                v7 = i;
+            else
+                v7 = i;
+            end;
+        end;
+    end);
+end;
+
+function v1._initModule() -- Line: 54
+    -- upvalues: OpenBearTrapPartBinderClient (copy)
+    OpenBearTrapPartBinderClient:Init();
+end;
+
+function v1._startModule() -- Line: 58
+    -- upvalues: Network (copy), onCharacterTookDamageFromBearTrap (copy)
+    Network:BindEvents({
+        CharacterTookDamageFromBearTrap = onCharacterTookDamageFromBearTrap
+    });
+end;
+
+return v1;

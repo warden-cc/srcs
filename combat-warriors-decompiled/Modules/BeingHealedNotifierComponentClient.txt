@@ -1,0 +1,118 @@
+--[[
+	NOMBRE: BeingHealedNotifierComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Health.Components.BeingHealedNotifierComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:51
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local LocalPlayer = game.Players.LocalPlayer;
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local RoactHooksClient = require(game.ReplicatedStorage.Client.Source.Roact.RoactHooksClient);
+local script_NotifierComponent = require(script.NotifierComponent);
+local u5 = {
+    revived = {
+        order = 1,
+
+        getStateValue = function(p1) -- Line: 12, Name: getStateValue
+            return p1.revive.beingRevivedBy;
+        end,
+
+        getDisplayMessage = function(p2) -- Line: 16, Name: getDisplayMessage
+            return "You are being revived by " .. tostring(p2.DisplayName);
+        end
+    },
+    healed = {
+        order = 2,
+
+        getStateValue = function(p3) -- Line: 23, Name: getStateValue
+            return p3.heal.beingHealedBy;
+        end,
+
+        getDisplayMessage = function(p4) -- Line: 27, Name: getDisplayMessage
+            return "You are being healed by " .. tostring(p4.DisplayName);
+        end
+    }
+};
+local u6 = {
+    frequency = 0.75,
+    dampingRatio = 1
+};
+local u13 = RoactRodux.connect({ "revive", "heal" }, function(p7) -- Line: 40
+    -- upvalues: u5 (copy)
+    local v8 = {};
+
+    for i, v in pairs(u5) do
+        v8[i] = v.getStateValue(p7);
+    end;
+
+    return {
+        notifierValues = v8
+    };
+end)(function(p9) -- Line: 51
+    -- upvalues: RoactHooksClient (copy), u6 (copy), u5 (copy), Roact (copy), script_NotifierComponent (copy)
+    local v10 = RoactHooksClient.usePulsatingColor(0.75, { { 255, 255, 255 }, { 115, 115, 115 } }, u6);
+    local notifierValues = p9.notifierValues;
+    local v11 = {};
+
+    for i, v in pairs(u5) do
+        local v12 = notifierValues[i];
+
+        if v12 then
+            local order = v.order;
+            local DisplayMessage = v.getDisplayMessage(v12);
+            v11[i] = Roact.createElement(script_NotifierComponent, {
+                player = v12,
+                displayMessage = DisplayMessage,
+                colorBinding = v10,
+                order = order
+            });
+        end;
+    end;
+
+    return Roact.createFragment(v11);
+end);
+
+return RoactRodux.connect({ "revive", "heal" }, function(p14) -- Line: 78
+    -- upvalues: u5 (copy), LocalPlayer (copy)
+    local v15 = false;
+
+    for _, v in pairs(u5) do
+        local StateValue = v.getStateValue(p14);
+
+        if StateValue and StateValue ~= LocalPlayer then
+            v15 = true;
+            break;
+        end;
+    end;
+
+    return {
+        shouldRender = v15
+    };
+end)(function(p16) -- Line: 95
+    -- upvalues: Roact (copy), UIConstants (copy), u13 (copy)
+    if p16.shouldRender then
+        local v17 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_S),
+                VerticalAlignment = Enum.VerticalAlignment.Bottom,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            Notifiers = Roact.createElement(u13)
+        };
+
+        return Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(1, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.Y,
+            Position = UDim2.new(0.5, 0, 1, -45),
+            AnchorPoint = Vector2.new(0.5, 1)
+        }, v17);
+    end;
+end);

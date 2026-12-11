@@ -1,0 +1,76 @@
+--[[
+	NOMBRE: BattlePassReducerInfoClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassReducerInfoClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local BattlePassesInOrder = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassesInOrder);
+local BattlePassConfigs = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassConfigs);
+local v1 = {
+    battlePassFramePageSelected = "battlePass",
+    rewardSelectedInfo = nil,
+    battlePassIdSelected = BattlePassesInOrder[#BattlePassesInOrder].id,
+    rewardSlotsClaiming = {}
+};
+local v2 = {};
+
+for i in pairs(BattlePassConfigs) do
+    v1.rewardSlotsClaiming[i] = {};
+end;
+
+local v20 = Rodux.createReducer(v1, {
+    BATTLE_PASS_CLIENT_BATTLE_PASS_ID_SELECTED_CHANGE = function(p3, p4) -- Line: 20
+        -- upvalues: TableUtil (copy)
+        local v5 = TableUtil.shallowCopyTable(p3);
+        v5.battlePassIdSelected = p4.payload;
+        v5.battlePassFramePageSelected = "battlePass";
+
+        return v5;
+    end,
+
+    BATTLE_PASS_CLIENT_BATTLE_PASS_FRAME_PAGE_SELECTED_CHANGE = function(p6, p7) -- Line: 28
+        -- upvalues: TableUtil (copy)
+        local v8 = TableUtil.shallowCopyTable(p6);
+        v8.battlePassFramePageSelected = p7.payload;
+
+        return v8;
+    end,
+
+    BATTLE_PASS_CLIENT_REWARD_SELECTED_INFO_CHANGE = function(p9, p10) -- Line: 35
+        -- upvalues: TableUtil (copy)
+        local v11 = TableUtil.shallowCopyTable(p9);
+        v11.rewardSelectedInfo = p10.payload;
+
+        return v11;
+    end,
+
+    BATTLE_PASS_CLIENT_REWARD_SLOTS_CLAIMING_ADD = function(p12, p13) -- Line: 43
+        -- upvalues: TableUtil (copy)
+        local v14 = TableUtil.shallowCopyTable(p12);
+        local v15 = TableUtil.shallowCopyTable(v14.rewardSlotsClaiming);
+        v15[p13.payload.battlePassId][p13.payload.rewardSlotNum] = true;
+        v14.rewardSlotsClaiming = v15;
+
+        return v14;
+    end,
+
+    BATTLE_PASS_CLIENT_REWARD_SLOTS_CLAIMING_REMOVE = function(p16, p17) -- Line: 53
+        -- upvalues: TableUtil (copy)
+        local v18 = TableUtil.shallowCopyTable(p16);
+        local v19 = TableUtil.shallowCopyTable(v18.rewardSlotsClaiming);
+        v19[p17.payload.battlePassId][p17.payload.rewardSlotNum] = nil;
+        v18.rewardSlotsClaiming = v19;
+
+        return v18;
+    end
+});
+v2.key = "battlePassClient";
+v2.reducer = v20;
+
+return v2;

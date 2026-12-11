@@ -1,0 +1,26 @@
+--[[
+	NOMBRE: BigSpender
+	RUTA:   ReplicatedStorage.Shared.Source.OverheadTag.OverheadTagsMetadata.Configs.BigSpender
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:03
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Big Spender",
+        rarity = "exotic",
+        icon = "13451790685",
+        iconTransparency = 0.25,
+        text = "💸💸Big Spender💸💸",
+        textFont = Enum.Font.SourceSansBold,
+        textColor = Color3.fromRGB(255, 255, 255),
+        textTransparency = 0.25,
+        textAlignment = "bottom",
+        textStrokeThickness = 0,
+        textStrokeTransparency = 1,
+        textStrokeColor = Color3.new(0, 0, 0)
+    };
+end;

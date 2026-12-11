@@ -1,0 +1,215 @@
+--[[
+	NOMBRE: BFG50
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.BFG50
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local WeaponMetadataConstants = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponMetadataConstants);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Ranged = Assets.Ranged;
+local Weapons = Assets.Items.Weapons;
+
+return function() -- Line: 11
+    -- upvalues: Weapons (copy), Ranged (copy), NumberUtil (copy), WeaponMetadataConstants (copy)
+    local v1 = {
+        displayName = "BFG-50",
+        tool = Weapons.BFG50,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Ranged.BFG50.BFG50Client
+    };
+    local v2 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Ranged.RangedWeaponServer;
+    v1.serverClassModulePath = v2;
+    v1.offsale = true;
+    v1.vaulted = false;
+    v1.refundIfVaulted = false;
+    v1.isFlourishSharingBlocked = false;
+    v1.damage = 248;
+    v1.damageDropOffValues = { {
+            dropOffDistance = 0,
+            damageMultiplier = 1
+        }, {
+            dropOffDistance = 60,
+            damageMultiplier = 0.975
+        }, {
+            dropOffDistance = 110,
+            damageMultiplier = 0.95
+        }, {
+            dropOffDistance = 160,
+            damageMultiplier = 0.925
+        } };
+    v1.headShotMultiplier = 3;
+    v1.legShotMultiplier = 0.95;
+    v1.fakeCollateralLength = 36;
+    v1.explosionMetadata = {
+        explodeOnImpact = true,
+        shouldProjectileHitHumanoids = true,
+        info = {
+            maxDamage = 100,
+            blastRadius = 10,
+            blastPressure = 5
+        }
+    };
+    v1.highestBloodHitParticleMultiplier = 0.8;
+    v1.lethalLimbDismembermentChance = 0.225;
+    v1.nonLethalLimbDismembermentChance = 0.225;
+    v1.limbDismembermentChanceOnKill = 1;
+    v1.speed = 3200;
+    v1.maxDistance = 1000;
+    v1.maxAmmo = 1;
+    v1.minSpread = 0;
+    v1.maxSpread = 0.1;
+    v1.maxTotalBloom = 20;
+    v1.bloomAdditionAfterEachShot = 0.05;
+    v1.bloomResetCooldown = 0.1;
+    v1.firstShotAccuracy = true;
+    v1.chargeOnDuration = nil;
+    v1.chargeOffDuration = nil;
+    v1.startShootingAfterCharge = true;
+    v1.equipMetadata = {
+        animation = Ranged.BFG50.Animations.Equip,
+        sound = Ranged.BFG50.Sounds.Equip
+    };
+    v1.unequipMetadata = {
+        sound = Ranged.Longbow.Sounds.Unequip
+    };
+    v1.aimOffsetAlphaForScope = 0.8;
+    v1.adsMetadata = {
+        viewmodelOffsetSpeed = 12,
+        viewmodelOffsetDamper = 0.85,
+        bobbingAmountMultiplier = 0.1,
+        shouldKeepDot = false,
+        fovSpeed = 16,
+        fovDamper = 1,
+        bodyRotationSpeed = 24,
+        bodyRotationDamper = 1,
+        viewmodelOffset = CFrame.new(
+            -0.483001709,
+            -0.951288223,
+            -0.488888,
+            1.00000024,
+            3.50177288e-7,
+            6.70552254e-7,
+            -3.50177288e-7,
+            1,
+            -1.22189522e-6,
+            -6.55651093e-7,
+            1.13248825e-6,
+            1
+        ),
+        shoulderOffset = CFrame.new(-0.2, 0.25, 0)
+    };
+    v1.idleMetadata = {
+        animation = Ranged.BFG50.Animations.Idle
+    };
+    v1.fireMetadata = {
+        animation = Ranged.BFG50.Animations.Shoot,
+        sound = Ranged.BFG50.Sounds.Shoot,
+
+        getImpulse = function() -- Line: 128, Name: getImpulse
+            -- upvalues: NumberUtil (ref)
+            local v3 = Random.new():NextNumber(2, 4) * NumberUtil.getRandomSign();
+            local v4 = Random.new():NextNumber(6, 8);
+            local Random_new_ret = Random.new();
+
+            return Vector3.new(v3, v4, Random_new_ret:NextNumber(60, 80));
+        end
+    };
+    v1.fireIdleMetadata = {
+        animation = Ranged.BFG50.Animations.Idle
+    };
+    v1.aimFireMetadata = {
+        animation = Ranged.BFG50.Animations.Shoot
+    };
+    v1.aimIdleMetadata = {
+        animation = Ranged.BFG50.Animations.Idle
+    };
+    v1.reloadMetadata = {
+        animation = Ranged.BFG50.Animations.Reload,
+        sound = Ranged.BFG50.Sounds.Reload
+    };
+    v1.chargeMetadata = {
+        animation = Ranged.Longbow.Animations.Charge
+    };
+    v1.flourishMetadata = {
+        animation = Ranged.BFG50.Animations.Inspect,
+        sound = Ranged.BFG50.Sounds.Inspect
+    };
+    v1.crouchOffsetInfo = {
+        offset = Vector3.new(0, 0, 0.43633232)
+    };
+    v1.sprintOffsetInfo = {
+        offset = Vector3.new(-0.2617994, 0.7853982, 0),
+        positionOffset = Vector3.new(0.4, 0.3, 1)
+    };
+    v1.shoulderRightSprintOffsetInfo = {
+        offset = Vector3.new(0, 0.7853982, -0.43633232),
+        positionOffset = Vector3.new(0, -0.2, -0.4)
+    };
+    v1.shoulderLeftSprintOffsetInfo = {
+        offset = Vector3.new(0, 0.7853982, 0.43633232),
+        positionOffset = Vector3.new(0.75, -0.15, 1)
+    };
+    v1.cooldown = 0.125;
+    v1.reloadTime = 2;
+    v1.reloadAnimDuration = 2.866;
+    v1.reloadWalkSpeedMultiplier = 0.65;
+    v1.fireMode = "auto";
+    v1.shotSize = 1;
+    v1.burstAmount = 3;
+    v1.burstRate = 0.1;
+    v1.gravity = Vector3.new(0, -100, 0);
+    v1.type = "weapon";
+    v1.archetype = "offmarket";
+    v1.class = "ranged";
+    v1.creditsPrice = (1 / 0);
+    v1.level = 0;
+    v1.unlockFirst = {};
+    v1.adsWalkSpeedMultiplier = 0.33;
+    v1.adsZoomMultiplier = 0.2;
+    v1.adsSpreadMultiplier = 0.01;
+    v1.hasScope = false;
+    v1.recoilAmount = 284;
+    v1.recoilReductionFactorWhenADSing = 0.25;
+    v1.recoilDamper = 0.95;
+    v1.recoilSpeed = 20;
+    v1.recoilAccuracy = 0.1;
+    v1.recoilXMin = 1.5;
+    v1.recoilXMax = 2;
+    v1.recoilYMin = -0.5;
+    v1.recoilYMax = 0.5;
+    v1.recoilZMin = -1.5;
+    v1.recoilZMax = 1.5;
+    v1.walkSpeedMultiplierWhenEquipped = 0.95;
+    v1.knockbackMaxForce = Vector3.new(10000, 10000, 10000);
+    v1.knockbackSpeed = Vector3.new(10, 0, 10);
+    v1.knockbackDuration = 0.04;
+    v1.knockbackSpeedOnDeath = 62;
+    v1.knockbackSpeedOnDeadCharacter = 84;
+    v1.inAirBloomAddition = 20;
+
+    function v1.calculateWalkingBloomAddition(p5) -- Line: 225
+        return p5 * 0.2;
+    end;
+
+    v1.crouchBloomMultiplier = 0.02;
+    v1.staminaAddition = 0;
+    v1.destroyProjectileOnImpact = true;
+    v1.weldProjectileOnImpact = false;
+    v1.projectileHolesEnabled = true;
+    v1.muzzleFlashConfig = {
+        type = "rpg"
+    };
+    v1.projectileHitEffectEnabled = true;
+    local v6 = game:GetService("RunService"):IsClient() and require(game.ReplicatedStorage.Client.Source.Ranged.ProjectilePartCachesClient).BulletProjectile;
+    v1.cosmeticProjectileTemplate = v6;
+    v1.bulletCasingObject = nil;
+    v1.statsToShow = WeaponMetadataConstants.rangedStatsToShow;
+    v1.validHitVisuals = "defaultHit";
+    v1.invalidHitVisuals = "defaultInvalidHit";
+
+    return v1;
+end;

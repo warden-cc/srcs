@@ -1,0 +1,70 @@
+--[[
+	NOMBRE: BattlePassPageComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassPageComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local BattlePassPageFrameComponentClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BattlePassPageFrameComponentClient);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local BattlePassConfigs = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassConfigs);
+local MainMenuHeaderButtonComponentClient = require(game.ReplicatedStorage.Client.Source.MainMenu.ReusableComponents.MainMenuHeaderButtonComponentClient);
+local MainMenuPageComponentClient = require(game.ReplicatedStorage.Client.Source.MainMenu.ReusableComponents.MainMenuPageComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local u2 = {};
+
+for i, v in pairs(BattlePassConfigs) do
+    u2[i] = {
+        displayName = v.displayName,
+        layoutOrder = -v.order
+    };
+end;
+
+local u6 = RoactRodux.connect({ "battlePassClient" }, function(p3, p4) -- Line: 20
+    return {
+        isSelected = p4.headerButtonId == p3.battlePassClient.battlePassIdSelected
+    };
+end, function() -- Line: 26
+    -- upvalues: RoduxStore (copy)
+    return {
+        onClick = function(p5) -- Line: 28, Name: onClick
+            -- upvalues: RoduxStore (ref)
+            RoduxStore.store:dispatch({
+                type = "BATTLE_PASS_CLIENT_BATTLE_PASS_ID_SELECTED_CHANGE",
+                payload = p5
+            });
+        end
+    };
+end)(MainMenuHeaderButtonComponentClient);
+
+function v1.render(p7) -- Line: 37
+    -- upvalues: Roact (copy), UIConstants (copy), BattlePassPageFrameComponentClient (copy), MainMenuPageComponentClient (copy), u2 (copy), u6 (copy)
+    if p7.props.shouldRender then
+        local v8 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                VerticalAlignment = Enum.VerticalAlignment.Top,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                Padding = UDim.new(0, UIConstants.PADDING_S),
+                FillDirection = Enum.FillDirection.Vertical,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            BattlePassFrame = Roact.createElement(BattlePassPageFrameComponentClient)
+        };
+
+        return Roact.createElement(MainMenuPageComponentClient, {
+            isFullScreen = true,
+            headerButtonsToDisplay = u2,
+            headerButtonSize = UDim2.new(0, 280, 1, 0),
+            headerButtonComponent = u6,
+            itemsFrameContainerChildren = v8
+        });
+    end;
+end;
+
+return v1;

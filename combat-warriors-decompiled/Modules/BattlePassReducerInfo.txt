@@ -1,0 +1,57 @@
+--[[
+	NOMBRE: BattlePassReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.BattlePass.BattlePassReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local BattlePassConstants = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassConstants);
+local BattlePassConfigs = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassConfigs);
+local v1 = {
+    buyingBxpBattlePassId = nil,
+    levels = {},
+    unclaimedRewards = {},
+    unclaimedSlots = {}
+};
+local v2 = {};
+
+for i in pairs(BattlePassConfigs) do
+    v1.levels[i] = BattlePassConstants.MIN_LEVEL;
+    v1.unclaimedRewards[i] = {};
+    v1.unclaimedSlots[i] = {};
+end;
+
+v2.reducer = Rodux.createReducer(v1, {
+    BATTLE_PASS_LEVELS_SINGLE_CHANGE = function(p3, p4) -- Line: 22
+        -- upvalues: TableUtil (copy)
+        local v5 = TableUtil.deepCopyTable(p3);
+        v5.levels[p4.payload.id] = p4.payload.newLevel;
+
+        return v5;
+    end,
+
+    BATTLE_PASS_BUYING_BXP_BATTLE_PASS_ID_CHANGE = function(p6, p7) -- Line: 29
+        -- upvalues: TableUtil (copy)
+        local v8 = TableUtil.shallowCopyTable(p6);
+        v8.buyingBxpBattlePassId = p7.payload;
+
+        return v8;
+    end,
+
+    BATTLE_PASS_UNCLAIMED_REWARDS_CHANGE = function(p9, p10) -- Line: 36
+        -- upvalues: TableUtil (copy)
+        local v11 = TableUtil.shallowCopyTable(p9);
+        v11.unclaimedRewards[p10.payload.id] = p10.payload.unclaimedRewards;
+        v11.unclaimedSlots[p10.payload.id] = p10.payload.unclaimedSlots;
+
+        return v11;
+    end
+});
+v2.key = "battlePass";
+
+return v2;

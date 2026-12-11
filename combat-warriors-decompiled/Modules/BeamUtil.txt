@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: BeamUtil
+	RUTA:   ReplicatedStorage.Shared.Source.Beam.BeamUtil
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    getBeamCurveSizeForCircle = function(p1, p2) -- Line: 3, Name: getBeamCurveSizeForCircle
+        return p1 / 2 * 4 / 3;
+    end
+};

@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: BeserkRahhh
+	RUTA:   ReplicatedStorage.Shared.Source.EmoteIcon.EmoteIconConfigs.Configs.BeserkRahhh
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:54
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Beserk Rahhh",
+        rarity = "rare",
+        image = "rbxassetid://11527393970",
+        imageScale = 2
+    };
+end;

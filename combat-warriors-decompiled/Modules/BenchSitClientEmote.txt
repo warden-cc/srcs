@@ -1,0 +1,39 @@
+--[[
+	NOMBRE: BenchSitClientEmote
+	RUTA:   ReplicatedStorage.Client.Source.Emote.EmoteImpls.BenchSitClientEmote
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:45
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local BaseClientEmote = require(ReplicatedStorage.Client.Source.Emote.EmoteImpls.BaseClientEmote);
+local u1 = setmetatable({}, {
+    __index = BaseClientEmote
+});
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 7
+    -- upvalues: BaseClientEmote (copy), u1 (copy)
+    local v3 = BaseClientEmote.new(p2);
+    local u4 = setmetatable(v3, u1);
+    BaseClientEmote.createProximityPrompt(u4, {
+        position = u4.sourceRootPart.CFrame * CFrame.new(-3, 0, -1),
+
+        callback = function() -- Line: 12, Name: callback
+            -- upvalues: u4 (copy)
+            u4.remote:FireServer();
+        end,
+
+        isEnabled = function() -- Line: 15, Name: isEnabled
+            -- upvalues: u4 (copy)
+            return next(u4.participants()) == nil;
+        end
+    });
+
+    return u4;
+end;
+
+return u1;

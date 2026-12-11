@@ -1,0 +1,111 @@
+--[[
+	NOMBRE: BattleAxeGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BattleAxeGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local BaseDuoGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local Melee = game.ReplicatedStorage.Shared.Assets.Melee;
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(p2, p3, p4, p5, p6, p7, p8) -- Line: 10
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy)
+    local v9 = BaseDuoGkClient.new(p2, p3, p4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    u10:hookGkRE(function(p11) -- Line: 13
+        -- upvalues: u10 (copy)
+        if p11 == "floorCrater" then
+            u10:onFloorCrater();
+
+            return;
+        end;
+
+        if p11 == "axeTorsoHit" then
+            u10:onAxeTorsoHit();
+
+            return;
+        end;
+
+        if p11 == "fistsHeadHit" then
+            u10:onFistsHeadHit();
+
+            return;
+        end;
+
+        if p11 == "finalHit" then
+            u10:onFinalHit();
+        end;
+    end);
+
+    return u10;
+end;
+
+function u1.onFloorCrater(u12) -- Line: 28
+    u12:doGenericRaycastAndCreateCrater("rectangle", {
+        getMakeCraterParams = function() -- Line: 30, Name: getMakeCraterParams
+            -- upvalues: u12 (copy)
+            return {
+                rayDistance = 8,
+                center = u12._characterGking.Torso.Position + u12._characterGking.HumanoidRootPart.CFrame.LookVector * 3 + u12._characterGking.HumanoidRootPart.CFrame.UpVector * 2,
+                direction = u12._characterGking.HumanoidRootPart.CFrame.LookVector,
+                shouldCheckShouldRender = u12._shouldOptimize
+            };
+        end
+    });
+
+    if u12._isLocalPlayerGking then
+        u12:doGenericFovImpulse();
+    end;
+end;
+
+function u1.onAxeTorsoHit(p13) -- Line: 48
+    local Head = p13._characterToGk.Head;
+    p13:createGenericCharacterHitVisuals(Head, 24, CFrame.new(0, Head.Size.Y / 2, 0), p13._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p13._isLocalPlayerGking then
+        p13:createGenericCharacterHitScreenVisuals(24, false);
+        p13:doGenericFovImpulse();
+        p13:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onFistsHeadHit(p14) -- Line: 63
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local Head = p14._characterToGk.Head;
+    p14:createGenericCharacterHitVisuals(Head, 24, CFrame.new(0, Head.Size.Y / 2, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+
+    if p14._isLocalPlayerGking then
+        p14:createGenericCharacterHitScreenVisuals(24, false);
+        p14:doGenericFovImpulse();
+        p14:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onFinalHit(p15) -- Line: 82
+    -- upvalues: TableUtil (copy), Melee (copy)
+    local _characterToGk = p15._characterToGk;
+    local Head = _characterToGk.Head;
+    p15:createGenericCharacterHitVisuals(Head, _characterToGk.Humanoid.MaxHealth, CFrame.new(0, -Head.Size.Y / 2, 0), {
+        {
+            soundObject = TableUtil.chooseRandomValueFromArray(Melee.Mace.Sounds.Hits:GetChildren())
+        }
+    });
+
+    if p15._isLocalPlayerGking then
+        p15:createGenericCharacterHitScreenVisuals(100, false);
+        p15:doGenericFovImpulse(7.5);
+        p15:registerGenericHitmarker("crit");
+    end;
+end;
+
+return u1;

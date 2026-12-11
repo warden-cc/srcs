@@ -1,0 +1,42 @@
+--[[
+	NOMBRE: BatchedNumbers
+	RUTA:   ReplicatedStorage.Shared.Source.Number.BatchedNumbers
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:03
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local SingleBatchedNumber = require(game.ReplicatedStorage.Shared.Source.Number.SingleBatchedNumber);
+
+return {
+    new = function() -- Line: 5, Name: new
+        -- upvalues: SingleBatchedNumber (copy)
+        return {
+            batchedNumbers = {},
+
+            add = function(p1, p2, p3) -- Line: 9, Name: add
+                -- upvalues: SingleBatchedNumber (ref)
+                if not p1.batchedNumbers[p2] then
+                    p1.batchedNumbers[p2] = SingleBatchedNumber.new();
+                end;
+
+                p1.batchedNumbers[p2]:add(p3);
+            end,
+
+            subtract = function(p4, p5, p6) -- Line: 16, Name: subtract
+                -- upvalues: SingleBatchedNumber (ref)
+                if not p4.batchedNumbers[p5] then
+                    p4.batchedNumbers[p5] = SingleBatchedNumber.new();
+                end;
+
+                p4.batchedNumbers[p5]:subtract(p6);
+            end,
+
+            take = function(p7, p8) -- Line: 23, Name: take
+                return not p7.batchedNumbers[p8] and 0 or p7.batchedNumbers[p8]:take();
+            end
+        };
+    end
+};

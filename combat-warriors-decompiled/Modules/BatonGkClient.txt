@@ -1,0 +1,60 @@
+--[[
+	NOMBRE: BatonGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.BatonGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local BaseDuoGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(p2, p3, p4, p5, p6, p7, p8) -- Line: 6
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy)
+    local v9 = BaseDuoGkClient.new(p2, p3, p4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    u10:hookGkRE(function(p11) -- Line: 9
+        -- upvalues: u10 (copy)
+        if p11 == "stab" then
+            u10:onStab();
+
+            return;
+        end;
+
+        if p11 == "rip" then
+            u10:onRip();
+        end;
+    end);
+
+    return u10;
+end;
+
+function u1._getStabHitPosToHitPartSpace(p12, p13) -- Line: 20
+    return CFrame.new(0, 0, -p13.Size.Z / 2);
+end;
+
+function u1.onStab(p14) -- Line: 24
+    local Head = p14._characterToGk.Head;
+    p14:createGenericCharacterHitVisuals(Head, 24, p14:_getStabHitPosToHitPartSpace(Head), p14._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p14._isLocalPlayerGking then
+        p14:createGenericCharacterHitScreenVisuals(24);
+        p14:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onRip(p15) -- Line: 37
+    local _characterToGk = p15._characterToGk;
+    local Head = _characterToGk.Head;
+    p15:createGenericCharacterHitVisuals(Head, _characterToGk.Humanoid.MaxHealth, p15:_getStabHitPosToHitPartSpace(Head), p15._itemConfig.gkConfig.getStabOutSoundsToPlay());
+
+    if p15._isLocalPlayerGking then
+        p15:createGenericCharacterHitScreenVisuals(100);
+        p15:registerGenericHitmarker("crit");
+    end;
+end;
+
+return u1;

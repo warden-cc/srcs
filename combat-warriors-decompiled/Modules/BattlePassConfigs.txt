@@ -1,0 +1,35 @@
+--[[
+	NOMBRE: BattlePassConfigs
+	RUTA:   ReplicatedStorage.Shared.Source.BattlePass.BattlePassConfigs
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Logger = require(game.ReplicatedStorage.Shared.Source.Log.Logger);
+local BattlePassesInOrder = require(game.ReplicatedStorage.Shared.Source.BattlePass.BattlePassesInOrder);
+local v1 = Logger.new(script.Name);
+local v2 = {};
+
+for i, v in pairs(BattlePassesInOrder) do
+    local id = v.id;
+    local v3 = require(script.Configs[v.configModuleName])();
+    v3.order = i;
+    local v4 = {};
+
+    for _, v5 in pairs(v3.rewardSlots) do
+        for _, v6 in pairs(v5) do
+            if v4[v6.id] then
+                v1:Error("Duplicate reward id: " .. v6.id);
+            else
+                v4[v6.id] = true;
+            end;
+        end;
+    end;
+
+    v2[id] = v3;
+end;
+
+return v2;

@@ -1,0 +1,249 @@
+--[[
+	NOMBRE: BattlePassRewardSlotComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassRewardSlotComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local UIColors = require(game.ReplicatedStorage.Shared.Source.UI.UIColors);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local UIImages = require(game.ReplicatedStorage.Shared.Source.UI.UIImages);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local BattlePassActionsClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BattlePassActionsClient);
+local BattlePassRewardComponentClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BattlePassRewardComponentClient);
+
+local function battlePassRewardsFrameComponent(p1) -- Line: 13
+    -- upvalues: Roact (copy), UIConstants (copy), UIImages (copy), UIColors (copy), FrameComponentClient (copy), ButtonComponentClient (copy), RoduxStore (copy), BattlePassActionsClient (copy), BattlePassRewardComponentClient (copy)
+    local battlePassId = p1.battlePassId;
+    local rewardSlotNum = p1.rewardSlotNum;
+    local isClaimed = p1.isClaimed;
+    local isClaimLoading = p1.isClaimLoading;
+    local isLocked = p1.isLocked;
+    local size = p1.size;
+    local layoutOrder = p1.layoutOrder;
+    local rewards = p1.rewards;
+    local v2 = {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_S),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Horizontal,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        Padding = Roact.createElement("UIPadding", {
+            PaddingTop = UDim.new(0, UIConstants.PADDING_S),
+            PaddingLeft = UDim.new(0, UIConstants.PADDING_S),
+            PaddingBottom = UDim.new(0, UIConstants.PADDING_S),
+            PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+        })
+    };
+    local v3 = {
+        IsClaimedIconImage = Roact.createElement("ImageLabel", {
+            BackgroundTransparency = 1,
+            ZIndex = 2,
+            Image = isClaimed and UIImages.CHECK or (isLocked and UIImages.LOCK or ""),
+            ImageColor3 = isClaimed and UIColors.green50 or Color3.fromRGB(255, 255, 255),
+            ImageTransparency = isClaimed and 0 or 0.25,
+            Size = UDim2.new(0, 24, 0, 24),
+            Position = UDim2.new(1, -UIConstants.PADDING_XS, 0, UIConstants.PADDING_XS),
+            AnchorPoint = Vector2.new(1, 0)
+        }),
+        RewardsFrame = Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            ZIndex = 1,
+            Size = UDim2.new(1, 0, 1, 0),
+            AutomaticSize = Enum.AutomaticSize.X
+        }, v2)
+    };
+    local v4 = not (isClaimed or isLocked) and Roact.createElement(FrameComponentClient, {
+        backgroundTransparency = 0.25,
+        size = UDim2.new(1, 0, 1, 0),
+        color = Color3.fromRGB(35, 35, 35)
+    }, {
+        ClaimButton = Roact.createElement(ButtonComponentClient, {
+            text = "Claim",
+            backgroundTransparency = 0.25,
+
+            onClick = function() -- Line: 62, Name: onClick
+                -- upvalues: RoduxStore (ref), BattlePassActionsClient (ref), battlePassId (copy), rewardSlotNum (copy)
+                RoduxStore.store:dispatch(BattlePassActionsClient.claimRewardSlot(battlePassId, rewardSlotNum));
+            end,
+
+            textColor = Color3.fromRGB(255, 255, 255),
+            isLoading = isClaimLoading,
+            color = UIColors.green50,
+            size = UDim2.new(0, 140, 0, 35),
+            position = UDim2.new(0.5, 0, 0.5, 0),
+            anchorPoint = Vector2.new(0.5, 0.5)
+        })
+    });
+    v3.ClaimOverlayFrame = v4;
+
+    for i, v in pairs(rewards) do
+        v2["Reward_" .. tostring(i)] = Roact.createElement(BattlePassRewardComponentClient, {
+            singleReward = v,
+            rewardSlotNum = rewardSlotNum,
+            layoutOrder = i
+        });
+    end;
+
+    return Roact.createElement(FrameComponentClient, {
+        backgroundTransparency = 0.5,
+        size = size,
+        automaticSize = Enum.AutomaticSize.X,
+        color = Color3.fromRGB(35, 35, 35),
+        layoutOrder = layoutOrder
+    }, v3);
+end;
+
+local u8 = RoactRodux.connect({ "battlePass" }, function(p5, p6) -- Line: 96
+    return {
+        isClaimed = p6.getIsSlotClaimed(p5, p6.battlePassId, p6.rewardSlotNum)
+    };
+end)(function(p7) -- Line: 104
+    -- upvalues: Roact (copy), FrameComponentClient (copy), UIColors (copy)
+    local isClaimed = p7.isClaimed;
+
+    return Roact.createElement(FrameComponentClient, {
+        size = UDim2.new(1, 0, 0, 3),
+        position = UDim2.new(0, 0, 1, 0),
+        anchorPoint = Vector2.new(0, 1),
+        color = isClaimed and UIColors.green50 or Color3.fromRGB(255, 255, 255),
+        backgroundTransparency = isClaimed and 0 or 0.25
+    });
+end);
+local u14 = RoactRodux.connect({ "battlePass", "battlePassClient", "BattlePassesOwned" }, function(p9, p10) -- Line: 116
+    local battlePassId = p10.battlePassId;
+    local rewardSlotNum = p10.rewardSlotNum;
+    local v11 = {};
+    local v12 = p9.BattlePassesOwned[battlePassId] and p10.getIsSlotClaimed(p9, battlePassId, rewardSlotNum);
+    v11.isClaimed = v12;
+    v11.isLocked = not p9.BattlePassesOwned[battlePassId] or p9.battlePass.levels[battlePassId] < rewardSlotNum;
+    v11.isClaimLoading = p9.battlePassClient.rewardSlotsClaiming[battlePassId][rewardSlotNum];
+
+    return v11;
+end)(function(p13) -- Line: 126
+    -- upvalues: Roact (copy), battlePassRewardsFrameComponent (copy)
+    return Roact.createElement(battlePassRewardsFrameComponent, {
+        isPaid = true,
+        layoutOrder = 1,
+        battlePassId = p13.battlePassId,
+        isClaimed = p13.isClaimed,
+        isClaimLoading = p13.isClaimLoading,
+        isLocked = p13.isLocked,
+        rewards = p13.paidRewards,
+        rewardSlotNum = p13.rewardSlotNum,
+        size = UDim2.new(1, 0, 0.5, 0)
+    });
+end);
+local u18 = RoactRodux.connect({ "battlePass", "battlePassClient" }, function(p15, p16) -- Line: 148
+    local battlePassId = p16.battlePassId;
+    local rewardSlotNum = p16.rewardSlotNum;
+
+    return {
+        isClaimed = p16.getIsSlotClaimed(p15, battlePassId, rewardSlotNum),
+        isLocked = p15.battlePass.levels[battlePassId] < rewardSlotNum,
+        isClaimLoading = p15.battlePassClient.rewardSlotsClaiming[battlePassId][rewardSlotNum]
+    };
+end)(function(p17) -- Line: 158
+    -- upvalues: Roact (copy), battlePassRewardsFrameComponent (copy), UIConstants (copy)
+    return Roact.createElement(battlePassRewardsFrameComponent, {
+        layoutOrder = 2,
+        battlePassId = p17.battlePassId,
+        isClaimed = p17.isClaimed,
+        isClaimLoading = p17.isClaimLoading,
+        isLocked = p17.isLocked,
+        rewards = p17.freeRewards,
+        rewardSlotNum = p17.rewardSlotNum,
+        size = UDim2.new(1, 0, 0.5, -UIConstants.PADDING_S)
+    });
+end);
+
+return RoactRodux.connect({ "uiScale" }, function(p19) -- Line: 179
+    return {
+        uiScale = p19.uiScale
+    };
+end)(function(p20) -- Line: 183
+    -- upvalues: Roact (copy), UIConstants (copy), FrameComponentClient (copy), TextComponentClient (copy), u8 (copy), u14 (copy), u18 (copy)
+    local uiScale = p20.uiScale;
+    local battlePassId = p20.battlePassId;
+    local rewardSlotNum = p20.rewardSlotNum;
+    local freeRewards = p20.freeRewards;
+    local paidRewards = p20.paidRewards;
+    local rewardSlotsXSizeBindings = p20.rewardSlotsXSizeBindings;
+    local getIsSlotClaimed = p20.getIsSlotClaimed;
+
+    return Roact.createElement("Frame", {
+        BackgroundTransparency = 1,
+        Size = rewardSlotsXSizeBindings[rewardSlotNum].binding:map(function(p21) -- Line: 193
+            -- upvalues: uiScale (copy)
+            return UDim2.new(0, p21 * (1 / uiScale), 1, 0);
+        end),
+        LayoutOrder = rewardSlotNum
+    }, {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_S),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        TopFrame = Roact.createElement(FrameComponentClient, {
+            backgroundTransparency = 0.5,
+            layoutOrder = 1,
+            size = UDim2.new(1, 0, 0.1, 0),
+            color = Color3.fromRGB(35, 35, 35)
+        }, {
+            LevelTextFrame = Roact.createElement(TextComponentClient, {
+                textScaled = false,
+                fontSize = 24,
+                text = tostring(rewardSlotNum),
+                size = UDim2.new(1, 0, 1, -3)
+            }),
+            CompletionIndicatorFrame = Roact.createElement(u8, {
+                getIsSlotClaimed = getIsSlotClaimed,
+                battlePassId = battlePassId,
+                rewardSlotNum = rewardSlotNum
+            })
+        }),
+        BottomFrame = Roact.createElement("Frame", {
+            [Roact.Change.AbsoluteSize] = function(p22) -- Line: 226
+                -- upvalues: rewardSlotsXSizeBindings (copy), rewardSlotNum (copy)
+                rewardSlotsXSizeBindings[rewardSlotNum].update(p22.AbsoluteSize.X);
+            end,
+
+            Size = UDim2.new(0, 0, 0.9, -UIConstants.PADDING_S),
+            AutomaticSize = Enum.AutomaticSize.X,
+            BackgroundTransparency = 1,
+            LayoutOrder = 2
+        }, {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_S),
+                VerticalAlignment = Enum.VerticalAlignment.Center,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                FillDirection = Enum.FillDirection.Vertical,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            PaidRewardsFrame = Roact.createElement(u14, {
+                getIsSlotClaimed = getIsSlotClaimed,
+                battlePassId = battlePassId,
+                rewardSlotNum = rewardSlotNum,
+                paidRewards = paidRewards
+            }),
+            FreeRewardsFrame = Roact.createElement(u18, {
+                getIsSlotClaimed = getIsSlotClaimed,
+                battlePassId = battlePassId,
+                rewardSlotNum = rewardSlotNum,
+                freeRewards = freeRewards
+            })
+        })
+    });
+end);

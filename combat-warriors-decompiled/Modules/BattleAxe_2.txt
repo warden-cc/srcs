@@ -1,0 +1,309 @@
+--[[
+	NOMBRE: BattleAxe
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.BattleAxe
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local WeaponMetadataConstants = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponMetadataConstants);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local GloryKillsIds = require(game.ReplicatedStorage.Shared.Source.GloryKill.GloryKillsIds);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Melee = Assets.Melee;
+local Weapons = Assets.Items.Weapons;
+
+return function() -- Line: 12
+    -- upvalues: Melee (copy), TableUtil (copy), Weapons (copy), GloryKillsIds (copy), WeaponMetadataConstants (copy)
+    local function getSlashTrailInfo(p1) -- Line: 13
+        return {
+            partsToApplyTo = { p1.Contents.Handle.WeldParts.AxeHead }
+        };
+    end;
+
+    local function getSlashHitboxInfo(p2) -- Line: 23
+        return {
+            hitboxPartsToUse = p2.Hitboxes:GetChildren()
+        };
+    end;
+
+    local Children = Melee.IronSword.Sounds.DismembermentHits:GetChildren();
+
+    local function getRandomLimbDismembermentSound() -- Line: 34
+        -- upvalues: TableUtil (ref), Children (copy)
+        return TableUtil.chooseRandomValueFromArray(Children);
+    end;
+
+    local Children2 = Melee.IronSword.Sounds.Hits:GetChildren();
+
+    local function getRandomHitSound() -- Line: 39
+        -- upvalues: TableUtil (ref), Children2 (copy)
+        return TableUtil.chooseRandomValueFromArray(Children2);
+    end;
+
+    local Children3 = Melee.BattleAxe.Sounds.Slashes:GetChildren();
+
+    local function getRandomSlashSound() -- Line: 44
+        -- upvalues: TableUtil (ref), Children3 (copy)
+        return TableUtil.chooseRandomValueFromArray(Children3);
+    end;
+
+    local function getSoundInfo(p3) -- Line: 48
+        -- upvalues: TableUtil (ref), Children3 (copy)
+        local Hitboxes = p3.Hitboxes;
+
+        return {
+            soundsToPlay = {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children3),
+                    parent = Hitboxes.Hitbox
+                }
+            }
+        };
+    end;
+
+    local function getHitInfo() -- Line: 63
+        -- upvalues: TableUtil (ref), Children2 (copy)
+        return {
+            includeSlashLine = true,
+            sound = TableUtil.chooseRandomValueFromArray(Children2)
+        };
+    end;
+
+    local v4, v5 = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponPresetSkillTemplateSets).create("heavyMelee", "axe");
+    local v6 = {
+        displayName = "Battle Axe",
+        tool = Weapons.BattleAxe,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Melee.MeleeWeaponClient
+    };
+    local v7 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Melee.MeleeWeaponServer;
+    v6.serverClassModulePath = v7;
+    v6.offsale = false;
+    v6.vaulted = false;
+    v6.refundIfVaulted = false;
+    v6.damage = 42.5;
+    v6.hitboxTipExtensions = {
+        Hitbox = Vector3.new(0, 2.5, 0),
+        Hitbox2 = Vector3.new(0, 2.5, 0)
+    };
+    v6.lethalLimbDismembermentChance = 0.04;
+    v6.nonLethalLimbDismembermentChance = 0.4;
+    v6.limbDismembermentChanceOnKill = 1;
+    v6.type = "weapon";
+    v6.archetype = "axe";
+    v6.class = nil;
+    v6.rarity = "uncommon";
+    v6.attributes = {
+        form = "Double-Handed",
+        weight = "Heavy",
+        length = "Large"
+    };
+    v6.equipDuration = nil;
+    v6.cooldown = 1.7;
+    v6.slashMetadata = {
+        {
+            animation = Melee.BattleAxe.Animations.Slash1_2,
+
+            getLimbDismembermentInfo = function() -- Line: 113, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "detach",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 126, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = { {
+                            type = "slash",
+                            scale = 1.5
+                        } }
+                };
+            end,
+
+            getSoundInfo = getSoundInfo
+        },
+        {
+            animation = Melee.BattleAxe.Animations.Slash2_2,
+
+            getLimbDismembermentInfo = function() -- Line: 143, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "detach",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 156, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = { {
+                            type = "slash",
+                            scale = 1.5,
+                            rotationSign = -1
+                        } }
+                };
+            end,
+
+            getSoundInfo = getSoundInfo
+        },
+        {
+            animation = Melee.BattleAxe.Animations.Slash3_2,
+
+            getLimbDismembermentInfo = function() -- Line: 175, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "detach",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 188, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = {
+                        {
+                            type = "slash",
+                            scale = 1.5,
+
+                            modifyCFrame = function(p8) -- Line: 196, Name: modifyCFrame
+                                return p8 * CFrame.Angles(0, 0, 1.5707963267948966);
+                            end
+                        }
+                    }
+                };
+            end,
+
+            getSoundInfo = getSoundInfo
+        }
+    };
+    v6.gkConfig = {
+        gkId = GloryKillsIds.battleAxe,
+        getSlashTrailInfo = getSlashTrailInfo,
+
+        getSlashSoundInfo = function(p9) -- Line: 212, Name: getSlashSoundInfo
+            -- upvalues: TableUtil (ref), Children3 (copy)
+            local Hitboxes = p9.Hitboxes;
+
+            return {
+                soundsToPlay = {
+                    {
+                        soundObject = TableUtil.chooseRandomValueFromArray(Children3),
+                        parent = Hitboxes.Hitbox
+                    }
+                }
+            };
+        end,
+
+        getStabInSoundsToPlay = function() -- Line: 227, Name: getStabInSoundsToPlay
+            -- upvalues: TableUtil (ref), Children2 (copy)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children2)
+                }
+            };
+        end,
+
+        getStabOutSoundsToPlay = function() -- Line: 234, Name: getStabOutSoundsToPlay
+            -- upvalues: TableUtil (ref), Children2 (copy)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children2)
+                }
+            };
+        end
+    };
+    v6.finishMetadata = {
+        maxDistanceToFinish = 10,
+        animation = Melee.BattleAxe.Animations.Finish,
+
+        getStartSoundInfo = function(p10) -- Line: 248, Name: getStartSoundInfo
+            -- upvalues: Melee (ref)
+            return {
+                soundsToPlay = {
+                    {
+                        soundObject = Melee.IronSword.Sounds.Finishes["1"],
+                        parent = p10.Contents.Handle
+                    }
+                }
+            };
+        end,
+
+        getCraterInfos = function(p11) -- Line: 261, Name: getCraterInfos
+            return {
+                {
+                    craterType = "normal",
+                    direction = Vector3.new(0, -8, 0),
+                    origin = p11.Hitboxes.Hitbox.Position + Vector3.new(0, 2, 0) + p11.Parent.HumanoidRootPart.CFrame.LookVector * 3.75,
+
+                    getMakeCraterParams = function(p12) -- Line: 271, Name: getMakeCraterParams
+                        return {
+                            position = p12.Position,
+                            normal = p12.Normal,
+                            instance = p12.Instance,
+                            material = p12.Material
+                        };
+                    end
+                }
+            };
+        end,
+
+        slashMetadata = {
+            {
+                getLimbDismembermentInfo = function() -- Line: 285, Name: getLimbDismembermentInfo
+                    -- upvalues: TableUtil (ref), Children (copy)
+                    return {
+                        type = "detach",
+                        sound = TableUtil.chooseRandomValueFromArray(Children)
+                    };
+                end,
+
+                getHitInfo = getHitInfo,
+                getHitboxInfo = getSlashHitboxInfo,
+                getTrailInfo = getSlashTrailInfo,
+                getSoundInfo = getSoundInfo
+            }
+        }
+    };
+    v6.flourishMetadata = {
+        animation = Melee.BattleAxe.Animations.Flourish,
+        getTrailInfo = getSlashTrailInfo
+    };
+    v6.parryMetadata = {
+        {
+            animation = Melee.BattleAxe.Animations.Parry
+        }
+    };
+    v6.idleMetadata = {
+        animation = Melee.BattleAxe.Animations.Idle
+    };
+    v6.equipMetadata = {
+        animation = Melee.BattleAxe.Animations.Equip,
+        getTrailInfo = getSlashTrailInfo,
+        sound = Melee.IronSword.Sounds.Equip
+    };
+    v6.unequipMetadata = {
+        sound = Melee.IronSword.Sounds.Unequip
+    };
+    v6.skillConfigs = v4;
+    v6.defaultSkillSlots = v5;
+    v6.creditsPrice = 14000;
+    v6.level = 0;
+    v6.unlockFirst = nil;
+    v6.walkSpeedMultiplierWhenEquipped = 1;
+    v6.statsToShow = WeaponMetadataConstants.meleeStatsToShow;
+
+    return v6;
+end;

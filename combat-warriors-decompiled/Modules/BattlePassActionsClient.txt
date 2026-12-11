@@ -1,0 +1,65 @@
+--[[
+	NOMBRE: BattlePassActionsClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassActionsClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local ToastNotificationActionsClient = require(game.ReplicatedStorage.Client.Source.ToastNotification.ToastNotificationActionsClient);
+local Sounds = game.ReplicatedStorage.Shared.Assets.Sounds;
+
+return {
+    claimRewardSlot = function(u1, u2) -- Line: 11, Name: claimRewardSlot
+        -- upvalues: Promise (copy), Network (copy), SoundHandler (copy), Sounds (copy), ToastNotificationActionsClient (copy)
+        return function(u3) -- Line: 12
+            -- upvalues: u1 (copy), u2 (copy), Promise (ref), Network (ref), SoundHandler (ref), Sounds (ref), ToastNotificationActionsClient (ref)
+            u3:dispatch({
+                type = "BATTLE_PASS_CLIENT_REWARD_SLOTS_CLAIMING_ADD",
+                payload = {
+                    battlePassId = u1,
+                    rewardSlotNum = u2
+                }
+            });
+            Promise.new(function(p4, p5) -- Line: 21
+                -- upvalues: Network (ref), u1 (ref), u2 (ref)
+                local v6, v7 = Network:InvokeServer("ClaimBattlePassRewardSlot", u1, u2);
+
+                if v6 then
+                    p4(v7);
+
+                    return;
+                end;
+
+                p5(v7);
+            end):andThen(function() -- Line: 29
+                -- upvalues: SoundHandler (ref), Sounds (ref)
+                SoundHandler.playSound({
+                    soundObject = Sounds.Purchase2,
+                    parent = workspace.Sounds
+                });
+            end, function(p8) -- Line: 34
+                -- upvalues: u3 (copy), ToastNotificationActionsClient (ref), SoundHandler (ref), Sounds (ref)
+                u3:dispatch(ToastNotificationActionsClient.add("error", (tostring(p8))));
+                SoundHandler.playSound({
+                    soundObject = Sounds.ShopInteractError,
+                    parent = workspace.Sounds
+                });
+            end):finally(function() -- Line: 42
+                -- upvalues: u3 (copy), u1 (ref), u2 (ref)
+                u3:dispatch({
+                    type = "BATTLE_PASS_CLIENT_REWARD_SLOTS_CLAIMING_REMOVE",
+                    payload = {
+                        battlePassId = u1,
+                        rewardSlotNum = u2
+                    }
+                });
+            end);
+        end;
+    end
+};

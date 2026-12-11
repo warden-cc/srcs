@@ -1,0 +1,97 @@
+--[[
+	NOMBRE: BearTrapClient
+	RUTA:   ReplicatedStorage.Client.Source.Utility.BearTrap.BearTrapClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:12
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local TrapClient = require(game.ReplicatedStorage.Client.Source.Utility.BearTrap.TrapClient);
+local BearTrapHandler = require(game.ReplicatedStorage.Shared.Source.Utility.BearTrap.BearTrapHandler);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local u1 = setmetatable({}, TrapClient);
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 13
+    -- upvalues: TrapClient (copy), u1 (copy), Assets (copy), Maid (copy), SoundHandler (copy)
+    local v3 = TrapClient.new(p2);
+    local u4 = setmetatable(v3, u1);
+    local u5 = Assets.Utility.BearTrap.Sounds.Placing:Clone();
+    u5.Name = "PlacingSound";
+    u5.Parent = u4.handle;
+    u4._maid:GiveTask(u5);
+    u4._maid:GiveTask(u4.animations.placeTrap:GetMarkerReachedSignal("openingStart"):Connect(function() -- Line: 21
+        -- upvalues: Maid (ref), u4 (copy), SoundHandler (ref), u5 (copy)
+        local v6 = Maid.new();
+        u4._maid.placingMaid = v6;
+        SoundHandler.playSound({
+            playType = "noDestroy",
+            shouldCloneSoundObject = false,
+            soundObject = u5
+        });
+        v6:GiveTask(function() -- Line: 31
+            -- upvalues: u5 (ref)
+            u5:Stop();
+        end);
+        v6:GiveTask(u4.animations.placeTrap:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 35
+            -- upvalues: u4 (ref)
+            if not u4.animations.placeTrap.IsPlaying then
+                u4._maid.placingMaid = nil;
+            end;
+        end));
+        v6:GiveTask(u4.animations.placeTrap:GetMarkerReachedSignal("openingEnd"):Connect(function() -- Line: 41
+            -- upvalues: u4 (ref)
+            u4._maid.placingMaid = nil;
+        end));
+    end));
+
+    return u4;
+end;
+
+function u1.Destroy(p7) -- Line: 48
+    p7._maid:Destroy();
+end;
+
+function u1.handlePlace(p8) -- Line: 52
+    -- upvalues: BearTrapHandler (copy), NumberUtil (copy), Network (copy)
+    local Key = p8.item.Key;
+    local BoundingBoxPart = p8.handle.BoundingBoxPart;
+    local _maid = p8._maid;
+    local CFrame = BoundingBoxPart.CFrame;
+    local v9 = BearTrapHandler.createOpenBearTrap(p8._character.HumanoidRootPart, BoundingBoxPart, CFrame);
+    _maid.tempOpenBearTrap = v9;
+
+    if v9 then
+        local function modifyPart(p10) -- Line: 68
+            -- upvalues: NumberUtil (ref)
+            p10.Transparency = NumberUtil.getTransparencyAfterTransparencyModifier(p10.Transparency, 0.25);
+        end;
+
+        v9.Transparency = NumberUtil.getTransparencyAfterTransparencyModifier(v9.Transparency, 0.25);
+
+        for _, descendant in v9:GetDescendants() do
+            if descendant:IsA("BasePart") then
+                descendant.Transparency = NumberUtil.getTransparencyAfterTransparencyModifier(descendant.Transparency, 0.25);
+            end;
+        end;
+
+        v9.Parent = workspace.EffectsJunk;
+    end;
+
+    return function() -- Line: 82
+        -- upvalues: Network (ref), Key (copy), CFrame (copy)
+        return Network:InvokeServer("PlaceBearTrap", Key, CFrame);
+    end;
+end;
+
+function u1.handlePlaceRequestFinish(p11) -- Line: 86
+    p11._maid.tempOpenBearTrap = nil;
+end;
+
+return u1;

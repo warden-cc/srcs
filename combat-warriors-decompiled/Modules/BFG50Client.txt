@@ -1,0 +1,61 @@
+--[[
+	NOMBRE: BFG50Client
+	RUTA:   ReplicatedStorage.Client.Source.Ranged.BFG50.BFG50Client
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:02
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RangedWeaponClient = require(game.ReplicatedStorage.Client.Source.Ranged.RangedWeaponClient);
+local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+local u1 = setmetatable({}, RangedWeaponClient);
+u1.__index = u1;
+
+function u1.new(p2) -- Line: 7
+    -- upvalues: RangedWeaponClient (copy), u1 (copy), VFXClient (copy)
+    local v3 = RangedWeaponClient.new(p2);
+    local v4 = setmetatable(v3, u1);
+    local _maid = v4._maid;
+    local Handle = v4.model.Contents.Handle;
+    local Shell = Handle.WeldParts.Shell;
+    local Bullet = Handle.WeldParts.Bullet;
+
+    local function toggleSecondBullet(p5) -- Line: 19
+        -- upvalues: Bullet (copy)
+        if p5 then
+            Bullet.Transparency = 0;
+
+            return;
+        end;
+
+        Bullet.Transparency = 1;
+    end;
+
+    Bullet.Transparency = 1;
+    _maid:GiveTask(v4.animations.reload:GetMarkerReachedSignal("ejectBullet"):Connect(function() -- Line: 29
+        -- upvalues: VFXClient (ref), Shell (copy), Handle (copy)
+        local runAndReplicateEffect = VFXClient.runAndReplicateEffect;
+        local v6 = {};
+        local v7 = Handle.BulletCasingEjectionPoint.WorldCFrame.RightVector * Random.new():NextNumber(6, 8);
+        local v8 = Random.new():NextNumber(-0.1, 0.1);
+        local v9 = Random.new():NextNumber(-0.1, 0.1);
+        local Random_new_ret = Random.new();
+        v6[1], v6[2], v6[3], v6[4] = Shell, v7, Vector3.new(v8, v9, Random_new_ret:NextNumber(-0.1, 0.1)), PhysicalProperties.new(100, 1.975, 0.5, 100, 100);
+        runAndReplicateEffect("GunMagThrow", v6);
+    end));
+    _maid:GiveTask(v4.animations.reload:GetMarkerReachedSignal("showSecondBullet"):Connect(function() -- Line: 37
+        -- upvalues: Bullet (copy)
+        Bullet.Transparency = 0;
+    end));
+    _maid:GiveTask(v4.animations.reload.Stopped:Connect(function() -- Line: 40
+        -- upvalues: VFXClient (ref), Shell (copy), Bullet (copy)
+        VFXClient.runAndReplicateEffect("GunMagThrow", { Shell }, "reset");
+        Bullet.Transparency = 1;
+    end));
+
+    return v4;
+end;
+
+return u1;

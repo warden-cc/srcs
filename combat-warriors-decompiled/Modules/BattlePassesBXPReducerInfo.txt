@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: BattlePassesBXPReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.BattlePass.BattlePassesBXPReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local DefaultData = require(game.ReplicatedStorage.Shared.Source.Data.DefaultData);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer(DefaultData.BattlePassesBXP, {
+        BATTLE_PASSES_BXP_SINGLE_ADD = function(p1, p2) -- Line: 8
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            local id = p2.payload.id;
+            v3[id] = v3[id] + p2.payload.amount;
+
+            return v3;
+        end
+    }),
+    key = "BattlePassesBXP"
+};

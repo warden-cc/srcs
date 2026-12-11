@@ -1,0 +1,109 @@
+--[[
+	NOMBRE: BattlePassRewardComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassRewardComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local RewardTypesConfigs = require(game.ReplicatedStorage.Shared.Source.Reward.RewardTypesConfigs);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local TextComponentClient = require(game.ReplicatedStorage.Client.Source.Text.ReusableComponents.TextComponentClient);
+local BattlePassRewardIconComponentClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BattlePassRewardIconComponentClient);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+
+function v1.render(p2) -- Line: 13
+    -- upvalues: RewardTypesConfigs (copy), Roact (copy), ButtonComponentClient (copy), RoduxStore (copy), UIConstants (copy), BattlePassRewardIconComponentClient (copy), FrameComponentClient (copy), TextComponentClient (copy)
+    local props = p2.props;
+    local singleReward = props.singleReward;
+    local rewardSlotNum = props.rewardSlotNum;
+    local layoutOrder = props.layoutOrder;
+    local v3 = RewardTypesConfigs[singleReward.type];
+    local SpecificDisplayName = v3.getSpecificDisplayName(singleReward);
+    local SpecificColorTheme = v3.getSpecificColorTheme(singleReward);
+    local RewardDisplayName = v3.getRewardDisplayName(singleReward);
+    local RewardColorTheme = v3.getRewardColorTheme(singleReward);
+
+    return Roact.createElement(ButtonComponentClient, {
+        includeGradient = false,
+        text = "",
+        backgroundTransparency = 0.25,
+
+        onEnter = function() -- Line: 30, Name: onEnter
+            -- upvalues: RoduxStore (ref), singleReward (copy), rewardSlotNum (copy)
+            RoduxStore.store:dispatch({
+                type = "BATTLE_PASS_CLIENT_REWARD_SELECTED_INFO_CHANGE",
+                payload = {
+                    singleReward = singleReward,
+                    rewardSlotNum = rewardSlotNum
+                }
+            });
+        end,
+
+        color = RewardColorTheme,
+        size = UDim2.new(0, #RewardDisplayName >= 14 and 180 or 125, 1, 0),
+        layoutOrder = layoutOrder
+    }, {
+        Gradient = Roact.createElement("UIGradient", {
+            Rotation = -135,
+            Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 255, 255)), ColorSequenceKeypoint.new(1, Color3.fromRGB(155, 155, 155)) })
+        }),
+        Padding = Roact.createElement("UIPadding", {
+            PaddingTop = UDim.new(0, UIConstants.PADDING_XS),
+            PaddingLeft = UDim.new(0, UIConstants.PADDING_XS),
+            PaddingBottom = UDim.new(0, UIConstants.PADDING_XS),
+            PaddingRight = UDim.new(0, UIConstants.PADDING_XS)
+        }),
+        RewardIconImage = Roact.createElement(BattlePassRewardIconComponentClient, {
+            singleReward = singleReward,
+            size = UDim2.new(1, 0, 1, 0)
+        }),
+        RewardInfoFrame = Roact.createElement(FrameComponentClient, {
+            backgroundTransparency = 0.25,
+            size = UDim2.new(1, 0, 0.4, 0),
+            position = UDim2.new(0, 0, 1, 0),
+            anchorPoint = Vector2.new(0, 1),
+            color = Color3.fromRGB(35, 35, 35)
+        }, {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, 0),
+                VerticalAlignment = Enum.VerticalAlignment.Top,
+                HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                FillDirection = Enum.FillDirection.Vertical,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            Padding = Roact.createElement("UIPadding", {
+                PaddingTop = UDim.new(0, UIConstants.PADDING_XS),
+                PaddingLeft = UDim.new(0, UIConstants.PADDING_XS),
+                PaddingBottom = UDim.new(0, UIConstants.PADDING_XS),
+                PaddingRight = UDim.new(0, UIConstants.PADDING_XS)
+            }),
+            RewardTypeText = Roact.createElement(TextComponentClient, {
+                textScaled = true,
+                layoutOrder = 1,
+                text = SpecificDisplayName or "",
+                textColor = SpecificColorTheme,
+                textXAlignment = Enum.TextXAlignment.Left,
+                font = Enum.Font.SourceSansSemibold,
+                size = UDim2.new(1, 0, 0.5, 0)
+            }),
+            RewardNameText = Roact.createElement(TextComponentClient, {
+                textScaled = true,
+                layoutOrder = 2,
+                text = RewardDisplayName or "",
+                textColor = RewardColorTheme,
+                textXAlignment = Enum.TextXAlignment.Left,
+                font = Enum.Font.SourceSansSemibold,
+                size = UDim2.new(1, 0, 0.5, 0)
+            })
+        })
+    });
+end;
+
+return v1;

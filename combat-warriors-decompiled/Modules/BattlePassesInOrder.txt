@@ -1,0 +1,14 @@
+--[[
+	NOMBRE: BattlePassesInOrder
+	RUTA:   ReplicatedStorage.Shared.Source.BattlePass.BattlePassesInOrder
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return { {
+        id = "bp1",
+        configModuleName = "Halloween2022"
+    } };

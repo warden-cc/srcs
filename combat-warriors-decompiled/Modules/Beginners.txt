@@ -1,0 +1,24 @@
+--[[
+	NOMBRE: Beginners
+	RUTA:   ReplicatedStorage.Shared.Source.Server_.ServerTypesConfigs.Configs.Beginners
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:07
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ServerTypeConstants = require(game.ReplicatedStorage.Shared.Source.Server_.ServerTypeConstants);
+local PlaceIds = require(game.ReplicatedStorage.Shared.Source.Place.PlaceIds);
+
+return function() -- Line: 4
+    -- upvalues: ServerTypeConstants (copy), PlaceIds (copy)
+    return {
+        displayName = "Beginners",
+        description = "For newer players, to get a grasp of the core mechanics of the game.",
+        section = "default",
+        iconImage = ServerTypeConstants.BEGINNERS_ICON,
+        placeId = PlaceIds.BEGINNERS,
+        scoreLockConfig = ServerTypeConstants.beginnersScoreLockConfig
+    };
+end;

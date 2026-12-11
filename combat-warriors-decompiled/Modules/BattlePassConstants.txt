@@ -1,0 +1,14 @@
+--[[
+	NOMBRE: BattlePassConstants
+	RUTA:   ReplicatedStorage.Shared.Source.BattlePass.BattlePassConstants
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    MIN_LEVEL = 1,
+    XP_ICON = "rbxassetid://11895069143"
+};

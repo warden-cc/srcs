@@ -1,0 +1,39 @@
+--[[
+	NOMBRE: BattlePassHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+
+local function onBXPPurchased() -- Line: 6
+    -- upvalues: SoundHandler (copy), Assets (copy)
+    SoundHandler.playSound({
+        soundObject = Assets.Sounds.Purchase2,
+        parent = workspace.Sounds
+    });
+end;
+
+local function onBPPurchased() -- Line: 13
+    -- upvalues: SoundHandler (copy), Assets (copy)
+    SoundHandler.playSound({
+        soundObject = Assets.Sounds.Purchase2,
+        parent = workspace.Sounds
+    });
+end;
+
+return {
+    _startModule = function() -- Line: 22, Name: _startModule
+        -- upvalues: Network (copy), onBXPPurchased (copy), onBPPurchased (copy)
+        Network:BindEvents({
+            BXPPurchased = onBXPPurchased,
+            BPPurchased = onBPPurchased
+        });
+    end
+};

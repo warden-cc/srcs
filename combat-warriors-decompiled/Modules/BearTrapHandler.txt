@@ -1,0 +1,36 @@
+--[[
+	NOMBRE: BearTrapHandler
+	RUTA:   ReplicatedStorage.Shared.Source.Utility.BearTrap.BearTrapHandler
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:16
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local SkillsUtil = require(game.ReplicatedStorage.Shared.Source.Skills.SkillsUtil);
+local RaycastUtil = require(game.ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local BearTrap = game.ReplicatedStorage.Shared.Assets.Utility.BearTrap;
+
+return {
+    createOpenBearTrap = function(p1, p2, p3) -- Line: 10, Name: createOpenBearTrap
+        -- upvalues: SkillsUtil (copy), RaycastUtil (copy), BearTrap (copy)
+        local v4, v5 = SkillsUtil.raycastForSlam({
+            rayOriginUpOffset = 1,
+            standingCf = p1.CFrame,
+            originCf = p3 * CFrame.new(0, p2.Size.Y / 2, 0),
+            raycastParams = RaycastUtil.getGenericRaycastParams({
+                ignoreWater = true,
+                ignoreCharacters = true
+            })
+        });
+
+        if v4 then
+            local v6 = BearTrap.Parts.OpenBearTrap:Clone();
+            v6.CFrame = v5 * CFrame.new(0, v6.Size.Y / 2, 0);
+            v6.Anchored = true;
+
+            return v6;
+        end;
+    end
+};

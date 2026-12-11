@@ -1,0 +1,83 @@
+--[[
+	NOMBRE: BattlePassPageFrameComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.BattlePass.BattlePassPageFrameComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local BattlePassFrameComponentClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BattlePassFrameComponentClient);
+local BuyBXPFrameComponentClient = require(game.ReplicatedStorage.Client.Source.BattlePass.BuyBXPFrameComponentClient);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local MainMenuHeaderButtonComponentClient = require(game.ReplicatedStorage.Client.Source.MainMenu.ReusableComponents.MainMenuHeaderButtonComponentClient);
+local MainMenuPageComponentClient = require(game.ReplicatedStorage.Client.Source.MainMenu.ReusableComponents.MainMenuPageComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local u2 = {
+    battlePass = {
+        displayName = "Battle Pass",
+        component = BattlePassFrameComponentClient
+    },
+    buyBxp = {
+        displayName = "Buy BXP",
+        component = BuyBXPFrameComponentClient
+    }
+};
+
+for i, v in u2 do
+    v.component = RoactRodux.connect({ "battlePassClient" }, function(p3) -- Line: 24
+        -- upvalues: i (copy)
+        return {
+            shouldRender = i == p3.battlePassClient.battlePassFramePageSelected,
+            battlePassId = p3.battlePassClient.battlePassIdSelected
+        };
+    end)(v.component);
+end;
+
+local u7 = RoactRodux.connect({ "battlePassClient" }, function(p4, p5) -- Line: 32
+    return {
+        isSelected = p5.headerButtonId == p4.battlePassClient.battlePassFramePageSelected
+    };
+end, function() -- Line: 38
+    -- upvalues: RoduxStore (copy)
+    return {
+        onClick = function(p6) -- Line: 40, Name: onClick
+            -- upvalues: RoduxStore (ref)
+            RoduxStore.store:dispatch({
+                type = "BATTLE_PASS_CLIENT_BATTLE_PASS_FRAME_PAGE_SELECTED_CHANGE",
+                payload = p6
+            });
+        end
+    };
+end)(MainMenuHeaderButtonComponentClient);
+
+function v1.render(p8) -- Line: 49
+    -- upvalues: Roact (copy), FrameComponentClient (copy), UIConstants (copy), MainMenuPageComponentClient (copy), u2 (copy), u7 (copy)
+    return Roact.createElement(FrameComponentClient, {
+        backgroundTransparency = 0.5,
+        layoutOrder = 2,
+        size = UDim2.new(0, UIConstants.MAIN_MENU_PAGE_SIZE_X, 0, 680),
+        color = Color3.fromRGB(35, 35, 35)
+    }, {
+        Padding = Roact.createElement("UIPadding", {
+            PaddingTop = UDim.new(0, UIConstants.PADDING_S),
+            PaddingLeft = UDim.new(0, UIConstants.PADDING_S),
+            PaddingBottom = UDim.new(0, UIConstants.PADDING_S),
+            PaddingRight = UDim.new(0, UIConstants.PADDING_S)
+        }),
+        ContainerFrame = Roact.createElement(MainMenuPageComponentClient, {
+            headerButtonsToDisplay = u2,
+            headerButtonSize = UDim2.new(0, 216, 1, 0),
+            headerButtonsFrameSize = UDim2.new(1, 0, 0, 36),
+            headerButtonComponent = u7,
+            itemsFrameContainerPaddingProps = {}
+        })
+    });
+end;
+
+return v1;
