@@ -1,0 +1,39 @@
+--[[
+	NOMBRE: ArmCannonShoot
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Ranged.ArmCannon.ArmCannonShoot
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local CameraShakers = require(ReplicatedStorage.Shared.Source.CameraShake.CameraShakers);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local ArmCannon = ReplicatedStorage.Shared.Assets.Ranged.ArmCannon;
+
+return {
+    start = function(p1, p2) -- Line: 10, Name: start
+        -- upvalues: Players (copy), CameraShakers (copy), ArmCannon (copy), ForgeVFX (copy), VisualEffectsUtil (copy)
+        if p2.Parent == Players.LocalPlayer.Character then
+            CameraShakers.main:ShakeOnce(4, 15, 0, 0.3);
+        end;
+
+        local Handle = p2.Contents.Handle;
+        local u3 = ArmCannon.VFX.Shoot.Attachment:Clone();
+        u3.Parent = Handle;
+        ForgeVFX.emit(u3).Finished:andThen(function() -- Line: 22
+            -- upvalues: u3 (copy)
+            u3:Destroy();
+        end);
+        local HumanoidRootPart = p2.Parent.HumanoidRootPart;
+        local u4 = VisualEffectsUtil.createRelativeVfx(HumanoidRootPart, HumanoidRootPart, ArmCannon.VFX.Shoot.ShootEmit);
+        ForgeVFX.emit(u4).Finished:andThen(function() -- Line: 29
+            -- upvalues: u4 (copy)
+            u4:Destroy();
+        end);
+    end
+};

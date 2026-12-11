@@ -1,0 +1,43 @@
+--[[
+	NOMBRE: AntiCheatNotificationClient
+	RUTA:   ReplicatedStorage.Client.Source.AntiCheat.AntiCheatNotificationClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Network = require(ReplicatedStorage.Shared.Vendor.Network);
+local CoreGuiHandlerClient = require(ReplicatedStorage.Client.Source.CoreGui.CoreGuiHandlerClient);
+local u2 = {
+    kill = "Respawned by anti-cheat",
+    loadCharacter = "Respawned by anti-cheat",
+    deployLockout = "Connection unstable",
+    rectified = "Rectified by anti-cheat"
+};
+
+local function onCreateAntiCheatNotification(p3) -- Line: 30
+    -- upvalues: u2 (copy), CoreGuiHandlerClient (copy)
+    local v4 = u2[p3.punishType];
+
+    if not v4 then
+        return;
+    end;
+
+    CoreGuiHandlerClient.sendNotification({
+        Title = v4,
+        Text = p3.label
+    });
+end;
+
+function v1.Start(p5) -- Line: 43
+    -- upvalues: Network (copy), onCreateAntiCheatNotification (copy)
+    Network:BindEvents({
+        CreateAntiCheatNotification = onCreateAntiCheatNotification
+    });
+end;
+
+return v1;

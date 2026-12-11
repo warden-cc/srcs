@@ -1,0 +1,167 @@
+--[[
+	NOMBRE: ArmCannonCharge
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Ranged.ArmCannon.ArmCannonCharge
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local TweenService = game:GetService("TweenService");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local ArmCannon = ReplicatedStorage.Shared.Assets.Ranged.ArmCannon;
+local u1 = InstanceDict.new();
+local u2 = { 0.22, 0.55 };
+
+local function emitAttachment(p3, p4) -- Line: 21
+    -- upvalues: ForgeVFX (copy)
+    local u5 = p3:Clone();
+    u5.Parent = p4;
+    ForgeVFX.emit(u5).Finished:andThen(function() -- Line: 25
+        -- upvalues: u5 (copy)
+        u5:Destroy();
+    end);
+end;
+
+local function getStageAttachment(p6) -- Line: 30
+    -- upvalues: u2 (copy), ArmCannon (copy)
+    local v7 = 1;
+
+    for _, v in u2 do
+        if v < p6 then
+            v7 = v7 + 1;
+        end;
+    end;
+
+    return ArmCannon.VFX.Chargeup["VFXStage" .. v7];
+end;
+
+local function pulse(p8) -- Line: 41
+    -- upvalues: ArmCannon (copy), ForgeVFX (copy), SoundHandler (copy)
+    local u9 = ArmCannon.VFX.Chargeup.Pulse:Clone();
+    u9.Parent = p8;
+    ForgeVFX.emit(u9).Finished:andThen(function() -- Line: 25
+        -- upvalues: u9 (copy)
+        u9:Destroy();
+    end);
+    SoundHandler.playSound({
+        soundObject = ArmCannon.Sounds.ChargePulse,
+        parent = p8
+    });
+end;
+
+local function playChargeLoop(p10, p11, p12) -- Line: 50
+    -- upvalues: ArmCannon (copy), SoundHandler (copy), TweenService (copy)
+    local u13 = ArmCannon.Sounds.ChargeLoop:Clone();
+    local Volume = u13.Volume;
+    u13.Volume = 0;
+    u13.Parent = p10;
+    SoundHandler.playSound({
+        playType = "loop",
+        soundObject = u13
+    });
+    TweenService:Create(u13, TweenInfo.new(p11, Enum.EasingStyle.Linear), {
+        Volume = Volume
+    }):Play();
+    p12:GiveTask(function() -- Line: 63
+        -- upvalues: TweenService (ref), u13 (copy)
+        local v14 = TweenService:Create(u13, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+            Volume = 0
+        });
+        v14.Completed:Once(function() -- Line: 65
+            -- upvalues: u13 (ref)
+            u13:Destroy();
+        end);
+        v14:Play();
+    end);
+end;
+
+local function getOrAddCharge(p15, p16) -- Line: 73
+    -- upvalues: u1 (copy), playChargeLoop (copy)
+    local Value = u1:getValue(p15);
+
+    if Value then
+        return Value;
+    end;
+
+    local v17 = {
+        handle = p15.Contents.Handle
+    };
+    v17.maid = u1:addKey(p15, p15, v17, p16 + 2);
+    playChargeLoop(v17.handle, p16, v17.maid);
+
+    return v17;
+end;
+
+return {
+    windUp = function(p18, p19, p20, p21) -- Line: 91, Name: windUp
+        -- upvalues: getOrAddCharge (copy)
+        getOrAddCharge(p19, p20 + p21);
+    end,
+
+    start = function(p22, p23, u24) -- Line: 95, Name: start
+        -- upvalues: getOrAddCharge (copy), u2 (copy), pulse (copy), ArmCannon (copy), ForgeVFX (copy)
+        local u25 = getOrAddCharge(p23, u24);
+
+        if u25.startClock then
+            return;
+        end;
+
+        u25.startClock = os.clock();
+        u25.duration = u24;
+        local maid = u25.maid;
+
+        for _, v in u2 do
+            maid:GiveTask(task.delay(u24 * v, pulse, u25.handle));
+        end;
+
+        maid:GiveTask(task.spawn(function() -- Line: 109
+            -- upvalues: u25 (copy), u24 (copy), u2 (ref), ArmCannon (ref), ForgeVFX (ref)
+            while true do
+                local v26 = (os.clock() - u25.startClock) / u24;
+                local math_clamp_ret = math.clamp(v26, 0, 1);
+                local v27 = 1;
+
+                for _, v in u2 do
+                    if v < math_clamp_ret then
+                        v27 = v27 + 1;
+                    end;
+                end;
+
+                local handle = u25.handle;
+                local u28 = ArmCannon.VFX.Chargeup["VFXStage" .. v27]:Clone();
+                u28.Parent = handle;
+                ForgeVFX.emit(u28).Finished:andThen(function() -- Line: 25
+                    -- upvalues: u28 (copy)
+                    u28:Destroy();
+                end);
+                task.wait(0.4);
+            end;
+        end));
+    end,
+
+    stop = function(p29, p30) -- Line: 119, Name: stop
+        -- upvalues: u1 (copy), ArmCannon (copy), ForgeVFX (copy), SoundHandler (copy)
+        local Value = u1:getValue(p30);
+
+        if Value and (Value.startClock and os.clock() - Value.startClock >= Value.duration * 0.95) then
+            local handle = Value.handle;
+            local u31 = ArmCannon.VFX.Chargeup.Pulse:Clone();
+            u31.Parent = handle;
+            ForgeVFX.emit(u31).Finished:andThen(function() -- Line: 25
+                -- upvalues: u31 (copy)
+                u31:Destroy();
+            end);
+            SoundHandler.playSound({
+                soundObject = ArmCannon.Sounds.ChargePulse,
+                parent = handle
+            });
+        end;
+
+        u1:destroyKey(p30);
+    end
+};

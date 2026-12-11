@@ -1,0 +1,412 @@
+--[[
+	NOMBRE: ArmCannon
+	RUTA:   ReplicatedStorage.Shared.Source.Utility.UtilityMetadata.Metadata.ArmCannon
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CollectionService = game:GetService("CollectionService");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ServerStorage = game:GetService("ServerStorage");
+local GloryKillsIds = require(ReplicatedStorage.Shared.Source.GloryKill.GloryKillsIds);
+local WeaponMetadataConstants = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponMetadataConstants);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Ranged = Assets.Ranged;
+local Weapons = Assets.Items.Weapons;
+
+local function getChargedValue(p1: number, p2: number, p3: number) -- Line: 29
+    return p1 + (p2 - p1) * p3 ^ 2;
+end;
+
+return function() -- Line: 33
+    -- upvalues: Weapons (copy), Ranged (copy), ServerStorage (copy), ReplicatedStorage (copy), Maid (copy), CollectionService (copy), GloryKillsIds (copy), WeaponMetadataConstants (copy)
+    local v4 = {
+        displayName = "Arm Cannon",
+        tool = Weapons.ArmCannon,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Utility.ArmCannon.ArmCannonClient
+    };
+    local v5 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Ranged.RangedWeaponServer;
+    v4.serverClassModulePath = v5;
+    v4.disabledInRanked = true;
+    v4.isAvailableInPublicTesting = false;
+    v4.isPrestige = true;
+    v4.canPurchasePrestige = true;
+    v4.type = "utility";
+    v4.class = "offenseUtility";
+    v4.section = "prestige";
+    v4.inventoryConsumptionWeight = 2;
+    v4.pastCreditPrices = { 195000 };
+    v4.creditsPrice = 83500;
+    v4.unlockQuestRequirements = {
+        startFromScratch = true,
+        totalKillsRequired = 300,
+        specificRequirements = { {
+                objectiveText = "Crossbow Kills",
+                totalKillsRequired = 40,
+                filterRequirementsToWeaponCriteria = {
+                    tracksCrossbowStats = true
+                }
+            }, {
+                objectiveText = "Explosive Utility Kills",
+                totalKillsRequired = 100,
+                filterRequirementsToWeaponCriteria = {
+                    explosiveUtility = true
+                }
+            } }
+    };
+    v4.offsale = false;
+    v4.vaulted = false;
+    v4.refundIfVaulted = false;
+    v4.damage = 15;
+
+    function v4.getChargedDamage(p6) -- Line: 83
+        return p6 ^ 2 * 60 + 15;
+    end;
+
+    v4.damageDropOffValues = { {
+            dropOffDistance = 0,
+            damageMultiplier = 1
+        }, {
+            dropOffDistance = 150,
+            damageMultiplier = 0.95
+        }, {
+            dropOffDistance = 250,
+            damageMultiplier = 0.9
+        } };
+    v4.headShotMultiplier = 1.625;
+    v4.legShotMultiplier = 0.75;
+    v4.highestBloodHitParticleMultiplier = 1;
+    v4.maxDamageBleed = 25;
+    v4.boundingBoxIsQueryable = false;
+    v4.speed = 215;
+    v4.maxDistance = 350;
+    v4.maxAmmo = 1;
+    v4.minSpread = 0.25;
+    v4.maxSpread = 0.25;
+    v4.maxTotalBloom = 100;
+    v4.bloomAdditionAfterEachShot = 0.2;
+    v4.bloomResetCooldown = 0.25;
+    v4.firstShotAccuracy = true;
+    v4.chargeOnDuration = 2.6;
+    v4.chargeOffDuration = 0;
+    v4.startShootingAfterCharge = true;
+    v4.equipMetadata = {
+        skipAnimationNoAmmo = true,
+        animation = Ranged.ArmCannon.Animations.Equip,
+        sound = Ranged.ArmCannon.Sounds.Equip,
+        soundNoAmmo = Ranged.ArmCannon.Sounds.EquipNoAmmo
+    };
+    v4.unequipMetadata = {
+        sound = Ranged.ArmCannon.Sounds.Unequip
+    };
+    v4.adsMetadata = {
+        viewmodelOffsetSpeed = 16,
+        viewmodelOffsetDamper = 0.85,
+        fovSpeed = 16,
+        fovDamper = 1,
+        bodyRotationSpeed = 24,
+        bodyRotationDamper = 1,
+        viewmodelOffset = CFrame.new(
+            0.3,
+            -1.8,
+            -1,
+            0.996840119,
+            -0.00244109333,
+            -0.0793955177,
+            0.00169324502,
+            0.999953508,
+            -0.00948520005,
+            0.0794149786,
+            0.00932079554,
+            0.996797919
+        ),
+        shoulderOffset = CFrame.new(
+            -0.25,
+            0.25,
+            0,
+            0.996840119,
+            -0.00244109333,
+            -0.0793955177,
+            0.00169324502,
+            0.999953508,
+            -0.00948520005,
+            0.0794149786,
+            0.00932079554,
+            0.996797919
+        )
+    };
+    v4.idleMetadata = {
+        animation = Ranged.ArmCannon.Animations.Idle
+    };
+    v4.fireMetadata = {
+        vfxName = "ArmCannonShoot",
+        animation = Ranged.ArmCannon.Animations.Shoot,
+        sound = Ranged.ArmCannon.Sounds.Fire
+    };
+    v4.fireIdleMetadata = {
+        animation = Ranged.ArmCannon.Animations.Idle
+    };
+    v4.aimFireMetadata = {
+        animation = nil
+    };
+    v4.aimIdleMetadata = {
+        animation = Ranged.ArmCannon.Animations.AimIdle
+    };
+    v4.reloadMetadata = {
+        vfxName = "ArmCannonReload",
+        animation = Ranged.ArmCannon.Animations.Reload,
+        legsAnimation = Ranged.ArmCannon.Animations.ReloadLegs,
+        idleAnimationNoAmmo = Ranged.ArmCannon.Animations.IdleEmpty,
+        vfxEvents = { "Load" },
+        markerSounds = {
+            LatchOpen = Ranged.ArmCannon.Sounds.LidOpen,
+            Load = Ranged.ArmCannon.Sounds.BallIn
+        }
+    };
+    v4.chargeMetadata = {
+        windUpDuration = 0.5,
+        animationDuration = -1,
+        requiresFullCharge = false,
+        vfxEffect = "ArmCannonCharge",
+        windUpAnimation = Ranged.ArmCannon.Animations.Start,
+        animation = Ranged.ArmCannon.Animations.StartLoop,
+        legsAnimation = Ranged.ArmCannon.Animations.StartLoopLegs
+    };
+    v4.flourishMetadata = {
+        animation = Ranged.ArmCannon.Animations.Flourish,
+        sound = Ranged.ArmCannon.Sounds.Flourish
+    };
+    v4.explosionMetadata = {
+        explodeOnImpact = true,
+        shouldProjectileHitHumanoids = true,
+
+        projectileLandedCallback = function(p7) -- Line: 236, Name: projectileLandedCallback
+            -- upvalues: ServerStorage (ref), ReplicatedStorage (ref), Maid (ref), Ranged (ref), CollectionService (ref)
+            local ExplosionHandlerServer = require(ServerStorage.Server.Source.Explosion.ExplosionHandlerServer);
+            local StatusEffectPartBinderServer = require(ServerStorage.Server.Source.StatusEffect.StatusEffectPartBinderServer);
+            local VFXServer = require(ServerStorage.Server.Source.VFX.VFXServer);
+            local MapConstants = require(ReplicatedStorage.Shared.Source.Map.MapConstants);
+            local UtilityIds = require(ReplicatedStorage.Shared.Source.Utility.UtilityIds);
+            local UtilityMetadata = require(ReplicatedStorage.Shared.Source.Utility.UtilityMetadata);
+            local u8 = Maid.new();
+            local player = p7.player;
+            local item = p7.item;
+            local chargePercentage = p7.chargePercentage;
+            local characterHitDirectly = p7.characterHitDirectly;
+            local v9 = CFrame.lookAlong(p7.explosionPosition, p7.explosionNormal) * CFrame.Angles(-1.5707963267948966, 0, 0);
+            ExplosionHandlerServer.createExplosion(player, {
+                shouldRunVfx = false,
+                shouldDismemberLimbs = false,
+                minDistanceForFalloff = 2,
+                sourceBlastPressure = 50,
+                sourceDamagePercentage = 0.65,
+                sourceRagdollThreshold = (1 / 0),
+                sourceRagdollDistanceThreshold = 4,
+                ragdollDistanceThreshold = 2,
+                ragdollDamageThreshold = (1 / 0),
+                reduceDamageIfWillDown = true,
+                reduceDamageIfWillDownThreshold = 20,
+                fallOffFactor = 0.8,
+                cframe = v9,
+                cause = p7.cause,
+                toolUsed = item,
+                maxExplosionDamage = chargePercentage ^ 2 * 26 + 4,
+                knockbackOnlyCharacters = characterHitDirectly and {
+                    [characterHitDirectly] = true
+                } or nil,
+                blastRadius = 12 + chargePercentage * 4,
+                blastPressure = 35 + chargePercentage * 15,
+                sound = {
+                    object = Ranged.ArmCannon.Sounds.ExplosionImpact
+                }
+            });
+            local Part = Instance.new("Part");
+            Part.Transparency = 1;
+            Part.CanCollide = false;
+            Part.Anchored = true;
+            Part.Size = Vector3.new(10, 2, 10);
+            Part.CFrame = v9;
+            Part.Parent = workspace.EffectsJunk;
+            u8:GiveTask(Part);
+            Part:SetAttribute("PlayerCreatorUserId", player.UserId);
+            Part:SetAttribute("PlayerCreatorToolUsedType", "utility");
+            Part:SetAttribute("PlayerCreatorToolUsedId", item.Id);
+            Part:SetAttribute("LifetimeOnCharacter", chargePercentage ^ 2 * 1 + 0.5);
+            Part:SetAttribute("DamagePerSecond", chargePercentage ^ 2 * 5 + 0);
+            Part:SetAttribute("StatusEffectId", "fire");
+            StatusEffectPartBinderServer:Bind(Part);
+            CollectionService:AddTag(Part, MapConstants.DESTROY_ON_NEW_MAP_TAG_NAME);
+            task.delay(1.65, function() -- Line: 304
+                -- upvalues: u8 (copy)
+                u8:Destroy();
+            end);
+            VFXServer.runEffect("ArmCannonExplode", { v9, UtilityMetadata[UtilityIds.impactGrenade].explosionSize });
+        end
+    };
+    local v10 = {
+        maxDistanceToFinish = 10,
+        animation = Ranged.ArmCannon.Animations.Finish
+    };
+    local v11 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Ranged.RangedFinishServerCallbackConfigs.ArmCannonRangedFinishServerCallbacksConfigs;
+    v10.finishServerCallbackConfigsModulePath = v11;
+
+    function v10.finishClientClassCreatedCallback(u12) -- Line: 318
+        local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+        local _character = u12._character;
+        local _maid = u12._maid;
+        local model = u12.model;
+
+        local function runAndReplicateVfxYield(p13, p14) -- Line: 339
+            -- upvalues: u12 (copy), VFXClient (copy)
+            local v15 = u12:getFinishRemotePromise():timeout(1):expect();
+            VFXClient.runEffect("ArmCannonFinisher", p13, p14);
+            v15:FireServer(p14, p13);
+        end;
+
+        _maid:GiveTask((function(u16: userdata, u17: function, u18: function) -- Line: 329, Name: animationLifecycleEvents
+            return u16:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 330
+                -- upvalues: u16 (copy), u17 (copy), u18 (copy)
+                if u16.IsPlaying then
+                    u17();
+
+                    return;
+                end;
+
+                u18();
+            end);
+        end)(u12.animations.finish, function() -- Line: 347
+            -- upvalues: model (copy), _character (copy), u12 (copy), VFXClient (copy)
+            local v19 = { model, _character };
+            local v20 = u12:getFinishRemotePromise():timeout(1):expect();
+            VFXClient.runEffect("ArmCannonFinisher", v19, "start");
+            v20:FireServer("start", v19);
+        end, function() -- Line: 349
+            -- upvalues: model (copy), _character (copy), u12 (copy), VFXClient (copy)
+            local v21 = { model, _character };
+            local v22 = u12:getFinishRemotePromise():timeout(1):expect();
+            VFXClient.runEffect("ArmCannonFinisher", v21, "destroy");
+            v22:FireServer("destroy", v21);
+        end));
+
+        local function bindAnimationMarker(p23: userdata, p24: string, p25: function) -- Line: 325
+            return p23:GetMarkerReachedSignal(p24):Connect(p25);
+        end;
+
+        for i = 1, 4 do
+            local u26 = `{i}`;
+            _maid:GiveTask(bindAnimationMarker(u12.animations.finish, u26, function() -- Line: 356
+                -- upvalues: model (copy), _character (copy), u26 (copy), u12 (copy), VFXClient (copy), i (copy)
+                local v27 = { model, _character };
+                local v28 = u26;
+                local v29 = u12:getFinishRemotePromise():timeout(1):expect();
+                VFXClient.runEffect("ArmCannonFinisher", v27, v28);
+                v29:FireServer(v28, v27);
+
+                if i == 3 then
+                    u12:getFinishRemotePromise():timeout(1):expect():FireServer("Hit", {
+                        tool = model
+                    });
+                end;
+            end));
+            local _ = i;
+        end;
+    end;
+
+    function v10.getStartSoundInfo(p30) -- Line: 370
+        -- upvalues: Ranged (ref)
+        return {
+            soundsToPlay = {
+                {
+                    stopIfCanceled = true,
+                    soundObject = Ranged.ArmCannon.Sounds.Finisher,
+                    parent = p30.Contents.Handle
+                }
+            }
+        };
+    end;
+
+    v10.slashMetadata = {};
+    v4.finishMetadata = v10;
+    v4.gkConfig = {
+        gkId = GloryKillsIds.armCannon,
+
+        getStabInSoundsToPlay = function() -- Line: 390, Name: getStabInSoundsToPlay
+            return {};
+        end,
+
+        getStabOutSoundsToPlay = function() -- Line: 394, Name: getStabOutSoundsToPlay
+            return {};
+        end
+    };
+    v4.crouchOffsetInfo = {
+        offset = Vector3.new(0, 0, 0.2617994)
+    };
+    v4.cooldown = 0.2;
+    v4.equipDuration = 0.5;
+    v4.defaultReserveAmmo = 2;
+    v4.reserveAmmoKillRecoveryAmount = 1;
+    v4.reloadTime = 2;
+    v4.reloadShootDelay = 0.2;
+    v4.reloadWalkSpeedMultiplier = 0.65;
+    v4.shouldAlwaysCancelReloadAnim = true;
+    v4.fireMode = "semi";
+    v4.shotSize = 1;
+    v4.burstAmount = 2;
+    v4.burstRate = 0.1;
+    v4.gravity = Vector3.new(0, -6, 0);
+    v4.level = 0;
+    v4.unlockFirst = {};
+    v4.adsWalkSpeedMultiplier = 0.33;
+    v4.adsZoomMultiplier = 0.8;
+    v4.adsSpreadMultiplier = 0.5;
+    v4.hasScope = false;
+    v4.recoilAmount = 35;
+    v4.recoilReductionFactorWhenADSing = 0.25;
+    v4.recoilDamper = 0.95;
+    v4.recoilSpeed = 20;
+    v4.recoilAccuracy = 0.1;
+    v4.recoilXMin = 1.25;
+    v4.recoilXMax = 1.75;
+    v4.recoilYMin = -1.5;
+    v4.recoilYMax = 1.5;
+    v4.recoilZMin = -1.5;
+    v4.recoilZMax = 1.5;
+
+    function v4.getLethalLimbsToDismember() -- Line: 442
+        return {
+            ["Left Arm"] = true
+        };
+    end;
+
+    v4.walkSpeedMultiplierWhenEquipped = 0.95;
+    v4.knockbackMaxForce = Vector3.new(10000, 10000, 10000);
+    v4.knockbackSpeed = Vector3.new(10, 0, 10);
+    v4.knockbackDuration = 0.04;
+    v4.inAirBloomAddition = 40;
+
+    function v4.calculateWalkingBloomAddition(p31) -- Line: 455
+        return p31 * 1.5;
+    end;
+
+    v4.crouchBloomMultiplier = 0.125;
+    v4.staminaAddition = -40;
+    v4.destroyProjectileOnImpact = false;
+    v4.weldProjectileOnImpact = true;
+    v4.projectileHolesEnabled = true;
+    v4.muzzleFlashConfig = {
+        type = "wind"
+    };
+    v4.projectileHitEffectEnabled = true;
+    local v32 = game:GetService("RunService"):IsClient() and require(game.ReplicatedStorage.Client.Source.Ranged.ProjectilePartCachesClient).ArmCannonProjectile;
+    v4.cosmeticProjectileTemplate = v32;
+    v4.bulletCasingObject = nil;
+    v4.statsToShow = WeaponMetadataConstants.singleShotRangedStatsToShow;
+    v4.validHitVisuals = "arrowHit";
+    v4.invalidHitVisuals = "defaultInvalidHit";
+
+    return v4;
+end;

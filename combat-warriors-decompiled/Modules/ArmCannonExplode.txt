@@ -1,0 +1,64 @@
+--[[
+	NOMBRE: ArmCannonExplode
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Ranged.ArmCannon.ArmCannonExplode
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Workspace = game:GetService("Workspace");
+local CraterHandlerClient = require(ReplicatedStorage.Client.Source.Crater.CraterHandlerClient);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local RangedConstants = require(ReplicatedStorage.Shared.Source.Ranged.RangedConstants);
+local RaycastUtil = require(ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local ArmCannon = ReplicatedStorage.Shared.Assets.Ranged.ArmCannon;
+
+return {
+    start = function(p1, p2, u3) -- Line: 13, Name: start
+        -- upvalues: RaycastUtil (copy), ArmCannon (copy), Workspace (copy), Players (copy), VisualEffectsUtil (copy), ForgeVFX (copy), CraterHandlerClient (copy), RangedConstants (copy)
+        local v4 = RaycastUtil.genericRaycast({
+            visualize = true,
+            ignoreCharacters = true,
+            origin = p2.Position,
+            direction = p2.UpVector * -4
+        });
+
+        if v4 then
+            p2 = CFrame.new(v4.Position) * p2.Rotation;
+        end;
+
+        local u5 = ArmCannon.VFX.Explosion:Clone();
+        u5:PivotTo(p2);
+        u5.Parent = Workspace.EffectsJunk;
+
+        if Players.LocalPlayer.Character and Players.LocalPlayer:DistanceFromCharacter(p2.Position) > 42 then
+            VisualEffectsUtil.removeCameraShakes(u5);
+        end;
+
+        ForgeVFX.emit(u5).Finished:andThen(function() -- Line: 34
+            -- upvalues: u5 (copy)
+            u5:Destroy();
+        end);
+        CraterHandlerClient.raycastAndCreateCrater("normal", {
+            origin = p2.Position + p2.UpVector * 0.01,
+            direction = -p2.UpVector * (u3.Y / 2 + 0.01),
+
+            getMakeCraterParams = function(p6) -- Line: 42, Name: getMakeCraterParams
+                -- upvalues: u3 (copy), RangedConstants (ref)
+                return {
+                    position = p6.Position,
+                    normal = p6.Normal,
+                    instance = p6.Instance,
+                    material = p6.Material,
+                    diameter = u3.X / 2,
+                    lifetime = RangedConstants.PROJECTILE_LINGER_TIME
+                };
+            end
+        });
+    end
+};

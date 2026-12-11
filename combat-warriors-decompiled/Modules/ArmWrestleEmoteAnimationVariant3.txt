@@ -1,0 +1,132 @@
+--[[
+	NOMBRE: ArmWrestleEmoteAnimationVariant3
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.ArmWrestle.ArmWrestleEmoteAnimationVariant3
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Assets = ReplicatedStorage.Shared.Assets;
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local u1 = { "Left Arm", "Right Arm", "Head", "Torso", "Left Leg", "Right Leg" };
+local ArmWrestle = Assets.Cosmetics.Emote.ArmWrestle;
+local u2 = {};
+
+return {
+    start = function(p3, p4) -- Line: 18, Name: start
+        -- upvalues: u2 (copy), Maid (copy), SoundHandler (copy), ArmWrestle (copy)
+        if u2[p4.player] then
+            return;
+        end;
+
+        local v5 = Maid.new();
+        local u6 = {
+            isCancelled = false,
+            maid = v5,
+            root = p4.player.Character.HumanoidRootPart
+        };
+        u2[p4.player] = u6;
+
+        if p4.player == p4.sourcePlayer then
+            local u7 = SoundHandler.playSound({
+                playType = "destroyAfter",
+                soundObject = ArmWrestle.Sounds.Variant1_Flipped,
+                parent = u6.root
+            });
+            v5:GiveTask(function() -- Line: 40
+                -- upvalues: u6 (copy), u7 (copy)
+                if u6.isCancelled then
+                    u7:Destroy();
+                end;
+            end);
+        end;
+    end,
+
+    destroy = function(p8, p9, p10) -- Line: 48, Name: destroy
+        -- upvalues: u2 (copy)
+        local v11 = u2[p9.player];
+
+        if v11 then
+            v11.isCancelled = p10;
+            v11.maid:Destroy();
+            u2[p9.player] = nil;
+        end;
+    end,
+
+    Sweat = function(p12, p13) -- Line: 58, Name: Sweat
+        -- upvalues: u2 (copy), u1 (copy), ArmWrestle (copy), ForgeVFX (copy)
+        if not u2[p13.player] then
+            return;
+        end;
+
+        for _, v in u1 do
+            local v14 = p13.player.Character:FindFirstChild(v);
+
+            if v14 then
+                local u15 = ArmWrestle.Effects.Variant3.Sweat:Clone();
+                u15.Parent = v14;
+                ForgeVFX.emit(u15).Finished:andThen(function() -- Line: 73
+                    -- upvalues: u15 (copy)
+                    u15:Destroy();
+                end);
+            end;
+        end;
+    end,
+
+    Event1 = function(p16, p17) -- Line: 79, Name: Event1
+        -- upvalues: u2 (copy), VisualEffectsUtil (copy), ArmWrestle (copy), ForgeVFX (copy)
+        local v18 = u2[p17.player];
+
+        if not v18 then
+            return;
+        end;
+
+        local u19 = VisualEffectsUtil.createRelativeVfx(v18.root, ArmWrestle.Effects.Variant3.RootPart, ArmWrestle.Effects.Variant3.FloorDust1);
+        ForgeVFX.emit(u19).Finished:andThen(function() -- Line: 86
+            -- upvalues: u19 (copy)
+            u19:Destroy();
+        end);
+    end,
+
+    Event2 = function(p20, p21) -- Line: 91, Name: Event2
+        -- upvalues: u2 (copy)
+        if u2[p21.player] then
+        end;
+    end,
+
+    Event3 = function(p22, p23) -- Line: 100, Name: Event3
+        -- upvalues: u2 (copy), VisualEffectsUtil (copy), ArmWrestle (copy), ForgeVFX (copy)
+        local v24 = u2[p23.player];
+
+        if not v24 then
+            return;
+        end;
+
+        local u25 = VisualEffectsUtil.createRelativeVfx(v24.root, ArmWrestle.Effects.Variant3.RootPart, ArmWrestle.Effects.Variant3.LoseIMpact);
+        ForgeVFX.emit(u25).Finished:andThen(function() -- Line: 107
+            -- upvalues: u25 (copy)
+            u25:Destroy();
+        end);
+    end,
+
+    Event4 = function(p26, p27) -- Line: 112, Name: Event4
+        -- upvalues: u2 (copy), VisualEffectsUtil (copy), ArmWrestle (copy), ForgeVFX (copy)
+        local v28 = u2[p27.player];
+
+        if not v28 then
+            return;
+        end;
+
+        local u29 = VisualEffectsUtil.createRelativeVfx(v28.root, ArmWrestle.Effects.Variant3.RootPart, ArmWrestle.Effects.Variant3.WinnerCelebrate);
+        ForgeVFX.emit(u29).Finished:andThen(function() -- Line: 119
+            -- upvalues: u29 (copy)
+            u29:Destroy();
+        end);
+    end
+};

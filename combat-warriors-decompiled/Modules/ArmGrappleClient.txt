@@ -1,0 +1,461 @@
+--[[
+	NOMBRE: ArmGrappleClient
+	RUTA:   ReplicatedStorage.Client.Source.Utility.ArmGrapple.ArmGrappleClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:12
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local BodyRotationHandlerClient = require(ReplicatedStorage.Client.Source.BodyRotation.BodyRotationHandlerClient);
+local ChargeMovementLockClient = require(ReplicatedStorage.Client.Source.Ranged.ChargeMovementLockClient);
+local CrosshairHandlerClient = require(ReplicatedStorage.Client.Source.Ranged.CrosshairHandlerClient);
+local DefaultStaminaHandlerClient = require(ReplicatedStorage.Client.Source.DefaultStamina.DefaultStaminaHandlerClient);
+local FOVHandlerClient = require(ReplicatedStorage.Client.Source.FOV.FOVHandlerClient);
+local HumanoidStateLockClient = require(ReplicatedStorage.Client.Source.Character.HumanoidStateLockClient);
+local LegsHalf = require(ReplicatedStorage.Shared.Source.Animation.LegsHalf);
+local RaycastUtilClient = require(ReplicatedStorage.Client.Source.Raycast.RaycastUtilClient);
+local ViewmodelHandlerClient = require(ReplicatedStorage.Client.Source.Viewmodel.ViewmodelHandlerClient);
+local VFXClient = require(ReplicatedStorage.Client.Source.VFX.VFXClient);
+local RangedWeaponClient = require(game.ReplicatedStorage.Client.Source.Ranged.RangedWeaponClient);
+local WalkSpeedHandlerClient = require(game.ReplicatedStorage.Client.Source.Movement.WalkSpeedHandlerClient);
+local CharacterHandler = require(game.ReplicatedStorage.Shared.Source.Character.CharacterHandler);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local GoopUtil = require(game.ReplicatedStorage.Shared.Source.Goop.GoopUtil);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local TeamUtil = require(game.ReplicatedStorage.Shared.Source.Team.TeamUtil);
+require(game.ReplicatedStorage.Shared.Vendor.FastCast.ActiveCast);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local VFXClient2 = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+local u1 = { Enum.HumanoidStateType.Running, Enum.HumanoidStateType.RunningNoPhysics, Enum.HumanoidStateType.Landed };
+local ValueContainerByName = FOVHandlerClient.getValueContainerByName("grapple");
+ValueContainerByName:setSpringProps({
+    Speed = 24,
+    Damper = 1
+});
+local u2 = setmetatable({}, RangedWeaponClient);
+u2.__index = u2;
+
+function u2.new(u3) -- Line: 49
+    -- upvalues: RangedWeaponClient (copy), u2 (copy), LegsHalf (copy), Network (copy), VFXClient (copy), Maid (copy), RunService (copy), CrosshairHandlerClient (copy)
+    local v4 = RangedWeaponClient.new(u3);
+    local u5 = setmetatable(v4, u2);
+    local _maid = u5._maid;
+    local model = u5.model;
+    local animations = u5.animations;
+    u5._isTravelling = false;
+    u5._isArmRotationHeld = false;
+    u5._kickTarget = nil;
+    u5._hasCalledKickContact = false;
+    animations.reload.Looped = false;
+    animations.reload.Priority = Enum.AnimationPriority.Action4;
+    animations.charge.Priority = Enum.AnimationPriority.Action4;
+    animations.reload:AdjustWeight(999999999999, 0);
+    animations.charge:AdjustWeight(999999999999, 0);
+    animations.fire.Priority = Enum.AnimationPriority.Action2;
+    animations.idles.charge.Looped = true;
+    _maid:GiveTask(LegsHalf.new(u5._character.Humanoid, u5._itemConfig.grappleChargeLegsAnimation, animations.idles.charge));
+    _maid:GiveTask(u3:GetStateChangedSignal("ClientAmmo"):Connect(function(p6) -- Line: 74
+        -- upvalues: u5 (copy), model (copy)
+        u5:visiblyLoaded(model, p6 > 0);
+    end));
+    _maid:GiveTask(animations.reload:GetMarkerReachedSignal("SwitchAnimatedModelForStatic"):Connect(function() -- Line: 77
+        -- upvalues: u5 (copy), model (copy)
+        u5:visiblyLoaded(model, true);
+    end));
+    _maid:GiveTask(animations.reload:GetPropertyChangedSignal("IsPlaying"):Connect(function(p7) -- Line: 80
+        -- upvalues: u5 (copy), model (copy)
+        if p7 then
+            u5:visiblyLoaded(model, false);
+        end;
+    end));
+    _maid:GiveTask(u3.Unequipped:Connect(function() -- Line: 85
+        -- upvalues: u5 (copy), model (copy), u3 (copy)
+        u5:visiblyLoaded(model, u3:GetState("ClientAmmo") > 0);
+    end));
+
+    for _, v in Network:BindEvents({
+        armGrappleLinkState = function(p8: any, p9: boolean, p10: userdata?) -- Line: 92, Name: armGrappleLinkState
+            -- upvalues: u3 (copy), u5 (copy)
+            if p8 ~= u3.Key then
+                return;
+            end;
+
+            if p9 then
+                u5:beginTravel(p10);
+
+                return;
+            end;
+
+            u5:endTravel();
+        end,
+
+        armGrappleHitCooldown = function() -- Line: 104, Name: armGrappleHitCooldown
+            -- upvalues: u5 (copy)
+            if not u5:getIsToolEquippedForCharacter() then
+                return;
+            end;
+
+            u5:cancelCharge();
+            u5:startEquipProgress(u5._itemConfig.hitUseCooldown);
+        end
+    }) do
+        _maid:GiveTask(v);
+    end;
+
+    _maid:GiveTask(function() -- Line: 115
+        -- upvalues: u5 (copy)
+        u5:endTravel();
+    end);
+    VFXClient.runAndReplicateEffect("ArmGrapple", { model, u5._character }, "initAnimations");
+    local RaycastParams_new_ret = RaycastParams.new();
+    RaycastParams_new_ret.FilterType = Enum.RaycastFilterType.Exclude;
+    RaycastParams_new_ret.IgnoreWater = true;
+    u5._aimRaycastParams = RaycastParams_new_ret;
+    _maid:GiveTask(u3.Equipped:Connect(function() -- Line: 128
+        -- upvalues: Maid (ref), _maid (copy), RunService (ref), u5 (copy), CrosshairHandlerClient (ref)
+        local v11 = Maid.new();
+        _maid.aimMaid = v11;
+        v11:GiveTask(RunService.RenderStepped:Connect(function() -- Line: 131
+            -- upvalues: u5 (ref)
+            u5:updateAimRange();
+            u5:updateTravelFov();
+            u5:updateArmRotationHold();
+            u5:updateArmAim();
+            u5:updateKickContact();
+        end));
+        v11:GiveTask(function() -- Line: 138
+            -- upvalues: CrosshairHandlerClient (ref), u5 (ref)
+            CrosshairHandlerClient.setIsChargeTargetValid(true);
+            u5:setArmRotationHeld(false);
+            u5:setArmAim(nil);
+        end);
+    end));
+    _maid:GiveTask(u3.Unequipped:Connect(function() -- Line: 144
+        -- upvalues: _maid (copy)
+        _maid.aimMaid = nil;
+    end));
+
+    return u5;
+end;
+
+function u2.updateAimRange(p12) -- Line: 151
+    -- upvalues: CrosshairHandlerClient (copy), RaycastUtilClient (copy), CharacterUtil (copy)
+    if not p12._isCharged then
+        CrosshairHandlerClient.setIsChargeTargetValid(true);
+
+        return;
+    end;
+
+    if p12._isTravelling then
+        CrosshairHandlerClient.setIsChargeTargetValid(false);
+
+        return;
+    end;
+
+    local FirePoint = p12.handle:FindFirstChild("FirePoint");
+
+    if not FirePoint then
+        return;
+    end;
+
+    p12._aimRaycastParams.FilterDescendantsInstances = p12:updateIgnoreList();
+    local MouseHitPosition2 = RaycastUtilClient.getMouseHitPosition2({
+        useCrosshairOffset = true,
+        raycastParams = p12._aimRaycastParams
+    });
+
+    if not MouseHitPosition2 then
+        CrosshairHandlerClient.setIsChargeTargetValid(false);
+
+        return;
+    end;
+
+    local Magnitude = (MouseHitPosition2.Position - FirePoint.WorldPosition).Magnitude;
+    local v13 = Magnitude <= p12._itemConfig.maxDistance;
+
+    if v13 and not CharacterUtil.getCharacterFromHitPart(MouseHitPosition2.Instance) then
+        v13 = p12._itemConfig.grappleMinLinkedRange <= Magnitude;
+    end;
+
+    CrosshairHandlerClient.setIsChargeTargetValid(v13);
+end;
+
+function u2.visiblyLoaded(p14: table, p15: userdata, p16: boolean) -- Line: 187
+    -- upvalues: VFXClient2 (copy)
+    VFXClient2.runAndReplicateEffect("ArmGrapple", { p15, p16 }, "hookVisibility");
+end;
+
+function u2.beginTravel(p17: table, p18: userdata?) -- Line: 191
+    -- upvalues: WalkSpeedHandlerClient (copy), RoduxStore (copy), VFXClient2 (copy), Maid (copy), u1 (copy), HumanoidStateLockClient (copy)
+    if p17._isTravelling then
+        return;
+    end;
+
+    p17._isTravelling = true;
+    p17._kickTarget = p18;
+    p17._hasCalledKickContact = false;
+    WalkSpeedHandlerClient.getValueContainer():addBaseValueMultiplier("GrappleTravel", p17._itemConfig.travelODMWalkspeedMultiplier);
+    RoduxStore.store:dispatch({
+        type = "JUMP_CLIENT_CAN_JUMP_COUNT_REMOVE"
+    });
+    VFXClient2.runEffect("DashLines", { p17._character });
+    local Humanoid = p17._character.Humanoid;
+    local v19 = Maid.new();
+
+    for _, v in u1 do
+        v19:GiveTask(HumanoidStateLockClient.lock(Humanoid, v));
+    end;
+
+    p17._maid.travelStateLocks = v19;
+    Humanoid:ChangeState(Enum.HumanoidStateType.Freefall);
+    p17.animations.fire:Stop(0.1);
+    p17:cancelReload();
+    p17:setCharacterAimRotation(false);
+    p17:setGrappleTravelRotation(true);
+end;
+
+function u2.endTravel(p20) -- Line: 225
+    -- upvalues: WalkSpeedHandlerClient (copy), RoduxStore (copy), VFXClient2 (copy), ValueContainerByName (copy)
+    if not p20._isTravelling then
+        return;
+    end;
+
+    p20._isTravelling = false;
+    p20._kickTarget = nil;
+    WalkSpeedHandlerClient.getValueContainer():removeBaseValueMultiplier("GrappleTravel");
+    RoduxStore.store:dispatch({
+        type = "JUMP_CLIENT_CAN_JUMP_COUNT_ADD"
+    });
+    p20._maid.travelStateLocks = nil;
+    VFXClient2.runEffect("DashLines", { p20._character }, "stop");
+    ValueContainerByName:setBaseValue(1);
+    p20:setGrappleTravelRotation(false);
+
+    if p20._maid.isChargingMaid and p20:getIsToolEquippedForCharacter() then
+        p20:setCharacterAimRotation(true);
+    end;
+end;
+
+function u2.setGrappleTravelRotation(p21: table, p22: boolean) -- Line: 246
+    p21._sessionDataRS:dispatch({
+        type = "RANGED_CLIENT_IS_GRAPPLE_TRAVELLING_CHANGE",
+        payload = p22
+    });
+end;
+
+function u2.setCharacterAimRotation(p23: table, p24: boolean) -- Line: 253
+    p23._sessionDataRS:dispatch({
+        type = "RANGED_CLIENT_SHOULD_ROTATE_CHARACTER_CHANGE",
+        payload = p24
+    });
+end;
+
+function u2.startCharge(u25) -- Line: 262
+    -- upvalues: DefaultStaminaHandlerClient (copy), RangedWeaponClient (copy), ChargeMovementLockClient (copy)
+    if u25._equipProgressVO.Value < 1 then
+        return;
+    end;
+
+    if not DefaultStaminaHandlerClient.getHasEnoughStamina(u25._itemConfig.useStaminaCost) then
+        return;
+    end;
+
+    RangedWeaponClient.startCharge(u25);
+
+    if u25._isTravelling then
+        u25:setCharacterAimRotation(false);
+    end;
+
+    local isChargingMaid = u25._maid.isChargingMaid;
+
+    if isChargingMaid then
+        ChargeMovementLockClient.lockWhileHeld(isChargingMaid, u25._deactivateSignal);
+        isChargingMaid:GiveTask(function() -- Line: 283
+            -- upvalues: u25 (copy)
+            u25:setCharacterAimRotation(false);
+        end);
+    end;
+end;
+
+function u2.getCanShoot(p26) -- Line: 291
+    -- upvalues: DefaultStaminaHandlerClient (copy), RangedWeaponClient (copy)
+    if p26._isTravelling then
+        return false;
+    end;
+
+    if DefaultStaminaHandlerClient.getDefaultStamina():getStamina() < p26._itemConfig.useStaminaCost then
+        return false;
+    end;
+
+    return RangedWeaponClient.getCanShoot(p26);
+end;
+
+function u2.reload(p27: table, p28: boolean?) -- Line: 303
+    -- upvalues: RangedWeaponClient (copy)
+    if p27._isTravelling then
+        return;
+    end;
+
+    RangedWeaponClient.reload(p27, p28);
+end;
+
+function u2.shoot(p29: table, p30: boolean?, p31: number?) -- Line: 312
+    -- upvalues: RangedWeaponClient (copy), DefaultStaminaHandlerClient (copy)
+    RangedWeaponClient.shoot(p29, p30, p31);
+    p29:setCharacterAimRotation(false);
+    DefaultStaminaHandlerClient.spendStamina(p29._itemConfig.useStaminaCost);
+end;
+
+function u2.updateTravelFov(p32) -- Line: 320
+    -- upvalues: ValueContainerByName (copy)
+    if not p32._isTravelling then
+        return;
+    end;
+
+    local v33 = p32._character and p32._character:FindFirstChild("HumanoidRootPart");
+
+    if not v33 then
+        return;
+    end;
+
+    ValueContainerByName:setBaseValue(math.clamp(v33.AssemblyLinearVelocity.Magnitude / 90, 0, 1) * 0.4 + 1);
+end;
+
+function u2.updateKickContact(p34) -- Line: 340
+    -- upvalues: Network (copy), VFXClient (copy)
+    local _kickTarget = p34._kickTarget;
+
+    if not _kickTarget or p34._hasCalledKickContact then
+        return;
+    end;
+
+    local v35 = p34._character and p34._character:FindFirstChild("HumanoidRootPart");
+    local HumanoidRootPart = _kickTarget:FindFirstChild("HumanoidRootPart");
+
+    if not (v35 and HumanoidRootPart) then
+        return;
+    end;
+
+    if p34._itemConfig.kickRange + p34._itemConfig.kickContactTolerance < (HumanoidRootPart.Position - v35.Position).Magnitude then
+        return;
+    end;
+
+    p34._hasCalledKickContact = true;
+    Network:FireServer("armGrappleKickContact", p34.item.Key);
+    VFXClient.runEffect("ArmGrapple", { p34.model, _kickTarget }, "kickImpact");
+end;
+
+function u2.updateArmRotationHold(p36) -- Line: 362
+    local animations = p36.animations;
+    p36:setArmRotationHeld(p36._isTravelling or animations.charge.IsPlaying or (animations.fire.IsPlaying or animations.idles.charge.IsPlaying));
+end;
+
+function u2.setArmRotationHeld(p37: table, p38: boolean) -- Line: 367
+    -- upvalues: BodyRotationHandlerClient (copy)
+    if p37._isArmRotationHeld == p38 then
+        return;
+    end;
+
+    p37._isArmRotationHeld = p38;
+    local ArmRotationHoldCounter = BodyRotationHandlerClient.getArmRotationHoldCounter();
+
+    if p38 then
+        ArmRotationHoldCounter:add();
+
+        return;
+    end;
+
+    ArmRotationHoldCounter:remove();
+end;
+
+function u2.updateArmAim(p39) -- Line: 381
+    local animations = p39.animations;
+    local v40;
+
+    if not p39._isTravelling and (animations.charge.IsPlaying or (animations.fire.IsPlaying or animations.idles.charge.IsPlaying)) then
+        v40 = p39.handle.FirePoint;
+    else
+        v40 = nil;
+    end;
+
+    p39:setArmAim(v40);
+end;
+
+function u2.setArmAim(p41: table, p42: userdata?) -- Line: 387
+    -- upvalues: BodyRotationHandlerClient (copy), ViewmodelHandlerClient (copy)
+    if p41._armAimFirePoint == p42 then
+        return;
+    end;
+
+    p41._armAimFirePoint = p42;
+    BodyRotationHandlerClient.setLeftArmAim(p42);
+    ViewmodelHandlerClient.setLeftArmAim(p42, p41._itemConfig.chargeMetadata.viewmodelArmOffset);
+end;
+
+function u2.renderProjectile(p43: userdata, p44: any) -- Line: 398
+    -- upvalues: VFXClient (copy)
+    VFXClient.runEffect("ArmGrapple", { p43, p44 }, "rope");
+end;
+
+function u2.projectileMade(u45: table, u46: userdata, u47: any) -- Line: 402
+    -- upvalues: CharacterUtil (copy), CharacterHandler (copy), GoopUtil (copy), Players (copy), TeamUtil (copy), VFXClient (copy), Network (copy)
+    local u48 = nil;
+    local u49 = nil;
+    local u50 = false;
+
+    local function disconnect() -- Line: 411
+        -- upvalues: u50 (ref), u48 (ref), u49 (ref)
+        if u50 then
+            return;
+        end;
+
+        u50 = true;
+        u48:Disconnect();
+        u49:Disconnect();
+    end;
+
+    u48 = u47.Caster.RayHit:Connect(function(p51: any, p52) -- Line: 420
+        -- upvalues: u47 (copy), disconnect (copy), u45 (copy), CharacterUtil (ref), CharacterHandler (ref), GoopUtil (ref), Players (ref), TeamUtil (ref), VFXClient (ref), u46 (copy), Network (ref)
+        if p51 ~= u47 then
+            return;
+        end;
+
+        task.defer(disconnect);
+
+        if not u45:getIsToolEquippedForCharacter() then
+            return;
+        end;
+
+        local CharacterFromHitPart = CharacterUtil.getCharacterFromHitPart(p52.Instance);
+
+        if CharacterFromHitPart and not CharacterHandler.getIsFakeCharacter(CharacterFromHitPart) then
+            local v53 = GoopUtil.getIsCharacterInGoop(Players.LocalPlayer.Character) and not TeamUtil.getArePlayersTeamedWithExclusions(Players.LocalPlayer, Players:GetPlayerFromCharacter(CharacterFromHitPart));
+            VFXClient.runEffect("ArmGrapple", { u46, CharacterFromHitPart, v53 }, "latch");
+        else
+            VFXClient.runEffect("ArmGrapple", { u46, p52.Instance, p52.Position }, "latchWorld");
+        end;
+
+        Network:FireServer("armGrappleLink", u45.item.Key, p52.Instance, p52.Position, u47.UserData.shotId);
+    end);
+    u49 = u47.Caster.CastTerminating:Connect(function(p54, p55) -- Line: 446
+        -- upvalues: u47 (copy), disconnect (copy), VFXClient (ref), u46 (copy), u45 (copy)
+        if p54 ~= u47 then
+            return;
+        end;
+
+        task.defer(disconnect);
+
+        if p55 == "distanceExceeded" then
+            VFXClient.runAndReplicateEffect("ArmGrapple", { u46, u45.handle.Position }, "grappleBreak");
+        end;
+    end);
+    u45._maid:GiveTask(disconnect);
+end;
+
+return u2;

@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: AnnouncementsReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Announcement.AnnouncementsReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer({
+        current = {}
+    }, {
+        ANNOUNCEMENTS_CURRENT_CHANGE = function(p1, p2) -- Line: 11
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            v3.current = p2.payload;
+
+            return v3;
+        end
+    }),
+    key = "announcements"
+};

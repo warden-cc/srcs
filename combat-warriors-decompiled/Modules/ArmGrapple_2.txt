@@ -1,0 +1,263 @@
+--[[
+	NOMBRE: ArmGrapple
+	RUTA:   ReplicatedStorage.Shared.Source.Utility.UtilityMetadata.Metadata.ArmGrapple
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local ServerStorage = game:GetService("ServerStorage");
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local Assets = game.ReplicatedStorage.Shared.Assets;
+local Ranged = Assets.Ranged;
+local Utility = Assets.Items.Utility;
+
+return function() -- Line: 14
+    -- upvalues: Utility (copy), ReplicatedStorage (copy), RunService (copy), ServerStorage (copy), WeaponIds (copy), Assets (copy), Ranged (copy)
+    local v1 = {
+        displayName = "Arm Grapple",
+        tool = Utility.ArmGrapple,
+        clientClassModulePath = ReplicatedStorage.Client.Source.Utility.ArmGrapple.ArmGrappleClient
+    };
+    local v2 = RunService:IsServer() and ServerStorage.Server.Source.Ranged.RangedWeaponServer;
+    v1.serverClassModulePath = v2;
+    local v3 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.Ranged.ProjectilePartCachesClient).HookProjectile;
+    v1.cosmeticProjectileTemplate = v3;
+    v1.bulletCasingObject = nil;
+    v1.disabledInRanked = true;
+    v1.conflictingWeaponIds = {
+        [WeaponIds.heavyBow] = true,
+        [WeaponIds.longbow] = true,
+        [WeaponIds.crossbow] = true
+    };
+    v1.isAvailableInPublicTesting = false;
+    v1.isPrestige = true;
+    v1.canPurchasePrestige = true;
+    v1.type = "utility";
+    v1.class = "offenseUtility";
+    v1.section = "prestige";
+    v1.inventoryConsumptionWeight = 1;
+    v1.offsale = false;
+    v1.vaulted = false;
+    v1.refundIfVaulted = false;
+    v1.pastCreditPrices = {};
+    v1.creditsPrice = 40001;
+    v1.boundingBoxIsQueryable = false;
+    v1.wornPartsHiddenWhenEmpty = { "LoadedHook" };
+    v1.maxAmmo = 1;
+    v1.defaultReserveAmmo = 2;
+    v1.reserveAmmoKillRecoveryAmount = 1;
+    v1.shouldDropIfNoAmmo = false;
+    v1.grappleMinLinkedRange = 10;
+    v1.grappleMaxCharacterFlightTime = 5;
+    v1.travelODMLinearSpeed = 70;
+    v1.travelODMPlayerLinearSpeed = 75;
+    v1.travelODMWalkspeedMultiplier = 0;
+    v1.travelODMImmunity = 0.5;
+    v1.kickRange = 5;
+    v1.kickContactTolerance = 1.5;
+    v1.kickAnimationContactTime = 0.65;
+    v1.kickWindupDistance = 58;
+    v1.kickBrakeDuration = 0;
+    v1.kickDamage = 15;
+    v1.kickKnockbackHorizontal = 45;
+    v1.kickKnockbackVertical = 30;
+    v1.kickKnockbackTumble = 12;
+    v1.kickRagdollVelocityToWaitFor = 10;
+    v1.kickRagdollDelay = 0.5;
+    v1.kickHitSound = Assets.Melee.Chainsaw.Sounds.Kick;
+    v1.maxDistance = 72;
+    v1.speed = 300;
+    v1.gravity = Vector3.new(0, 0, 0);
+    v1.damage = 10;
+    v1.damageDropOffValues = { {
+            dropOffDistance = 0,
+            damageMultiplier = 1
+        }, {
+            dropOffDistance = 72,
+            damageMultiplier = 0.75
+        } };
+    v1.headShotMultiplier = 2;
+    v1.legShotMultiplier = 0.75;
+    v1.chargeOnDuration = 0.35;
+    v1.chargeOffDuration = 0.5;
+    v1.startShootingAfterCharge = false;
+    v1.grappleTravelAnimation = Ranged.ArmGrapple.Animations.TravelLoop;
+    v1.grappleTravelAnimationGoopy = Ranged.ArmGrapple.Animations.GoopyTravel;
+    v1.grappleKickAnimation = Ranged.ArmGrapple.Animations.DetachPlayer;
+    v1.grappleDetachObjectAnimation = Ranged.ArmGrapple.Animations.DetachObject;
+    v1.grappleChargeLegsAnimation = Ranged.ArmGrapple.Animations.StartLoopLegs;
+    v1.equipMetadata = {
+        skipAnimationNoAmmo = true,
+        animation = Ranged.ArmGrapple.Animations.Equip,
+        sound = Ranged.ArmGrapple.Sounds.Equip,
+        soundNoAmmo = Ranged.ArmGrapple.Sounds.EquipNoAmmo
+    };
+    v1.unequipMetadata = {
+        sound = Ranged.ArmGrapple.Sounds.Unequip
+    };
+    v1.fireMetadata = {
+        animation = Ranged.ArmGrapple.Animations.Shoot,
+        sound = Ranged.ArmGrapple.Sounds.Fire
+    };
+    v1.idleMetadata = {
+        animation = Ranged.ArmGrapple.Animations.Idle,
+        coreInspectAnimation = Ranged.ArmGrapple.Animations.Inspect
+    };
+    v1.fireIdleMetadata = {
+        animation = Ranged.ArmGrapple.Animations.Idle
+    };
+    v1.aimFireMetadata = {
+        animation = nil
+    };
+    v1.aimIdleMetadata = {
+        animation = Ranged.ArmGrapple.Animations.AimIdle
+    };
+    v1.reloadMetadata = {
+        animation = Ranged.ArmGrapple.Animations.Reload,
+        sound = Ranged.ArmGrapple.Sounds.Reload
+    };
+    v1.chargeMetadata = {
+        viewmodelArmOffset = Vector3.new(-1.4, -1.2, 0),
+        animation = Ranged.ArmGrapple.Animations.Start,
+        idleAnimation = Ranged.ArmGrapple.Animations.StartLoop,
+        sound = Ranged.ArmGrapple.Sounds.Windup
+    };
+    v1.adsMetadata = {
+        viewmodelOffsetSpeed = 16,
+        viewmodelOffsetDamper = 0.85,
+        fovSpeed = 16,
+        fovDamper = 1,
+        bodyRotationSpeed = 24,
+        bodyRotationDamper = 1,
+        viewmodelOffset = CFrame.new(
+            0.3,
+            -1.8,
+            -1,
+            0.996840119,
+            -0.00244109333,
+            -0.0793955177,
+            0.00169324502,
+            0.999953508,
+            -0.00948520005,
+            0.0794149786,
+            0.00932079554,
+            0.996797919
+        ),
+        shoulderOffset = CFrame.new(
+            -0.25,
+            0.25,
+            0,
+            0.996840119,
+            -0.00244109333,
+            -0.0793955177,
+            0.00169324502,
+            0.999953508,
+            -0.00948520005,
+            0.0794149786,
+            0.00932079554,
+            0.996797919
+        )
+    };
+    v1.flourishMetadata = {
+        animation = Ranged.ArmGrapple.Animations.Inspect
+    };
+    v1.crouchOffsetInfo = {
+        offset = Vector3.new(0, 0, 0.2617994)
+    };
+    v1.cooldown = 0.2;
+    v1.equipDuration = 0.5;
+    v1.hitUseCooldown = 1.5;
+    v1.reloadTime = 1.25;
+    v1.reloadShootDelay = 0.25;
+    v1.reloadWalkSpeedMultiplier = 0.65;
+    v1.shouldAlwaysCancelReloadAnim = true;
+    v1.cancelReloadFromShotAttempt = false;
+    v1.fireMode = "semi";
+    v1.shotSize = 1;
+    v1.burstAmount = 1;
+    v1.burstRate = 0;
+    v1.ammoPerReload = 1;
+    v1.level = 0;
+    v1.unlockFirst = {};
+    v1.adsWalkSpeedMultiplier = 0.33;
+    v1.adsZoomMultiplier = 0.8;
+    v1.adsSpreadMultiplier = 1;
+    v1.hasScope = false;
+    v1.recoilAmount = 35;
+    v1.recoilReductionFactorWhenADSing = 0.25;
+    v1.recoilDamper = 0.95;
+    v1.recoilSpeed = 20;
+    v1.recoilAccuracy = 0.1;
+    v1.recoilXMin = 1.25;
+    v1.recoilXMax = 1.75;
+    v1.recoilYMin = -1.5;
+    v1.recoilYMax = 1.5;
+    v1.recoilZMin = -1.5;
+    v1.recoilZMax = 1.5;
+    v1.walkSpeedMultiplierWhenEquipped = 0.95;
+    v1.inAirBloomAddition = 40;
+
+    function v1.calculateWalkingBloomAddition(p4) -- Line: 259
+        return p4 * 1.5;
+    end;
+
+    v1.crouchBloomMultiplier = 0.125;
+    v1.minSpread = 0;
+    v1.maxSpread = 0;
+    v1.maxTotalBloom = 0;
+    v1.bloomAdditionAfterEachShot = 0;
+    v1.bloomResetCooldown = 0.1;
+    v1.firstShotAccuracy = true;
+    v1.staminaAddition = -30;
+    v1.useStaminaCost = 30;
+
+    function v1.statsToShow(p5) -- Line: 275
+        return {
+            {
+                displayName = "Reload Time",
+                displayValue = p5.reloadTime .. " second(s)"
+            },
+            {
+                displayName = "WalkSpeed Multiplier",
+                displayValue = p5.walkSpeedMultiplierWhenEquipped
+            }
+        };
+    end;
+
+    function v1.getStartSoundInfo(p6) -- Line: 288
+        -- upvalues: Ranged (ref)
+        return {
+            soundsToPlay = {
+                {
+                    soundObject = Ranged.RPG.Sounds.Equip,
+                    parent = p6.Contents.Handle
+                }
+            }
+        };
+    end;
+
+    function v1.getLethalLimbsToDismember() -- Line: 301
+        return {
+            ["Left Arm"] = true
+        };
+    end;
+
+    v1.knockbackMaxForce = Vector3.new(10000, 10000, 10000);
+    v1.knockbackSpeed = Vector3.new(10, 0, 10);
+    v1.knockbackDuration = 0.04;
+    v1.destroyProjectileOnImpact = true;
+    v1.weldProjectileOnImpact = false;
+    v1.muzzleFlashConfig = {
+        type = "wind"
+    };
+    v1.projectileHitEffectEnabled = true;
+    v1.validHitVisuals = "arrowHit";
+    v1.invalidHitVisuals = "defaultInvalidHit";
+
+    return v1;
+end;

@@ -1,0 +1,152 @@
+--[[
+	NOMBRE: ArmCannon
+	RUTA:   ReplicatedStorage.Shared.Source.GloryKill.GloryKillsConfigs.Configs.ArmCannon
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:57
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Ranged = game.ReplicatedStorage.Shared.Assets.Ranged;
+
+return function() -- Line: 4
+    -- upvalues: Ranged (copy)
+    local v3 = {
+        executorAnimationSpeed = 1,
+        victimAnimationSpeed = 1,
+        order = nil,
+        executorAnimation = Ranged.ArmCannon.Animations.GkExecutor,
+        victimAnimation = Ranged.ArmCannon.Animations.GkVictim,
+
+        getCharacterPositions = function(p1, p2) -- Line: 12, Name: getCharacterPositions
+            return p1, p1 + (Vector3.new(p2.X, p1.Y, p2.Z) - p1).Unit * 3.52;
+        end,
+
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.GloryKill.GenericGkClient
+    };
+    local v4 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.GloryKill.GenericGkServer;
+    v3.serverClassModulePath = v4;
+    v3.genericGloryKill = {
+        vfxStartName = "ArmCannonGloryKill",
+        vfxDestroyName = "ArmCannonGloryKill",
+        executorAudios = { Ranged.ArmCannon.Sounds.GloryKill },
+        victimAudios = {},
+        executorEvents = {
+            {
+                ["1"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    } },
+                ["2"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    }, {
+                        action = "cameraShake",
+                        args = { 2, 21, 0.05, 0.15 }
+                    } },
+                ["3"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    }, {
+                        action = "cameraShake",
+                        args = { 2, 21, 0.05, 0.15 }
+                    } },
+                ["4"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    }, {
+                        action = "cameraShake",
+                        args = { 2, 21, 0.05, 0.15 }
+                    } },
+                ["6"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    }, {
+                        action = "cameraShake",
+                        args = { 2, 21, 0.05, 0.15 }
+                    } },
+                ["7"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    } },
+                ["8"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    }, {
+                        action = "cameraShake",
+                        args = { 4, 21, 0.1, 0.25 }
+                    } },
+                ["9"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    }, {
+                        action = "cameraShake",
+                        args = { 4, 21, 0.1, 0.25 }
+                    } },
+                ["10"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    }, {
+                        action = "damage",
+                        limb = "Torso"
+                    }, {
+                        action = "cameraShake",
+                        args = { 4, 21, 0.1, 0.25 }
+                    } },
+                ["11"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    } },
+                ["12"] = { {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    } },
+                ["13"] = {
+                    {
+                        action = "vfx",
+                        name = "ArmCannonGloryKill"
+                    },
+                    {
+                        action = "damage",
+                        limb = "Torso"
+                    },
+                    {
+                        action = "cameraShake",
+                        args = { 6, 23, 0.45, 0.7 }
+                    },
+                    {
+                        action = "explosion",
+                        maxDamage = 25,
+                        radius = 10,
+                        pressure = 60,
+                        offset = CFrame.new(0, -2.85, 0)
+                    }
+                }
+            }
+        }
+    };
+
+    return v3;
+end;

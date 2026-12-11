@@ -1,0 +1,114 @@
+--[[
+	NOMBRE: ArmCannonFinisher
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Ranged.ArmCannon.ArmCannonFinisher
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local CameraShakers = require(ReplicatedStorage.Shared.Source.CameraShake.CameraShakers);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = InstanceDict.new();
+local Finisher = ReplicatedStorage.Shared.Assets.Ranged.ArmCannon.VFX.Finisher;
+
+return {
+    start = function(p2, p3, p4) -- Line: 15, Name: start
+        -- upvalues: u1 (copy)
+        if u1:getValue(p3) then
+            return;
+        end;
+
+        local v5 = {
+            tool = p3,
+            character = p4,
+            root = p4.HumanoidRootPart
+        };
+        v5.maid = u1:addKey(p3, p3, v5);
+    end,
+
+    destroy = function(p6, p7) -- Line: 35, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p7);
+    end,
+
+    ["1"] = function(p8, p9) -- Line: 39
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Finisher (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p9);
+
+        if not Value then
+            return;
+        end;
+
+        local u10 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, Finisher.Windup);
+        ForgeVFX.emit(u10).Finished:andThen(function() -- Line: 46
+            -- upvalues: u10 (copy)
+            u10:Destroy();
+        end);
+        local u11 = Finisher.Attachment:Clone();
+        u11.Parent = p9.Contents.Handle;
+        ForgeVFX.emit(u11).Finished:andThen(function() -- Line: 52
+            -- upvalues: u11 (copy)
+            u11:Destroy();
+        end);
+        local u12 = Finisher.Highlight:Clone();
+        u12.Parent = p9.Parent;
+        ForgeVFX.emit(u12).Finished:andThen(function() -- Line: 59
+            -- upvalues: u12 (copy)
+            u12:Destroy();
+        end);
+    end,
+
+    ["2"] = function(p13, p14) -- Line: 64
+        -- upvalues: u1 (copy), Finisher (copy), ForgeVFX (copy)
+        if not u1:getValue(p14) then
+            return;
+        end;
+
+        local u15 = Finisher.Attachment2:Clone();
+        u15.Parent = p14.Contents.Handle;
+        ForgeVFX.emit(u15).Finished:andThen(function() -- Line: 73
+            -- upvalues: u15 (copy)
+            u15:Destroy();
+        end);
+    end,
+
+    ["3"] = function(p16, p17) -- Line: 78
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Finisher (copy), ForgeVFX (copy), Players (copy), CameraShakers (copy)
+        local Value = u1:getValue(p17);
+
+        if not Value then
+            return;
+        end;
+
+        local u18 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, Finisher.ExplosionTest);
+        ForgeVFX.emit(u18).Finished:andThen(function() -- Line: 85
+            -- upvalues: u18 (copy)
+            u18:Destroy();
+        end);
+
+        if Value.character == Players.LocalPlayer.Character then
+            CameraShakers.main:ShakeOnce(4, 22, 0.2, 0.4);
+        end;
+    end,
+
+    ["4"] = function(p19, p20) -- Line: 94
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Finisher (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p20);
+
+        if not Value then
+            return;
+        end;
+
+        local u21 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, Finisher.LandEmit);
+        ForgeVFX.emit(u21).Finished:andThen(function() -- Line: 101
+            -- upvalues: u21 (copy)
+            u21:Destroy();
+        end);
+    end
+};

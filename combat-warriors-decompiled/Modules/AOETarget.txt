@@ -1,0 +1,78 @@
+--[[
+	NOMBRE: AOETarget
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Bosses.Target.AOETarget
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local ScaleUtil = require(game.ReplicatedStorage.Shared.Source.Scale.ScaleUtil);
+local Spring = require(game.ReplicatedStorage.Packages.Spring);
+local LockOn = game.ReplicatedStorage.Shared.Assets.LockOn;
+
+return {
+    start = function() -- Line: 12, Name: start
+    end,
+
+    circle = function(p1: any, p2, p3: vector, u4: number) -- Line: 14, Name: circle
+        -- upvalues: Maid (copy), LockOn (copy), Spring (copy), RunService (copy), ScaleUtil (copy), VisualEffectsUtil (copy)
+        local u5 = Maid.new();
+        local u6 = LockOn.FloorLockOnParticleContainer.Attachment:Clone();
+        local u7 = Spring.new(0);
+        u7.Speed = 4;
+        u7.Damper = 1;
+        local u8 = {};
+
+        for _, child in pairs(u6:GetChildren()) do
+            u8[child] = child.Transparency;
+        end;
+
+        local u9 = tick();
+        local u10 = 0;
+        u5:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 30
+            -- upvalues: u9 (copy), u4 (copy), u7 (copy), u10 (ref), u6 (copy), ScaleUtil (ref), u8 (copy)
+            debug.profilebegin("heartbeat_aoeTarget");
+            local v11 = tick() - u9;
+
+            if u4 <= v11 then
+                u7.Target = 1;
+            else
+                local v12 = (1 - math.min(v11 / u4, 1)) * 1;
+
+                if math.max(v12, 0.1) <= tick() - u10 then
+                    u10 = tick();
+                    u7.Target = u7.Target >= 0.5 and 0 or 0.5;
+                end;
+            end;
+
+            for _, child in pairs(u6:GetChildren()) do
+                child.Transparency = ScaleUtil.addNumberSequence(u8[child], u7.Position);
+            end;
+
+            debug.profileend();
+        end));
+        local v13 = math.max(p3.X, p3.Z) / 3.4;
+
+        for _, child in pairs(u6:GetChildren()) do
+            ScaleUtil.scaleParticle(child, v13, {
+                scaleRate = false
+            });
+            VisualEffectsUtil.emit(child, child.Rate);
+        end;
+
+        u6.WorldCFrame = p2;
+        u6.Parent = workspace.Terrain;
+        task.delay(u4, function() -- Line: 69
+            -- upvalues: VisualEffectsUtil (ref), u6 (copy), u5 (copy)
+            VisualEffectsUtil.destroyPartWithLifetimeInstances(u6, function() -- Line: 70
+                -- upvalues: u5 (ref)
+                u5:Destroy();
+            end);
+        end);
+    end
+};

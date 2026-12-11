@@ -1,0 +1,39 @@
+--[[
+	NOMBRE: ArmWrestleEmote
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.ArmWrestleEmote
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Assets = ReplicatedStorage.Shared.Assets;
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local ArmWrestle = Assets.Cosmetics.Emote.ArmWrestle;
+local u1 = {
+    emoteMaids = {}
+};
+
+function u1.start(p2: any, p3: userdata, p4: boolean) -- Line: 13
+    -- upvalues: u1 (copy), Maid (copy), VisualEffectsUtil (copy), ArmWrestle (copy)
+    if u1.emoteMaids[p3] then
+        u1.emoteMaids[p3]:Destroy();
+    end;
+
+    local HumanoidRootPart = p3:WaitForChild("HumanoidRootPart");
+    local v5 = Maid.createInstanceMaid(p3);
+    u1.emoteMaids[p3] = v5;
+    v5:GiveTask((VisualEffectsUtil.createRelativeVfx(HumanoidRootPart, ArmWrestle.Props.RootPart, ArmWrestle.Props.ArmWrestleTable)));
+end;
+
+function u1.stop(p6: any, p7: userdata) -- Line: 28
+    -- upvalues: u1 (copy)
+    if u1.emoteMaids[p7] then
+        u1.emoteMaids[p7]:Destroy();
+    end;
+end;
+
+return u1;

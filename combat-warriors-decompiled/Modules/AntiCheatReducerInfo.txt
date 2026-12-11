@@ -1,0 +1,61 @@
+--[[
+	NOMBRE: AntiCheatReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.AntiCheat.AntiCheatReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer({
+        disabledCounts = {},
+        disabledFromCounts = {}
+    }, {
+        ANTI_CHEAT_DISABLED_COUNTS_SINGLE_ADD = function(p1, p2) -- Line: 11
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            local v4 = TableUtil.shallowCopyTable(p1.disabledCounts);
+            local v5 = TableUtil.shallowCopyTable(p1.disabledFromCounts);
+
+            if not v4[p2.payload.id] then
+                v4[p2.payload.id] = 0;
+            end;
+
+            if not v5[p2.payload.id] then
+                v5[p2.payload.id] = false;
+            end;
+
+            local id = p2.payload.id;
+            v4[id] = v4[id] + 1;
+            v5[p2.payload.id] = v4[p2.payload.id] > 0;
+            v3.disabledCounts = v4;
+            v3.disabledFromCounts = v5;
+
+            return v3;
+        end,
+
+        ANTI_CHEAT_DISABLED_COUNTS_SINGLE_REMOVE = function(p6, p7) -- Line: 31
+            -- upvalues: TableUtil (copy)
+            if not p6.disabledCounts[p7.payload.id] then
+                return p6;
+            end;
+
+            local v8 = TableUtil.shallowCopyTable(p6);
+            local v9 = TableUtil.shallowCopyTable(p6.disabledCounts);
+            local v10 = TableUtil.shallowCopyTable(p6.disabledFromCounts);
+            local id = p7.payload.id;
+            v9[id] = v9[id] - 1;
+            v10[p7.payload.id] = v9[p7.payload.id] > 0;
+            v8.disabledCounts = v9;
+            v8.disabledFromCounts = v10;
+
+            return v8;
+        end
+    }),
+    key = "antiCheat"
+};

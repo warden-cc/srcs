@@ -1,0 +1,32 @@
+--[[
+	NOMBRE: armWrestle
+	RUTA:   ReplicatedStorage.Shared.Source.Emote.EmotesMetadata.Configs.armWrestle
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:52
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local CaseIds = require(ReplicatedStorage.Shared.Source.Case.CaseIds);
+local Emote = ReplicatedStorage.Shared.Assets.Cosmetics.Emote;
+
+return function() -- Line: 9
+    -- upvalues: Emote (copy), CaseIds (copy)
+    return {
+        displayName = "Arm Wrestle (2p)",
+        traversable = false,
+        anchored = true,
+        preloadFolder = Emote.ArmWrestle,
+        icon = "rbxassetid://123955101677947",
+        introAnimation = Emote.ArmWrestle.Animations.Intro,
+        animation = Emote.ArmWrestle.Animations.Emote,
+        serverImplementation = "ArmWrestleServerEmote",
+        clientImplementation = "ArmWrestleClientEmote",
+        vfx = "ArmWrestleEmote",
+        rarity = "exotic",
+        caseIds = { CaseIds.valentines2026 },
+        order = nil
+    };
+end;

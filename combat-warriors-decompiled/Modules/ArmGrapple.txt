@@ -1,0 +1,564 @@
+--[[
+	NOMBRE: ArmGrapple
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.UtilityItems.ArmGrapple
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:18
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local TweenService = game:GetService("TweenService");
+local Workspace = game:GetService("Workspace");
+local BodyRotationHandlerClient = require(ReplicatedStorage.Client.Source.BodyRotation.BodyRotationHandlerClient);
+local FOVHandlerClient = require(ReplicatedStorage.Client.Source.FOV.FOVHandlerClient);
+local CharacterUtil = require(ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local UtilityIds = require(ReplicatedStorage.Shared.Source.Utility.UtilityIds);
+local UtilityMetadata = require(ReplicatedStorage.Shared.Source.Utility.UtilityMetadata);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+require(ReplicatedStorage.Shared.Vendor.FastCast.ActiveCast);
+local ArmGrapple = ReplicatedStorage.Shared.Assets.Ranged.ArmGrapple;
+local Slide = game.ReplicatedStorage.Shared.Assets.Slide;
+local RopeBeam = ArmGrapple.VFX.RopeBeam;
+local HookHit = ArmGrapple.VFX.HookHit;
+local StartRing = ReplicatedStorage.Shared.Assets.Melee.NeptunesTrident.VFX.TridentBarrage.ImpactRing.StartRing;
+local u1 = {};
+local u2 = {};
+
+local function holdArmRotationFor(p3: userdata, p4: userdata) -- Line: 55
+    -- upvalues: Players (copy), BodyRotationHandlerClient (copy)
+    if p3 ~= Players.LocalPlayer.Character then
+        return;
+    end;
+
+    local ArmRotationHoldCounter = BodyRotationHandlerClient.getArmRotationHoldCounter();
+    ArmRotationHoldCounter:add();
+    local u5 = false;
+
+    local function release() -- Line: 64
+        -- upvalues: u5 (ref), ArmRotationHoldCounter (copy)
+        if u5 then
+            return;
+        end;
+
+        u5 = true;
+        ArmRotationHoldCounter:remove();
+    end;
+
+    p4.Stopped:Once(release);
+    task.delay(p4.Length + 1, release);
+end;
+
+local function cleanup(p6, p7) -- Line: 78
+    -- upvalues: u1 (copy)
+    local v8 = u1[p6];
+
+    if p7 and v8 ~= p7 then
+        return;
+    end;
+
+    if v8 then
+        u1[p6] = nil;
+        v8:Destroy();
+    end;
+end;
+
+local function getIsHeld(p9) -- Line: 93
+    -- upvalues: Workspace (copy)
+    local Parent = p9.Parent;
+    local v10;
+
+    if Parent == nil or Parent:FindFirstChildOfClass("Humanoid") == nil then
+        v10 = false;
+    else
+        v10 = p9:IsDescendantOf(Workspace);
+    end;
+
+    return v10;
+end;
+
+local function endWhenPutAway(u11, u12) -- Line: 101
+    -- upvalues: Workspace (copy), u1 (copy)
+    u12:GiveTask(u11.AncestryChanged:Connect(function() -- Line: 102
+        -- upvalues: u11 (copy), Workspace (ref), u12 (copy), u1 (ref)
+        local v13 = u11;
+        local Parent = v13.Parent;
+        local v14;
+
+        if Parent == nil or Parent:FindFirstChildOfClass("Humanoid") == nil then
+            v14 = false;
+        else
+            v14 = v13:IsDescendantOf(Workspace);
+        end;
+
+        if not v14 then
+            local v15 = u11;
+            local v16 = u12;
+            local v17 = u1[v15];
+
+            if v16 and v17 ~= v16 then
+                return;
+            end;
+
+            if v17 then
+                u1[v15] = nil;
+                v17:Destroy();
+            end;
+        end;
+    end));
+end;
+
+local function startLatch(u18: any, p19: userdata, p20: vector, p21: boolean?) -- Line: 109
+    -- upvalues: u1 (copy), Workspace (copy), Maid (copy), RopeBeam (copy), HookHit (copy), VisualEffectsUtil (copy), SoundHandler (copy), ArmGrapple (copy), Slide (copy), CharacterUtil (copy), u2 (copy)
+    local v22 = u1[u18];
+
+    if v22 then
+        u1[u18] = nil;
+        v22:Destroy();
+    end;
+
+    local Parent = u18.Parent;
+    local v23;
+
+    if Parent == nil or Parent:FindFirstChildOfClass("Humanoid") == nil then
+        v23 = false;
+    else
+        v23 = u18:IsDescendantOf(Workspace);
+    end;
+
+    if not v23 then
+        return;
+    end;
+
+    local u24 = Maid.new();
+    u1[u18] = u24;
+    u24:GiveTask(u18.AncestryChanged:Connect(function() -- Line: 102
+        -- upvalues: u18 (copy), Workspace (ref), u24 (copy), u1 (ref)
+        local v25 = u18;
+        local Parent2 = v25.Parent;
+        local v26;
+
+        if Parent2 == nil or Parent2:FindFirstChildOfClass("Humanoid") == nil then
+            v26 = false;
+        else
+            v26 = v25:IsDescendantOf(Workspace);
+        end;
+
+        if not v26 then
+            local v27 = u18;
+            local v28 = u24;
+            local v29 = u1[v27];
+
+            if v28 and v29 ~= v28 then
+                return;
+            end;
+
+            if v29 then
+                u1[v27] = nil;
+                v29:Destroy();
+            end;
+        end;
+    end));
+    local Attachment = Instance.new("Attachment");
+    Attachment.Parent = p19;
+    Attachment.WorldPosition = p20;
+    u24:GiveTask(Attachment);
+    local Instance_fromExisting_ret = Instance.fromExisting(RopeBeam);
+    u24:GiveTask(Instance_fromExisting_ret);
+    Instance_fromExisting_ret.Attachment0 = u18.Contents.Handle.FirePoint;
+    Instance_fromExisting_ret.Attachment1 = Attachment;
+    Instance_fromExisting_ret.Parent = u18.Contents.Handle;
+    local v30 = HookHit:Clone();
+    v30.Transparency = 1;
+    task.delay(3, v30.Destroy, v30);
+    v30.Position = p20;
+    v30.Parent = Workspace.EffectsJunk;
+    VisualEffectsUtil.emitObject(v30);
+    SoundHandler.playSound({
+        playType = "destroy",
+        props = {
+            RollOffMinDistance = 50,
+            RollOffMaxDistance = 150,
+            Volume = 1.5
+        },
+        soundObject = ArmGrapple.Sounds.Latch,
+        parent = p20
+    });
+    local u31 = SoundHandler.playSound({
+        playType = "noDestroy",
+        props = {
+            RollOffMinDistance = 30,
+            RollOffMaxDistance = 50,
+            Volume = 1,
+            Looped = true
+        },
+        soundObject = ArmGrapple.Sounds.Zoop:Clone(),
+        parent = u18.Contents.Handle
+    });
+    local u32 = SoundHandler.playSound({
+        playType = "noDestroy",
+        props = {
+            RollOffMinDistance = 20,
+            RollOffMaxDistance = 40,
+            Looped = true
+        },
+        soundObject = Slide.SlidingLoopedSound:Clone(),
+        parent = u18.Contents.Handle
+    });
+    u24:GiveTask(function() -- Line: 170
+        -- upvalues: u31 (copy), u32 (copy)
+        u31:Destroy();
+        u32:Destroy();
+    end);
+    local CharacterFromHitPart = CharacterUtil.getCharacterFromHitPart(p19);
+
+    if CharacterFromHitPart then
+        CharacterFromHitPart = CharacterFromHitPart:FindFirstChildOfClass("Humanoid");
+    end;
+
+    if CharacterFromHitPart and CharacterFromHitPart.Health <= 0 then
+        return;
+    end;
+
+    local v33 = u2[u18.Parent];
+
+    if v33 then
+        local u34;
+
+        if p21 then
+            u34 = v33.goopt;
+        else
+            u34 = v33.not_goopy;
+        end;
+
+        u34:Play(0.1);
+        u24:GiveTask(function() -- Line: 186
+            -- upvalues: u34 (copy)
+            u34:Stop(0.4);
+        end);
+    end;
+end;
+
+return {
+    initAnimations = function(p35, p36, u37) -- Line: 193, Name: initAnimations
+        -- upvalues: UtilityMetadata (copy), UtilityIds (copy), u2 (copy)
+        local Animator = u37.Humanoid.Animator;
+        local v38 = Animator:LoadAnimation(UtilityMetadata[UtilityIds.armGrapple].grappleTravelAnimation);
+        v38.Looped = true;
+        v38.Priority = Enum.AnimationPriority.Action4;
+        v38:AdjustWeight(999999999999, 0);
+        local v39 = Animator:LoadAnimation(UtilityMetadata[UtilityIds.armGrapple].grappleTravelAnimationGoopy);
+        v39.Looped = true;
+        v39.Priority = Enum.AnimationPriority.Action4;
+        v39:AdjustWeight(999999999999, 0);
+        local v40 = Animator:LoadAnimation(UtilityMetadata[UtilityIds.armGrapple].grappleKickAnimation);
+        v40.Priority = Enum.AnimationPriority.Action4;
+        local v41 = Animator:LoadAnimation(UtilityMetadata[UtilityIds.armGrapple].grappleDetachObjectAnimation);
+        v41.Priority = Enum.AnimationPriority.Action4;
+        u2[u37] = {
+            goopt = v39,
+            not_goopy = v38,
+            kick = v40,
+            detachObject = v41
+        };
+        u37.Destroying:Once(function() -- Line: 214
+            -- upvalues: u2 (ref), u37 (copy)
+            u2[u37] = nil;
+        end);
+    end,
+
+    hookVisibility = function(p42: any, p43: any, p44: boolean) -- Line: 219, Name: hookVisibility
+        p43.Contents.Handle.WeldParts.LoadedHook.Transparency = p44 and 0 or 1;
+        p43.Contents.AnimHook.Transparency = p44 and 1 or 0;
+    end,
+
+    rope = function(p45, u46, p47) -- Line: 224, Name: rope
+        -- upvalues: u1 (copy), Workspace (copy), Maid (copy), RopeBeam (copy)
+        local v48 = u1[u46];
+
+        if v48 then
+            u1[u46] = nil;
+            v48:Destroy();
+        end;
+
+        local Parent = u46.Parent;
+        local v49;
+
+        if Parent == nil or Parent:FindFirstChildOfClass("Humanoid") == nil then
+            v49 = false;
+        else
+            v49 = u46:IsDescendantOf(Workspace);
+        end;
+
+        if not v49 then
+            return;
+        end;
+
+        local u50 = Maid.new();
+        u1[u46] = u50;
+        u50:GiveTask(u46.AncestryChanged:Connect(function() -- Line: 102
+            -- upvalues: u46 (copy), Workspace (ref), u50 (copy), u1 (ref)
+            local v51 = u46;
+            local Parent2 = v51.Parent;
+            local v52;
+
+            if Parent2 == nil or Parent2:FindFirstChildOfClass("Humanoid") == nil then
+                v52 = false;
+            else
+                v52 = v51:IsDescendantOf(Workspace);
+            end;
+
+            if not v52 then
+                local v53 = u46;
+                local v54 = u50;
+                local v55 = u1[v53];
+
+                if v54 and v55 ~= v54 then
+                    return;
+                end;
+
+                if v55 then
+                    u1[v53] = nil;
+                    v55:Destroy();
+                end;
+            end;
+        end));
+        local Instance_fromExisting_ret = Instance.fromExisting(RopeBeam);
+        u50:GiveTask(Instance_fromExisting_ret);
+        Instance_fromExisting_ret.Attachment0 = u46.Contents.Handle.FirePoint;
+        Instance_fromExisting_ret.Attachment1 = p47.RayInfo.CosmeticBulletObject.RopeEnd;
+        Instance_fromExisting_ret.Parent = Workspace.EffectsJunk;
+    end,
+
+    grappleBreak = function(p56: any, p57: any, p58: vector) -- Line: 241, Name: grappleBreak
+        -- upvalues: u1 (copy), SoundHandler (copy), ArmGrapple (copy)
+        local v59 = u1[p57];
+
+        if v59 then
+            u1[p57] = nil;
+            v59:Destroy();
+        end;
+
+        SoundHandler.playSound({
+            playType = "destroy",
+            props = {
+                RollOffMinDistance = 40,
+                RollOffMaxDistance = 150,
+                Volume = 1
+            },
+            soundObject = ArmGrapple.Sounds.Break,
+            parent = p58
+        });
+    end,
+
+    latch = function(p60: any, p61: any, p62: userdata, p63: any) -- Line: 256, Name: latch
+        -- upvalues: startLatch (copy)
+        local HumanoidRootPart = p62:FindFirstChild("HumanoidRootPart");
+
+        if not HumanoidRootPart then
+            return;
+        end;
+
+        startLatch(p61, HumanoidRootPart, HumanoidRootPart.Position, p63);
+    end,
+
+    latchWorld = function(p64: any, p65: any, p66: userdata, p67: vector) -- Line: 265, Name: latchWorld
+        -- upvalues: startLatch (copy)
+        startLatch(p65, p66, p67, false);
+    end,
+
+    kickSwing = function(p68: any, p69: any, u70: userdata) -- Line: 272, Name: kickSwing
+        -- upvalues: u2 (copy), u1 (copy), UtilityMetadata (copy), UtilityIds (copy), holdArmRotationFor (copy), RunService (copy)
+        local v71 = u2[p69.Parent];
+        local v72 = u1[p69];
+
+        if not (v71 and v72) then
+            return;
+        end;
+
+        local Parent = p69.Parent;
+        local v73 = UtilityMetadata[UtilityIds.armGrapple];
+        local kick = v71.kick;
+        v71.not_goopy:Stop(0.1);
+        kick:Play(0.05);
+        holdArmRotationFor(Parent, kick);
+
+        if Parent then
+            Parent = Parent:FindFirstChild("HumanoidRootPart");
+        end;
+
+        if u70 then
+            u70 = u70:FindFirstChild("HumanoidRootPart");
+        end;
+
+        if not (Parent and u70) then
+            return;
+        end;
+
+        kick:AdjustSpeed(0);
+        kick.TimePosition = 0;
+        v72:GiveTask(function() -- Line: 298
+            -- upvalues: kick (copy)
+            kick:AdjustSpeed(1);
+        end);
+        local kickAnimationContactTime = v73.kickAnimationContactTime;
+        local u74 = v73.kickRange + v73.kickContactTolerance;
+        local math_max_ret = math.max((u70.Position - Parent.Position).Magnitude - u74, 0.001);
+        local u75 = 0;
+        v72:GiveTask(RunService.RenderStepped:Connect(function() -- Line: 310
+            -- upvalues: u70 (copy), Parent (copy), u74 (copy), math_max_ret (copy), u75 (ref), kickAnimationContactTime (copy), kick (copy)
+            local v76 = math.clamp(1 - ((u70.Position - Parent.Position).Magnitude - u74) / math_max_ret, 0, 1) * kickAnimationContactTime;
+            u75 = math.max(u75, v76);
+            kick.TimePosition = u75;
+        end));
+    end,
+
+    kickImpact = function(p77: any, p78: any, p79: userdata) -- Line: 321, Name: kickImpact
+        -- upvalues: u1 (copy), StartRing (copy), Workspace (copy), TweenService (copy), HookHit (copy), VisualEffectsUtil (copy), SoundHandler (copy), ArmGrapple (copy), Players (copy), FOVHandlerClient (copy)
+        local v80 = u1[p78];
+
+        if v80 then
+            u1[p78] = nil;
+            v80:Destroy();
+        end;
+
+        local Parent = p78.Parent;
+        local v81;
+
+        if Parent then
+            v81 = Parent:FindFirstChild("HumanoidRootPart");
+        else
+            v81 = Parent;
+        end;
+
+        local HumanoidRootPart = p79:FindFirstChild("HumanoidRootPart");
+
+        if not (v81 and HumanoidRootPart) then
+            return;
+        end;
+
+        local v82 = HumanoidRootPart.Position - v81.Position;
+        local v83;
+
+        if v82.Magnitude > 0 then
+            v83 = v82.Unit;
+        else
+            v83 = v81.CFrame.LookVector;
+        end;
+
+        local v84;
+
+        if v82.Magnitude > 0 then
+            v84 = HumanoidRootPart.Position - v82.Unit * 1.5;
+        else
+            v84 = HumanoidRootPart.Position;
+        end;
+
+        local v85 = StartRing:Clone();
+        v85.Anchored = true;
+        v85.CanCollide = false;
+        v85.CanQuery = false;
+        v85.CanTouch = false;
+        v85.CastShadow = false;
+        v85.Transparency = 0.1;
+        v85.Size = Vector3.new(2, 0.7, 2);
+        v85.CFrame = CFrame.lookAt(v84, v84 + v83) * CFrame.Angles(-1.5707963267948966, 0, 0);
+        v85.Parent = Workspace.EffectsJunk;
+        local TweenInfo_new_ret = TweenInfo.new(0.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out);
+        TweenService:Create(v85, TweenInfo_new_ret, {
+            Size = Vector3.new(18, 0.15, 18)
+        }):Play();
+        TweenService:Create(v85, TweenInfo_new_ret, {
+            Transparency = 1
+        }):Play();
+        task.delay(0.5, v85.Destroy, v85);
+        local v86 = HookHit:Clone();
+        v86.Transparency = 1;
+        v86.Position = v84;
+        VisualEffectsUtil.scaleDescendants(v86, 2);
+        v86.Parent = Workspace.EffectsJunk;
+        VisualEffectsUtil.emitObject(v86);
+        task.delay(3, v86.Destroy, v86);
+        p77.runEffect("CharacterLand", { p79, false });
+        SoundHandler.playSound({
+            playType = "destroy",
+            props = {
+                RollOffMinDistance = 20,
+                RollOffMaxDistance = 80,
+                Volume = 0.8
+            },
+            soundObject = ArmGrapple.Sounds.ExplosionImpact,
+            parent = v84
+        });
+        p77.runEffect("CameraShakeOnce", {
+            {
+                magnitude = 14,
+                roughness = 30,
+                fadeInTime = 0.05,
+                fadeOutTime = 0.4,
+                maxDistance = 40,
+                position = v84,
+                characterToAlwaysPlayFor = Parent,
+                characterToAlwaysMaxScale = Parent
+            }
+        });
+
+        if Parent == Players.LocalPlayer.Character then
+            FOVHandlerClient.impulse("grapple", 5);
+        end;
+    end,
+
+    detachObject = function(p87, p88) -- Line: 399, Name: detachObject
+        -- upvalues: u2 (copy), holdArmRotationFor (copy)
+        if not p88 then
+            return;
+        end;
+
+        local v89 = u2[p88.Parent];
+
+        if not v89 then
+            return;
+        end;
+
+        v89.not_goopy:Stop(0.1);
+        v89.goopt:Stop(0.1);
+        v89.detachObject:Play(0.05);
+        holdArmRotationFor(p88.Parent, v89.detachObject);
+    end,
+
+    unlatch = function(p90: any, p91: any, p92: vector) -- Line: 416, Name: unlatch
+        -- upvalues: u1 (copy), SoundHandler (copy), ArmGrapple (copy)
+        local v93 = u1[p91];
+
+        if v93 then
+            u1[p91] = nil;
+            v93:Destroy();
+        end;
+
+        SoundHandler.playSound({
+            playType = "destroy",
+            props = {
+                RollOffMinDistance = 90,
+                RollOffMaxDistance = 150,
+                Volume = 1
+            },
+            soundObject = ArmGrapple.Sounds.Latch,
+            parent = p92
+        });
+    end,
+
+    clean = function(p94, p95) -- Line: 431, Name: clean
+        -- upvalues: u1 (copy)
+        local v96 = u1[p95];
+
+        if v96 then
+            u1[p95] = nil;
+            v96:Destroy();
+        end;
+    end
+};

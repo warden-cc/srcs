@@ -1,0 +1,16 @@
+--[[
+	NOMBRE: AnnouncementsReducerInfoClient
+	RUTA:   ReplicatedStorage.Client.Source.Announcement.AnnouncementsReducerInfoClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local v2 = require(game.ReplicatedStorage.Shared.Vendor.Rodux).createReducer({}, {});
+v1.key = "announcementsClient";
+v1.reducer = v2;
+
+return v1;

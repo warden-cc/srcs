@@ -1,0 +1,65 @@
+--[[
+	NOMBRE: ArmCannonFireball
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Ranged.ArmCannon.ArmCannonFireball
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ArmCannon = game:GetService("ReplicatedStorage").Shared.Assets.Ranged.ArmCannon;
+
+return {
+    start = function(p1, p2, u3) -- Line: 10, Name: start
+        -- upvalues: ArmCannon (copy)
+        local CosmeticBulletObject = u3.RayInfo.CosmeticBulletObject;
+
+        if not CosmeticBulletObject then
+            return;
+        end;
+
+        local v4 = ArmCannon.VFX.Fireball:Clone();
+        local FireTrail = v4.TrailTop.FireTrail;
+        local Children = v4:GetChildren();
+
+        for _, v in Children do
+            v.Parent = CosmeticBulletObject;
+        end;
+
+        v4:Destroy();
+        FireTrail.Enabled = true;
+        local u5 = false;
+        local u6 = {};
+
+        local function stop(p7) -- Line: 27
+            -- upvalues: u3 (copy), u5 (ref), u6 (ref), Children (copy)
+            if p7 ~= u3 or u5 then
+                return;
+            end;
+
+            u5 = true;
+
+            for _, v in u6 do
+                task.defer(v.Disconnect, v);
+            end;
+
+            for _, v in Children do
+                for _, descendant in v:GetDescendants() do
+                    if descendant:IsA("ParticleEmitter") or descendant:IsA("Trail") then
+                        descendant.Enabled = false;
+                    end;
+                end;
+            end;
+
+            task.delay(0.6, function() -- Line: 46
+                -- upvalues: Children (ref)
+                for _, v in Children do
+                    v:Destroy();
+                end;
+            end);
+        end;
+
+        u6 = { u3.Caster.RayHit:Connect(stop), u3.Caster.CastTerminating:Connect(stop) };
+    end
+};

@@ -1,0 +1,237 @@
+--[[
+	NOMBRE: ArmCannonGloryKill
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Ranged.ArmCannon.ArmCannonGloryKill
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = InstanceDict.new();
+local GloryKill = ReplicatedStorage.Shared.Assets.Ranged.ArmCannon.VFX.GloryKill;
+
+return {
+    start = function(p2, p3) -- Line: 13, Name: start
+        -- upvalues: u1 (copy)
+        if u1:getValue(p3.tool) then
+            return;
+        end;
+
+        local v4 = {
+            root = p3.executor.HumanoidRootPart
+        };
+        local v5 = u1:addKey(p3.tool, p3.tool, v4);
+        v4.maid = v5;
+        local Hand = p3.tool.Contents.Handle.WeldParts.Hand;
+        local Transparency = Hand.Transparency;
+        Hand.Transparency = 1;
+        v5:GiveTask(function() -- Line: 28
+            -- upvalues: Hand (copy), Transparency (copy)
+            Hand.Transparency = Transparency;
+        end);
+    end,
+
+    destroy = function(p6, p7) -- Line: 33, Name: destroy
+        -- upvalues: u1 (copy)
+        if not u1:getValue(p7.tool) then
+            return;
+        end;
+
+        u1:destroyKey(p7.tool);
+    end,
+
+    ["1"] = function(p8, p9) -- Line: 42
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p9.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u10 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Windup);
+        ForgeVFX.emit(u10).Finished:andThen(function() -- Line: 49
+            -- upvalues: u10 (copy)
+            u10:Destroy();
+        end);
+        local u11 = GloryKill.Highlight:Clone();
+        u11.Parent = p9.executor;
+        ForgeVFX.emit(u11).Finished:andThen(function() -- Line: 56
+            -- upvalues: u11 (copy)
+            u11:Destroy();
+        end);
+    end,
+
+    ["2"] = function(p12, p13) -- Line: 61
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p13.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u14 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Hit1);
+        ForgeVFX.emit(u14).Finished:andThen(function() -- Line: 68
+            -- upvalues: u14 (copy)
+            u14:Destroy();
+        end);
+    end,
+
+    ["3"] = function(p15, p16) -- Line: 73
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p16.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u17 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Hit2);
+        ForgeVFX.emit(u17).Finished:andThen(function() -- Line: 80
+            -- upvalues: u17 (copy)
+            u17:Destroy();
+        end);
+    end,
+
+    ["4"] = function(p18, p19) -- Line: 85
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p19.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u20 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Hit3);
+        ForgeVFX.emit(u20).Finished:andThen(function() -- Line: 92
+            -- upvalues: u20 (copy)
+            u20:Destroy();
+        end);
+    end,
+
+    ["6"] = function(p21, p22) -- Line: 97
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p22.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u23 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Hit4);
+        ForgeVFX.emit(u23).Finished:andThen(function() -- Line: 104
+            -- upvalues: u23 (copy)
+            u23:Destroy();
+        end);
+    end,
+
+    ["7"] = function(p24, p25) -- Line: 109
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p25.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u26 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.GrabTurn);
+        ForgeVFX.emit(u26).Finished:andThen(function() -- Line: 116
+            -- upvalues: u26 (copy)
+            u26:Destroy();
+        end);
+        local u27 = GloryKill.Highlight:Clone();
+        u27.Parent = p25.executor;
+        ForgeVFX.emit(u27).Finished:andThen(function() -- Line: 123
+            -- upvalues: u27 (copy)
+            u27:Destroy();
+        end);
+    end,
+
+    ["8"] = function(p28, p29) -- Line: 128
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p29.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u30 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Downslam1);
+        ForgeVFX.emit(u30).Finished:andThen(function() -- Line: 135
+            -- upvalues: u30 (copy)
+            u30:Destroy();
+        end);
+    end,
+
+    ["9"] = function(p31, p32) -- Line: 140
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p32.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u33 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Downslam2);
+        ForgeVFX.emit(u33).Finished:andThen(function() -- Line: 147
+            -- upvalues: u33 (copy)
+            u33:Destroy();
+        end);
+    end,
+
+    ["10"] = function(p34, p35) -- Line: 152
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p35.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u36 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.Downslam3);
+        ForgeVFX.emit(u36).Finished:andThen(function() -- Line: 159
+            -- upvalues: u36 (copy)
+            u36:Destroy();
+        end);
+    end,
+
+    ["11"] = function(p37, p38) -- Line: 164
+        -- upvalues: u1 (copy), GloryKill (copy), ForgeVFX (copy)
+        if not u1:getValue(p38.tool) then
+            return;
+        end;
+
+        local u39 = GloryKill.Attachment:Clone();
+        u39.Parent = p38.tool.Contents.Handle;
+        ForgeVFX.emit(u39).Finished:andThen(function() -- Line: 173
+            -- upvalues: u39 (copy)
+            u39:Destroy();
+        end);
+    end,
+
+    ["12"] = function(p40, p41) -- Line: 178
+        -- upvalues: u1 (copy), GloryKill (copy), ForgeVFX (copy)
+        if not u1:getValue(p41.tool) then
+            return;
+        end;
+
+        local u42 = GloryKill.Attachment2:Clone();
+        u42.Parent = p41.tool.Contents.Handle;
+        ForgeVFX.emit(u42).Finished:andThen(function() -- Line: 187
+            -- upvalues: u42 (copy)
+            u42:Destroy();
+        end);
+    end,
+
+    ["13"] = function(p43, p44) -- Line: 192
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), GloryKill (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p44.tool);
+
+        if not Value then
+            return;
+        end;
+
+        local u45 = VisualEffectsUtil.createRelativeVfx(Value.root, Value.root, GloryKill.ExplosionTest);
+        ForgeVFX.emit(u45).Finished:andThen(function() -- Line: 199
+            -- upvalues: u45 (copy)
+            u45:Destroy();
+        end);
+    end
+};

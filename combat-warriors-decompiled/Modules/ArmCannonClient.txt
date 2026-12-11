@@ -1,0 +1,67 @@
+--[[
+	NOMBRE: ArmCannonClient
+	RUTA:   ReplicatedStorage.Client.Source.Utility.ArmCannon.ArmCannonClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:12
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ChargeMovementLockClient = require(ReplicatedStorage.Client.Source.Ranged.ChargeMovementLockClient);
+local LegsHalf = require(ReplicatedStorage.Shared.Source.Animation.LegsHalf);
+local RangedWeaponClient = require(ReplicatedStorage.Client.Source.Ranged.RangedWeaponClient);
+local VFXClient = require(ReplicatedStorage.Client.Source.VFX.VFXClient);
+local Network = require(ReplicatedStorage.Shared.Vendor.Network);
+setmetatable(u1, RangedWeaponClient);
+
+function u1.new(p2) -- Line: 28
+    -- upvalues: RangedWeaponClient (copy), u1 (copy), LegsHalf (copy), Network (copy)
+    local v3 = RangedWeaponClient.new(p2);
+    local u4 = setmetatable(v3, u1);
+    local animations = u4.animations;
+    animations.windUp.Priority = Enum.AnimationPriority.Action2;
+    animations.charge.Priority = Enum.AnimationPriority.Action2;
+    animations.fire.Priority = Enum.AnimationPriority.Action2;
+    animations.reload.Priority = Enum.AnimationPriority.Action2;
+    local Humanoid = u4._character.Humanoid;
+    u4._maid:GiveTask(LegsHalf.new(Humanoid, u4._itemConfig.chargeMetadata.legsAnimation, animations.charge, 0));
+    u4._maid:GiveTask(LegsHalf.new(Humanoid, u4._itemConfig.reloadMetadata.legsAnimation, animations.reload));
+
+    for _, v in Network:BindEvents({
+        armCannonChargeBroken = function() -- Line: 46, Name: armCannonChargeBroken
+            -- upvalues: u4 (copy)
+            if u4._maid.isChargingMaid then
+                u4:cancelCharge();
+            end;
+        end
+    }) do
+        u4._maid:GiveTask(v);
+    end;
+
+    return u4;
+end;
+
+function u1.startCharge(p5) -- Line: 60
+    -- upvalues: RangedWeaponClient (copy), ChargeMovementLockClient (copy)
+    if p5._equipProgressVO.Value < 1 then
+        return;
+    end;
+
+    RangedWeaponClient.startCharge(p5);
+    local isChargingMaid = p5._maid.isChargingMaid;
+
+    if isChargingMaid then
+        ChargeMovementLockClient.lockWhileHeld(isChargingMaid, p5._deactivateSignal);
+    end;
+end;
+
+function u1.renderProjectile(p6: userdata, p7: any) -- Line: 75
+    -- upvalues: VFXClient (copy)
+    VFXClient.runEffect("ArmCannonFireball", { p6, p7 });
+end;
+
+return u1;

@@ -1,0 +1,142 @@
+--[[
+	NOMBRE: AntiFlingClient
+	RUTA:   ReplicatedStorage.Client.Source.AntiCheat.AntiFlingClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local CharacterUtil = require(ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local PlayerUtil = require(ReplicatedStorage.Shared.Source.Player.PlayerUtil);
+local u2 = {};
+
+local function getIsFlingRisk(p3: userdata) -- Line: 53
+    return p3.AssemblyAngularVelocity.Magnitude >= 250 and true or p3.AssemblyLinearVelocity.Magnitude >= 125;
+end;
+
+local function applyNoCollide(p4: table) -- Line: 57
+    local v5 = {};
+
+    for _, descendant in p4.character:GetDescendants() do
+        if descendant:IsA("BasePart") then
+            v5[descendant] = descendant.CollisionGroup;
+            descendant.CollisionGroup = "charactersNoCollide";
+        end;
+    end;
+
+    p4.savedCollisionGroups = v5;
+    p4.noCollideStartClock = os.clock();
+end;
+
+local function restoreCollisionGroups(p6: table) -- Line: 71
+    local savedCollisionGroups = p6.savedCollisionGroups;
+
+    if not savedCollisionGroups then
+        return;
+    end;
+
+    for i, v in savedCollisionGroups do
+        if i:IsDescendantOf(game) then
+            i.CollisionGroup = v;
+        end;
+    end;
+
+    p6.savedCollisionGroups = nil;
+end;
+
+local function removeTrackedCharacter(p7: userdata) -- Line: 86
+    -- upvalues: u2 (copy)
+    for i, v in u2 do
+        if v.character == p7 then
+            local v8 = #u2;
+            u2[i] = u2[v8];
+            u2[v8] = nil;
+
+            return;
+        end;
+    end;
+end;
+
+local function onPreSimulation() -- Line: 100
+    -- upvalues: Players (copy), u2 (copy), restoreCollisionGroups (copy), applyNoCollide (copy)
+    local Character = Players.LocalPlayer.Character;
+
+    if Character then
+        Character = Character:FindFirstChild("HumanoidRootPart");
+    end;
+
+    if not Character then
+        return;
+    end;
+
+    local v9 = Character.Size.Magnitude / 4;
+
+    for _, v in u2 do
+        local Magnitude = (Character.Position - v.rootPart.Position).Magnitude;
+
+        if Magnitude < 150 then
+            if v.savedCollisionGroups then
+                if os.clock() - v.noCollideStartClock >= 0.15 then
+                    local rootPart = v.rootPart;
+
+                    if rootPart.AssemblyAngularVelocity.Magnitude < 250 and rootPart.AssemblyLinearVelocity.Magnitude < 125 then
+                        restoreCollisionGroups(v);
+                    end;
+                end;
+            else
+                local rootPart = v.rootPart;
+
+                if rootPart.AssemblyAngularVelocity.Magnitude >= 250 and true or rootPart.AssemblyLinearVelocity.Magnitude >= 125 or Magnitude < v9 then
+                    applyNoCollide(v);
+                end;
+            end;
+        end;
+    end;
+end;
+
+function u1.trackCharacter(u10: userdata) -- Line: 126
+    -- upvalues: u2 (copy), CharacterUtil (copy)
+    local HumanoidRootPart = u10:WaitForChild("HumanoidRootPart", 10);
+
+    if not HumanoidRootPart then
+        return;
+    end;
+
+    table.insert(u2, {
+        savedCollisionGroups = nil,
+        noCollideStartClock = 0,
+        character = u10,
+        rootPart = HumanoidRootPart
+    });
+    CharacterUtil.hookCharacterRemoved(u10, function() -- Line: 139
+        -- upvalues: u10 (copy), u2 (ref)
+        local v11 = u10;
+
+        for i, v in u2 do
+            if v.character == v11 then
+                local v12 = #u2;
+                u2[i] = u2[v12];
+                u2[v12] = nil;
+
+                return;
+            end;
+        end;
+    end);
+end;
+
+function u1.Start(p13) -- Line: 145
+    -- upvalues: PlayerUtil (copy), CharacterUtil (copy), u1 (copy), RunService (copy), onPreSimulation (copy)
+    PlayerUtil.hookNonLocalPlayerAdded(function(p14) -- Line: 146
+        -- upvalues: CharacterUtil (ref), u1 (ref)
+        CharacterUtil.hookPlayerCharacterAdded(p14, u1.trackCharacter, true);
+    end, true);
+    RunService.PreSimulation:Connect(onPreSimulation);
+end;
+
+return u1;

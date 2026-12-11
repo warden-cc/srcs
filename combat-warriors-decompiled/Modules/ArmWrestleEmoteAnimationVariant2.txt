@@ -1,0 +1,185 @@
+--[[
+	NOMBRE: ArmWrestleEmoteAnimationVariant2
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Emotes.ArmWrestle.ArmWrestleEmoteAnimationVariant2
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:14
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Workspace = game:GetService("Workspace");
+local Assets = ReplicatedStorage.Shared.Assets;
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local u1 = { "Left Arm", "Right Arm", "Head", "Torso", "Left Leg", "Right Leg" };
+local ArmWrestle = Assets.Cosmetics.Emote.ArmWrestle;
+local u2 = {};
+
+return {
+    start = function(p3, p4) -- Line: 19, Name: start
+        -- upvalues: u2 (copy), Maid (copy), SoundHandler (copy), ArmWrestle (copy)
+        if u2[p4.player] then
+            return;
+        end;
+
+        local v5 = Maid.new();
+        local u6 = {
+            isCancelled = false,
+            maid = v5,
+            root = p4.player.Character.HumanoidRootPart
+        };
+        u2[p4.player] = u6;
+
+        if p4.player == p4.sourcePlayer then
+            local u7 = SoundHandler.playSound({
+                playType = "destroyAfter",
+                soundObject = ArmWrestle.Sounds.Variant2,
+                parent = u6.root
+            });
+            v5:GiveTask(function() -- Line: 40
+                -- upvalues: u6 (copy), u7 (copy)
+                if u6.isCancelled then
+                    u7:Destroy();
+                end;
+            end);
+        end;
+    end,
+
+    destroy = function(p8, p9, p10) -- Line: 48, Name: destroy
+        -- upvalues: u2 (copy)
+        local v11 = u2[p9.player];
+
+        if v11 then
+            v11.isCancelled = p10;
+            v11.maid:Destroy();
+            u2[p9.player] = nil;
+        end;
+    end,
+
+    Sweat = function(p12, p13) -- Line: 58, Name: Sweat
+        -- upvalues: u2 (copy), u1 (copy), ArmWrestle (copy), ForgeVFX (copy)
+        if not u2[p13.player] then
+            return;
+        end;
+
+        for _, v in u1 do
+            local v14 = p13.player.Character:FindFirstChild(v);
+
+            if v14 then
+                local u15 = ArmWrestle.Effects.Variant2.Sweat:Clone();
+                u15.Parent = v14;
+                ForgeVFX.emit(u15).Finished:andThen(function() -- Line: 73
+                    -- upvalues: u15 (copy)
+                    u15:Destroy();
+                end);
+            end;
+        end;
+    end,
+
+    StunStart = function(p16, p17) -- Line: 79, Name: StunStart
+        -- upvalues: u2 (copy), ArmWrestle (copy), Workspace (copy), VisualEffectsUtil (copy)
+        local v18 = u2[p17.player];
+
+        if not v18 then
+            return;
+        end;
+
+        local u19 = ArmWrestle.Effects.Variant2.Stun:Clone();
+        u19:PivotTo(p17.player.Character.Head.CFrame * CFrame.new(0, 0, 2.85));
+        u19.Parent = Workspace.EffectsJunk;
+        local WeldConstraint = Instance.new("WeldConstraint");
+        WeldConstraint.Part0 = u19.PrimaryPart;
+        WeldConstraint.Part1 = p17.player.Character.Head;
+        WeldConstraint.Parent = u19;
+        VisualEffectsUtil.toggleObject(u19, true);
+
+        function v18.maid.stun() -- Line: 96
+            -- upvalues: VisualEffectsUtil (ref), u19 (copy)
+            VisualEffectsUtil.toggleObject(u19, false);
+            task.wait(2);
+            u19:Destroy();
+        end;
+    end,
+
+    StunEnd = function(p20, p21) -- Line: 105, Name: StunEnd
+        -- upvalues: u2 (copy)
+        local v22 = u2[p21.player];
+
+        if not v22 then
+            return;
+        end;
+
+        v22.maid.stun = nil;
+    end,
+
+    Event1 = function(p23, p24) -- Line: 114, Name: Event1
+        -- upvalues: u2 (copy), VisualEffectsUtil (copy), ArmWrestle (copy), ForgeVFX (copy)
+        local v25 = u2[p24.player];
+
+        if not v25 then
+            return;
+        end;
+
+        local u26 = VisualEffectsUtil.createRelativeVfx(v25.root, ArmWrestle.Effects.Variant2.RootPart, ArmWrestle.Effects.Variant2.FloorDust1);
+        ForgeVFX.emit(u26).Finished:andThen(function() -- Line: 121
+            -- upvalues: u26 (copy)
+            u26:Destroy();
+        end);
+    end,
+
+    Event2 = function(p27, p28) -- Line: 126, Name: Event2
+        -- upvalues: u2 (copy), ArmWrestle (copy), ForgeVFX (copy)
+        if not u2[p28.player] then
+            return;
+        end;
+
+        local Head = p28.player.Character:FindFirstChild("Head");
+
+        if not Head then
+            return;
+        end;
+
+        for _, child in ArmWrestle.Effects.Variant2.Head:GetChildren() do
+            local u29 = child:Clone();
+            u29.Parent = Head;
+            ForgeVFX.emit(u29).Finished:andThen(function() -- Line: 141
+                -- upvalues: u29 (copy)
+                u29:Destroy();
+            end);
+        end;
+    end,
+
+    Event3 = function(p30, p31) -- Line: 147, Name: Event3
+        -- upvalues: u2 (copy), VisualEffectsUtil (copy), ArmWrestle (copy), ForgeVFX (copy)
+        local v32 = u2[p31.player];
+
+        if not v32 then
+            return;
+        end;
+
+        local u33 = VisualEffectsUtil.createRelativeVfx(v32.root, ArmWrestle.Effects.Variant2.RootPart, ArmWrestle.Effects.Variant2.IMpactSlam);
+        ForgeVFX.emit(u33).Finished:andThen(function() -- Line: 154
+            -- upvalues: u33 (copy)
+            u33:Destroy();
+        end);
+    end,
+
+    Event4 = function(p34, p35) -- Line: 159, Name: Event4
+        -- upvalues: u2 (copy), VisualEffectsUtil (copy), ArmWrestle (copy), ForgeVFX (copy)
+        local v36 = u2[p35.player];
+
+        if not v36 then
+            return;
+        end;
+
+        local u37 = VisualEffectsUtil.createRelativeVfx(v36.root, ArmWrestle.Effects.Variant2.RootPart, ArmWrestle.Effects.Variant2.WinnerCelebrate);
+        ForgeVFX.emit(u37).Finished:andThen(function() -- Line: 166
+            -- upvalues: u37 (copy)
+            u37:Destroy();
+        end);
+    end
+};

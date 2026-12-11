@@ -1,0 +1,45 @@
+--[[
+	NOMBRE: ArchangelAura
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.ArchangelAura
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ArchAngel = game.ReplicatedStorage.Shared.Assets.Cosmetics.CharacterAuras.ArchAngel;
+
+return function() -- Line: 3
+    -- upvalues: ArchAngel (copy)
+    return {
+        displayName = "Archangel",
+        icon = "rbxassetid://12058248530",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "epic",
+        inItemShop = true,
+
+        apply = function(p1) -- Line: 15
+            -- upvalues: ArchAngel (ref)
+            local CharacterAuraUtil = require(game.ReplicatedStorage.Shared.Source.CharacterAura.CharacterAuraUtil);
+            CharacterAuraUtil.applyFromDummy(ArchAngel.Dummy, p1);
+            local v2 = ArchAngel.Cylinder:Clone();
+            CharacterAuraUtil.onCharacterAuraInstanceCreated(v2);
+            v2.Parent = p1.HumanoidRootPart;
+            local Weld = Instance.new("Weld");
+            Weld.Part0 = p1.HumanoidRootPart;
+            Weld.Part1 = v2;
+            Weld.C1 = CFrame.new(0, 3, 0);
+            Weld.Parent = Weld.Part0;
+            local v3 = ArchAngel.Part:Clone();
+            CharacterAuraUtil.onCharacterAuraInstanceCreated(v3);
+            v3.Parent = p1.HumanoidRootPart;
+            local Weld2 = Instance.new("Weld");
+            Weld2.Part0 = p1.Torso;
+            Weld2.Part1 = v3;
+            Weld2.C1 = CFrame.new(0, 3, 0);
+            Weld2.Parent = Weld2.Part0;
+        end
+    };
+end;
