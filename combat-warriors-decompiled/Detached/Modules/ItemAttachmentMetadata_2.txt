@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: ItemAttachmentMetadata
+	RUTA:   ItemAttachmentMetadata
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:24
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    getWeldInfo = function(p1) -- Line: 6, Name: getWeldInfo
+        local character = p1.character;
+        local boundingBoxPart = p1.boundingBoxPart;
+        local TotalTorsoSize = p1.getTotalTorsoSize();
+
+        return {
+            offset = CFrame.new(0, 0, (TotalTorsoSize.Z - boundingBoxPart.Size.Z) / 2 + boundingBoxPart.Size.Z - 0) * CFrame.Angles(0, 0, 2.356194490192345),
+            characterPart = character.Torso
+        };
+    end
+};
