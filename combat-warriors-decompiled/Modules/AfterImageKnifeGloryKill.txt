@@ -1,0 +1,341 @@
+--[[
+	NOMBRE: AfterImageKnifeGloryKill
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.AfterImageKnife.AfterImageKnifeGloryKill
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local AnimationTimeline = require(ReplicatedStorage.Shared.Source.Animation.AnimationTimeline);
+local AnimationUtil = require(ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local VfxAttachUtil = require(ReplicatedStorage.Shared.Source.VFX.VfxAttachUtil);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local AfterImageKnife = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife;
+local GloryKill = AfterImageKnife.VFX.GloryKill;
+local u1 = { {
+        time = 0.333,
+        name = "KnifeAura"
+    }, {
+        time = 0.467,
+        name = "VictimHit"
+    }, {
+        time = 1.367,
+        name = "KnifeFlash"
+    }, {
+        time = 1.483,
+        name = "VictimHeavyHit"
+    }, {
+        time = 1.517,
+        name = "VictimHeavyHit"
+    }, {
+        time = 1.833,
+        name = "Summon"
+    }, {
+        time = 2.1,
+        name = "Eyes"
+    }, {
+        time = 2.1,
+        name = "VictimDamage"
+    }, {
+        time = 3.033,
+        name = "AfterimageAura"
+    }, {
+        time = 3.717,
+        name = "VictimHead"
+    }, {
+        time = 3.717,
+        name = "Slash"
+    }, {
+        time = 3.733,
+        name = "VictimNeck"
+    }, {
+        time = 4.617,
+        name = "SlashBeam"
+    } };
+local u2 = { { 0, 1 }, { 2.917, 1 }, { 3.833, 0.2 }, { 4.867, 1 } };
+local u3 = {
+    Accessory = true,
+    BodyColors = true,
+    CharacterMesh = true,
+    Pants = true,
+    Shirt = true,
+    ShirtGraphic = true
+};
+local u4 = InstanceDict.new();
+
+local function getAfterimageTransparency(p5: number) -- Line: 72
+    -- upvalues: u2 (copy)
+    for i = 2, #u2 do
+        local v6 = u2[i - 1];
+        local v7 = u2[i];
+
+        if p5 <= v7[1] then
+            local math_clamp_ret = math.clamp((p5 - v6[1]) / (v7[1] - v6[1]), 0, 1);
+
+            return v6[2] + (v7[2] - v6[2]) * math_clamp_ret;
+        end;
+
+        local _ = i;
+    end;
+
+    return u2[#u2][2];
+end;
+
+local function emit(p8: any, p9: table) -- Line: 86
+    -- upvalues: ForgeVFX (copy)
+    local v10 = {};
+
+    for _, v in p9 do
+        for _, v2 in p8[v] or {} do
+            table.insert(v10, v2);
+        end;
+    end;
+
+    if #v10 > 0 then
+        ForgeVFX.emit(table.unpack(v10));
+    end;
+end;
+
+local function getAllKeys(p11) -- Line: 99
+    local v12 = {};
+
+    for i in p11 do
+        table.insert(v12, i);
+    end;
+
+    return v12;
+end;
+
+local function dressLike(p13: userdata, p14: userdata) -- Line: 109
+    -- upvalues: u3 (copy)
+    for _, child in p14:GetChildren() do
+        if u3[child.ClassName] then
+            local v15 = child:Clone();
+
+            if v15:IsA("Accessory") then
+                for _, v in v15:QueryDescendants("Weld, WeldConstraint") do
+                    v:Destroy();
+                end;
+
+                p13.Humanoid:AddAccessory(v15);
+            else
+                v15.Parent = p13;
+            end;
+        end;
+    end;
+
+    local Head = p14:FindFirstChild("Head");
+
+    if not Head then
+        return;
+    end;
+
+    for _, child in Head:GetChildren() do
+        if child:IsA("Decal") or child:IsA("SpecialMesh") then
+            local v16 = p13.Head:FindFirstChildOfClass(child.ClassName);
+
+            if v16 then
+                v16:Destroy();
+            end;
+
+            child:Clone().Parent = p13.Head;
+        end;
+    end;
+end;
+
+local function getAfterimageFader(p17: userdata, u18: userdata) -- Line: 144
+    local u19 = {};
+
+    for _, descendant in p17:GetDescendants() do
+        if descendant:IsA("BasePart") or descendant:IsA("Decal") then
+            table.insert(u19, descendant);
+        end;
+    end;
+
+    local u20 = 1 - u18.OutlineTransparency;
+
+    return function(p21: number) -- Line: 154
+        -- upvalues: u19 (copy), u18 (copy), u20 (copy)
+        for _, v in u19 do
+            v.LocalTransparencyModifier = p21;
+        end;
+
+        u18.OutlineTransparency = 1 - u20 * (1 - p21);
+    end;
+end;
+
+return {
+    vfxType = VFXTypes.Glorykill,
+
+    start = function(p22, p23) -- Line: 166, Name: start
+        -- upvalues: u4 (copy), AfterImageKnife (copy), dressLike (copy), GloryKill (copy), VfxAttachUtil (copy), getAfterimageFader (copy), getAfterimageTransparency (copy), RunService (copy), WeaponIds (copy), RoduxStore (copy), VisualEffectsUtil (copy), ForgeVFX (copy), emit (copy), AnimationUtil (copy), AnimationTimeline (copy), u1 (copy)
+        local tool = p23.tool;
+
+        if u4:getValue(tool) then
+            return;
+        end;
+
+        local u24 = u4:addKey(tool, tool, {});
+        local executor = p23.executor;
+        local victim = p23.victim;
+        local v25 = AfterImageKnife.GkRig:Clone();
+        v25.HumanoidRootPart.CFrame = executor.HumanoidRootPart.CFrame;
+        u24:GiveTask(v25);
+        dressLike(v25, executor);
+        local v26 = GloryKill.AfterimageOutline:Clone();
+        v26.Parent = v25;
+        local u27 = VfxAttachUtil.attach(GloryKill.Afterimage, v25);
+        VfxAttachUtil.attach(GloryKill.AfterimageKnife, v25.Handle.WeldParts, u27);
+        local u28 = getAfterimageFader(v25, v26);
+        u28((getAfterimageTransparency(0)));
+        v25.Parent = workspace.EffectsJunk;
+        local u29 = v25.Humanoid.Animator:LoadAnimation(AfterImageKnife.Animations.GkAfterimage);
+        u29:Play(0);
+        u24:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 197
+            -- upvalues: u28 (copy), getAfterimageTransparency (ref), u29 (copy)
+            u28((getAfterimageTransparency(u29.TimePosition)));
+        end));
+        local u30 = VfxAttachUtil.attach(GloryKill.Executor, executor);
+
+        if tool:GetAttribute("ItemId") == WeaponIds.afterImageKnife then
+            VfxAttachUtil.attach(GloryKill.Executor, tool.Contents.Handle.WeldParts, u30);
+        end;
+
+        local u31 = VfxAttachUtil.attach(GloryKill.Victim, victim);
+
+        if not RoduxStore.store:getState().settingsClient.EnableBlood then
+            for _, v in u31 do
+                for _, v2 in v do
+                    for _, descendant in v2:GetDescendants() do
+                        if descendant.Name == "blood" then
+                            descendant:Destroy();
+                        end;
+                    end;
+                end;
+            end;
+        end;
+
+        u24:GiveTask(function() -- Line: 219
+            -- upvalues: VfxAttachUtil (ref), u30 (copy), u31 (copy)
+            VfxAttachUtil.detach(u30);
+            VfxAttachUtil.detach(u31);
+        end);
+        local u32 = nil;
+
+        local function emitAtExecutor(p33: userdata) -- Line: 225
+            -- upvalues: VisualEffectsUtil (ref), executor (copy), GloryKill (ref), u24 (copy), ForgeVFX (ref)
+            local v34 = VisualEffectsUtil.createRelativeVfx(executor.HumanoidRootPart, GloryKill.Root, p33);
+            u24:GiveTask(v34);
+            ForgeVFX.emit(v34);
+
+            return v34;
+        end;
+
+        local u39 = {
+            KnifeAura = function() -- Line: 234, Name: KnifeAura
+                -- upvalues: emit (ref), u30 (copy)
+                emit(u30, { "Glow/Particles" });
+            end,
+
+            VictimHit = function() -- Line: 237, Name: VictimHit
+                -- upvalues: emit (ref), u31 (copy)
+                emit(u31, { "Torso/hit" });
+            end,
+
+            KnifeFlash = function() -- Line: 240, Name: KnifeFlash
+                -- upvalues: u30 (copy), VfxAttachUtil (ref)
+                local v35 = {};
+
+                for _, v in { "Glow/Highlight", "Metal/Highlight", "Grip/Highlight" } do
+                    for _, v2 in u30[v] or {} do
+                        table.insert(v35, v2);
+                    end;
+                end;
+
+                VfxAttachUtil.flash(v35, 0.5);
+            end,
+
+            VictimHeavyHit = function() -- Line: 249, Name: VictimHeavyHit
+                -- upvalues: emit (ref), u31 (copy)
+                emit(u31, { "Torso/hit2" });
+            end,
+
+            Summon = function() -- Line: 252, Name: Summon
+                -- upvalues: GloryKill (ref), VisualEffectsUtil (ref), executor (copy), u24 (copy), ForgeVFX (ref)
+                local v36 = VisualEffectsUtil.createRelativeVfx(executor.HumanoidRootPart, GloryKill.Root, GloryKill.MagicSummon);
+                u24:GiveTask(v36);
+                ForgeVFX.emit(v36);
+            end,
+
+            Eyes = function() -- Line: 255, Name: Eyes
+                -- upvalues: emit (ref), u30 (copy)
+                emit(u30, { "Head/eye", "Head/eye2" });
+            end,
+
+            VictimDamage = function() -- Line: 258, Name: VictimDamage
+                -- upvalues: emit (ref), u31 (copy)
+                emit(u31, { "Torso/damage" });
+            end,
+
+            AfterimageAura = function() -- Line: 261, Name: AfterimageAura
+                -- upvalues: emit (ref), u27 (copy)
+                local v37 = {};
+
+                for i in u27 do
+                    table.insert(v37, i);
+                end;
+
+                emit(u27, v37);
+            end,
+
+            VictimHead = function() -- Line: 264, Name: VictimHead
+                -- upvalues: emit (ref), u31 (copy)
+                emit(u31, { "Head/head" });
+            end,
+
+            Slash = function() -- Line: 267, Name: Slash
+                -- upvalues: u32 (ref), GloryKill (ref), VisualEffectsUtil (ref), executor (copy), u24 (copy), ForgeVFX (ref)
+                local v38 = VisualEffectsUtil.createRelativeVfx(executor.HumanoidRootPart, GloryKill.Root, GloryKill.Slash);
+                u24:GiveTask(v38);
+                ForgeVFX.emit(v38);
+                u32 = v38;
+            end,
+
+            VictimNeck = function() -- Line: 270, Name: VictimNeck
+                -- upvalues: emit (ref), u31 (copy)
+                emit(u31, { "Torso/nohead" });
+            end,
+
+            SlashBeam = function() -- Line: 273, Name: SlashBeam
+                -- upvalues: u32 (ref), ForgeVFX (ref)
+                if u32 then
+                    ForgeVFX.emit(u32.Beam);
+                end;
+            end
+        };
+        local v40 = executor:FindFirstChildOfClass("Humanoid");
+
+        if v40 then
+            v40 = AnimationUtil.findAnimationTrack(v40, AfterImageKnife.Animations.GkExecutor);
+        end;
+
+        u24:GiveTask(AnimationTimeline.run(u1, function(p41) -- Line: 283
+            -- upvalues: u39 (copy)
+            u39[p41]();
+        end, v40));
+    end,
+
+    destroy = function(p42, p43) -- Line: 288, Name: destroy
+        -- upvalues: u4 (copy)
+        u4:destroyKey(p43.tool);
+    end
+};

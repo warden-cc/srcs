@@ -1,0 +1,129 @@
+--[[
+	NOMBRE: AfterLoadFrameComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.AfterLoad.AfterLoadFrameComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local SpriteSheetComponentClient = require(game.ReplicatedStorage.Client.Source.Sprite.SpriteSheetComponentClient);
+local Flipper = require(game.ReplicatedStorage.Shared.Vendor.Flipper);
+local RoactFlipper = require(game.ReplicatedStorage.Shared.Vendor.RoactFlipper);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local UIImages = require(game.ReplicatedStorage.Shared.Source.UI.UIImages);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local v1 = Roact.Component:extend(script.Name);
+
+function v1.init(p2) -- Line: 11
+    -- upvalues: Flipper (copy), RoactFlipper (copy)
+    p2.gradientFadeMotor = Flipper.SingleMotor.new(0);
+    p2.gradientFadeBinding = RoactFlipper.getBinding(p2.gradientFadeMotor);
+    p2.dashed = false;
+    p2.fadingOut = false;
+end;
+
+function v1.didMount(p3) -- Line: 19
+    -- upvalues: Maid (copy)
+    p3._maid = Maid.new();
+end;
+
+function v1.willUnmount(p4) -- Line: 24
+    p4._maid:Destroy();
+end;
+
+function v1.onStart(p5) -- Line: 28
+    p5.dashed = false;
+    p5.fadingOut = false;
+end;
+
+function v1.onDash(p6) -- Line: 33
+    if p6.dashed then
+        return;
+    end;
+
+    p6.dashed = true;
+end;
+
+function v1.onFadeOut(u7) -- Line: 41
+    -- upvalues: Flipper (copy)
+    if u7.fadingOut then
+        return;
+    end;
+
+    u7.fadingOut = true;
+    local onFinished = u7.props.onFinished;
+    task.delay(2, function() -- Line: 51
+        -- upvalues: u7 (copy), Flipper (ref), onFinished (copy)
+        u7.gradientFadeMotor:setGoal(Flipper.Linear.new(1, {
+            velocity = 2.25
+        }));
+        task.delay(3, function() -- Line: 56
+            -- upvalues: onFinished (ref)
+            if onFinished then
+                onFinished();
+            end;
+        end);
+    end);
+end;
+
+function v1.render(u8) -- Line: 64
+    -- upvalues: Roact (copy), NumberUtil (copy), SpriteSheetComponentClient (copy), UIImages (copy)
+    local v11 = {
+        Scale = Roact.createElement("UIScale", {
+            Scale = 2
+        }),
+        Gradient = Roact.createElement("UIGradient", {
+            Transparency = NumberSequence.new({
+                NumberSequenceKeypoint.new(0, 0),
+                NumberSequenceKeypoint.new(0.25, 0),
+                NumberSequenceKeypoint.new(0.75, 1),
+                NumberSequenceKeypoint.new(1, 1)
+            }),
+            Offset = u8.gradientFadeBinding:map(function(p9) -- Line: 76
+                -- upvalues: NumberUtil (ref)
+                return NumberUtil.map(p9, 0, 1, Vector2.new(1, 0), Vector2.new(-1, 0));
+            end)
+        }),
+        SlasherSpriteSheet = Roact.createElement(SpriteSheetComponentClient, {
+            looped = true,
+            spriteCountPerRow = 4,
+            spriteCount = 24,
+            fps = 24,
+            image = UIImages.afterLoadSpriteSheets[1],
+            spriteSize = Vector2.new(256, 144),
+            imageRectSize = Vector2.new(256, 144),
+            size = UDim2.new(0, 100, 0, 100),
+            position = UDim2.new(0.5, 0, 0.5, 0),
+            anchorPoint = Vector2.new(0.5, 0.5),
+
+            onFrameReached = function(p10) -- Line: 94, Name: onFrameReached
+                -- upvalues: u8 (copy)
+                if p10 >= 15 then
+                    u8:onDash();
+                end;
+            end,
+
+            onStart = function() -- Line: 99, Name: onStart
+                -- upvalues: u8 (copy)
+                u8:onStart();
+            end,
+
+            onFinished = function() -- Line: 102, Name: onFinished
+                -- upvalues: u8 (copy)
+                u8:onFadeOut();
+            end
+        })
+    };
+
+    return Roact.createElement("CanvasGroup", {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0, 100, 0, 100),
+        Position = UDim2.new(0.5, 0, 0.5, 0),
+        AnchorPoint = Vector2.new(0.5, 0.5)
+    }, v11);
+end;
+
+return v1;

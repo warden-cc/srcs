@@ -1,0 +1,31 @@
+--[[
+	NOMBRE: AfterLoadComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.AfterLoad.AfterLoadComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local AfterLoadFrameComponentClient = require(game.ReplicatedStorage.Client.Source.AfterLoad.AfterLoadFrameComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+
+function v1.render(p2) -- Line: 6
+    -- upvalues: Roact (copy), AfterLoadFrameComponentClient (copy)
+    local v3 = {
+        FrameContainer = Roact.createElement(AfterLoadFrameComponentClient, {
+            onFinished = p2.props.onFinished
+        })
+    };
+
+    return Roact.createElement("ScreenGui", {
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 999,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    }, v3);
+end;
+
+return v1;

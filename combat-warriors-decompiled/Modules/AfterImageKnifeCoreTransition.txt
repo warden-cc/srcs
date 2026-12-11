@@ -1,0 +1,107 @@
+--[[
+	NOMBRE: AfterImageKnifeCoreTransition
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.AfterImageKnife.AfterImageKnifeCoreTransition
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AnimationUtil = require(ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local GroundRocksUtil = require(ReplicatedStorage.Shared.Source.VFX.GroundRocksUtil);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local ItemModelCullingClient = require(ReplicatedStorage.Client.Source.Inventory.ItemModelCullingClient);
+local VfxAttachUtil = require(ReplicatedStorage.Shared.Source.VFX.VfxAttachUtil);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local AfterImageKnife = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife;
+local CoreIdle = AfterImageKnife.VFX.CoreIdle;
+local u1 = InstanceDict.new();
+
+local function explodeAt(p2: userdata) -- Line: 36
+    -- upvalues: VisualEffectsUtil (copy), CoreIdle (copy), ForgeVFX (copy), VfxAttachUtil (copy), GroundRocksUtil (copy)
+    local v3 = VisualEffectsUtil.createRelativeVfx(p2, CoreIdle.Root, CoreIdle.Explosion);
+    local Children = v3:GetChildren();
+    ForgeVFX.emit(table.unpack(Children));
+    task.delay(VfxAttachUtil.getEffectSeconds(Children), v3.Destroy, v3);
+    GroundRocksUtil.raise(VisualEffectsUtil.createRelativeVfx(p2, CoreIdle.Root, CoreIdle.Rocks));
+end;
+
+local function setKnifeHidden(p4: userdata, p5: boolean) -- Line: 47
+    -- upvalues: ItemModelCullingClient (copy)
+    for _, v in p4:QueryDescendants("BasePart, Decal") do
+        ItemModelCullingClient.setLocalTransparencyModifier(v, p5 and 1 or 0);
+    end;
+end;
+
+return {
+    vfxType = VFXTypes.Idle,
+
+    start = function(p6, p7) -- Line: 57, Name: start
+        -- upvalues: u1 (copy), ItemModelCullingClient (copy), VfxAttachUtil (copy), CoreIdle (copy), AnimationUtil (copy), AfterImageKnife (copy), ForgeVFX (copy), explodeAt (copy)
+        local tool = p7.tool;
+
+        if u1:getValue(tool) then
+            return;
+        end;
+
+        local v8 = u1:addKey(tool, tool);
+        local WeldParts = tool.Contents.Handle.WeldParts;
+        v8:GiveTask(function() -- Line: 66
+            -- upvalues: WeldParts (copy), ItemModelCullingClient (ref)
+            for _, v in WeldParts:QueryDescendants("BasePart, Decal") do
+                ItemModelCullingClient.setLocalTransparencyModifier(v, 0);
+            end;
+        end);
+        local u9 = VfxAttachUtil.attach(CoreIdle.Burst, WeldParts);
+        v8:GiveTask(function() -- Line: 71
+            -- upvalues: VfxAttachUtil (ref), u9 (copy)
+            VfxAttachUtil.detach(u9);
+        end);
+        local executor = p7.executor;
+        local u10 = executor:FindFirstChildOfClass("Humanoid");
+
+        if u10 then
+            u10 = AnimationUtil.waitForAnimationTrack(u10, AfterImageKnife.Animations.CoreTransition, 1);
+        end;
+
+        if not u10 or u1:getValue(tool) ~= v8 then
+            return;
+        end;
+
+        v8:GiveTask(u10:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 83
+            -- upvalues: u10 (copy), u1 (ref), tool (copy)
+            if not u10.IsPlaying then
+                u1:destroyKey(tool);
+            end;
+        end));
+        v8:GiveTask(u10:GetMarkerReachedSignal("Hide"):Connect(function() -- Line: 89
+            -- upvalues: u9 (copy), ForgeVFX (ref), explodeAt (ref), executor (copy), WeldParts (copy), ItemModelCullingClient (ref)
+            local v11 = u9["Glow/hit"];
+
+            if v11 then
+                ForgeVFX.emit(table.unpack(v11));
+            end;
+
+            explodeAt(executor.HumanoidRootPart);
+
+            for _, v in WeldParts:QueryDescendants("BasePart, Decal") do
+                ItemModelCullingClient.setLocalTransparencyModifier(v, 1);
+            end;
+        end));
+        v8:GiveTask(u10:GetMarkerReachedSignal("Show"):Connect(function() -- Line: 99
+            -- upvalues: WeldParts (copy), ItemModelCullingClient (ref)
+            for _, v in WeldParts:QueryDescendants("BasePart, Decal") do
+                ItemModelCullingClient.setLocalTransparencyModifier(v, 0);
+            end;
+        end));
+    end,
+
+    destroy = function(p12, p13) -- Line: 104, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p13.tool);
+    end
+};

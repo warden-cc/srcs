@@ -1,0 +1,94 @@
+--[[
+	NOMBRE: AfterImageKnifeCoreIdle
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.AfterImageKnife.AfterImageKnifeCoreIdle
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local AnimationUtil = require(ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VfxAttachUtil = require(ReplicatedStorage.Shared.Source.VFX.VfxAttachUtil);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local AfterImageKnife = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife;
+local CoreIdle = AfterImageKnife.VFX.CoreIdle;
+local u1 = InstanceDict.new();
+
+return {
+    vfxType = VFXTypes.Idle,
+
+    start = function(p2, p3) -- Line: 37, Name: start
+        -- upvalues: u1 (copy), VfxAttachUtil (copy), AnimationUtil (copy), AfterImageKnife (copy), RunService (copy), CoreIdle (copy), VisualEffectsUtil (copy), SoundHandler (copy)
+        local tool = p3.tool;
+
+        if u1:getValue(tool) then
+            return;
+        end;
+
+        local u4 = u1:addKey(tool, tool);
+        local u5 = {};
+        u4:GiveTask(function() -- Line: 46
+            -- upvalues: VfxAttachUtil (ref), u5 (ref)
+            VfxAttachUtil.detach(u5);
+        end);
+        local u6 = p3.executor:FindFirstChildOfClass("Humanoid");
+        local u7;
+
+        if u6 then
+            u7 = AnimationUtil.findAnimationTrack(u6, AfterImageKnife.Animations.CoreIdle);
+        else
+            u7 = u6;
+        end;
+
+        if u7 then
+            u4:GiveTask(u7:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 57
+                -- upvalues: u7 (copy), u1 (ref), tool (copy)
+                if not u7.IsPlaying then
+                    u1:destroyKey(tool);
+                end;
+            end));
+        end;
+
+        local u8 = false;
+        local u9 = nil;
+        u9 = RunService.Heartbeat:Connect(function() -- Line: 66
+            -- upvalues: u6 (copy), AnimationUtil (ref), AfterImageKnife (ref), u8 (ref), u5 (ref), VfxAttachUtil (ref), CoreIdle (ref), tool (copy), VisualEffectsUtil (ref), u9 (ref), u4 (copy), SoundHandler (ref)
+            local v10 = u6 and AnimationUtil.findAnimationTrack(u6, AfterImageKnife.Animations.CoreTransition);
+
+            if not (u8 or v10 and (v10.Length <= 0 or v10.TimePosition < v10.Length - 1.5)) then
+                u8 = true;
+                u5 = VfxAttachUtil.attach(CoreIdle.Aura, tool.Contents.Handle.WeldParts);
+
+                for _, v in u5 do
+                    for _, v2 in v do
+                        VisualEffectsUtil.toggleObject(v2, true);
+                    end;
+                end;
+            end;
+
+            if v10 then
+                return;
+            end;
+
+            u9:Disconnect();
+            u4:GiveTask((SoundHandler.playSound({
+                playType = "loop",
+                shouldCloneSoundObject = true,
+                soundObject = AfterImageKnife.Sounds.CoreIdleLoop,
+                parent = tool.Contents.Handle
+            })));
+        end);
+        u4:GiveTask(u9);
+    end,
+
+    destroy = function(p11, p12) -- Line: 96, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p12.tool);
+    end
+};

@@ -1,0 +1,182 @@
+--[[
+	NOMBRE: AetherFrameContainerComponent
+	RUTA:   ReplicatedStorage.Client.Source.MainMenu.UIConfigs.StorePageHeaderButtonsToDisplayClient.AetherFrameContainerComponent
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:57
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local MarketplaceService = game:GetService("MarketplaceService");
+local LocalPlayer = game.Players.LocalPlayer;
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local AetherMetadata = require(game.ReplicatedStorage.Shared.Source.Aether.AetherMetadata);
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local AetherConstants = require(game.ReplicatedStorage.Shared.Source.Aether.AetherConstants);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local UIColors = require(game.ReplicatedStorage.Shared.Source.UI.UIColors);
+local LimitedOffersHandler = require(game.ReplicatedStorage.Shared.Source.LimitedOffers.LimitedOffersHandler);
+local RobuxProductButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Monetization.ReusableComponents.RobuxProductButtonComponentClient);
+local LoadingSpinnerComponentClient = require(game.ReplicatedStorage.Client.Source.Loading.ReusableComponents.LoadingSpinnerComponentClient);
+local MainMenuProductPageComponentClient = require(game.ReplicatedStorage.Client.Source.MainMenu.ReusableComponents.MainMenuProductPageComponentClient);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local MonetizationHandler = require(game.ReplicatedStorage.Shared.Source.Monetization.MonetizationHandler);
+local v1 = Roact.Component:extend(script.Name);
+
+function v1.didMount(u2) -- Line: 22
+    -- upvalues: RoduxStore (copy), Promise (copy), AetherMetadata (copy), MarketplaceService (copy)
+    if u2.props.shouldRender then
+        RoduxStore.store:dispatch({
+            type = "AETHER_CLIENT_OPENED_BUY_FRAME_CHANGE",
+            payload = true
+        });
+    end;
+
+    u2:setState({
+        aetherDevProductInfo = nil
+    });
+
+    if not u2.state.aetherDevProductInfo then
+        Promise.new(function(p3) -- Line: 36
+            -- upvalues: AetherMetadata (ref), MarketplaceService (ref)
+            local v4 = {};
+
+            for i, v in pairs(AetherMetadata) do
+                v4[i] = MarketplaceService:GetProductInfo(v.id, Enum.InfoType.Product);
+            end;
+
+            p3(v4);
+        end):andThen(function(p5) -- Line: 47
+            -- upvalues: u2 (copy)
+            u2:setState({
+                aetherDevProductInfo = p5
+            });
+        end);
+    end;
+end;
+
+function v1.didUpdate(p6, p7) -- Line: 55
+    -- upvalues: RoduxStore (copy)
+    local props = p6.props;
+
+    if props.shouldRender ~= p7.shouldRender and props.shouldRender then
+        RoduxStore.store:dispatch({
+            type = "AETHER_CLIENT_OPENED_BUY_FRAME_CHANGE",
+            payload = true
+        });
+    end;
+end;
+
+local u13 = RoactRodux.connect(nil, function(p8, p9) -- Line: 67
+    -- upvalues: LimitedOffersHandler (copy), LocalPlayer (copy), AetherMetadata (copy), NumberUtil (copy)
+    local lowestAetherAmountPrice = p9.lowestAetherAmountPrice;
+    local price = p9.price;
+    local AmountAfterCurrencyMult = LimitedOffersHandler.getAmountAfterCurrencyMult(LocalPlayer, "aether", p9.singleAetherMetadata.amount);
+    local amount = AetherMetadata[1].amount;
+
+    return {
+        realAetherAmount = AmountAfterCurrencyMult,
+        robuxSavedAmount = NumberUtil.roundNumber(NumberUtil.getMoneySavedFromExtraCurrency(amount, lowestAetherAmountPrice, AmountAfterCurrencyMult, price)),
+        extraAether = NumberUtil.roundNumber(NumberUtil.getExtraCurrency(amount, lowestAetherAmountPrice, AmountAfterCurrencyMult, price))
+    };
+end)(function(p10) -- Line: 85
+    -- upvalues: Roact (copy), NumberUtil (copy), AetherConstants (copy), UIColors (copy), RobuxProductButtonComponentClient (copy), MonetizationHandler (copy), LocalPlayer (copy)
+    local realAetherAmount = p10.realAetherAmount;
+    local robuxSavedAmount = p10.robuxSavedAmount;
+    local extraAether = p10.extraAether;
+    local icon = p10.icon;
+    local price = p10.price;
+    local devProductId = p10.devProductId;
+    local v11 = {};
+    local v12 = {};
+
+    if p10.includeRobuxSaved then
+        v11.ExtraAetherLabel = Roact.createElement("TextLabel", {
+            BackgroundTransparency = 1,
+            TextScaled = true,
+            LayoutOrder = 2,
+            Text = string.format("(+A$%s Extra)", NumberUtil.addCommasToNumber(extraAether)),
+            TextXAlignment = Enum.TextXAlignment.Center,
+            Size = UDim2.new(1, 0, 0.125, 0),
+            Font = Enum.Font.SourceSansBold,
+            TextColor3 = AetherConstants.COLOR_THEME
+        });
+        v12.RobuxSaved = Roact.createElement("TextLabel", {
+            BackgroundTransparency = 1,
+            TextScaled = true,
+            LayoutOrder = 1,
+            Text = "Save " .. NumberUtil.addCommasToNumber(robuxSavedAmount) .. "+ Robux",
+            TextXAlignment = Enum.TextXAlignment.Center,
+            Size = UDim2.new(1, 0, 0.3, 0),
+            Font = Enum.Font.SourceSansBold,
+            TextColor3 = UIColors.green50
+        });
+    end;
+
+    return Roact.createElement(RobuxProductButtonComponentClient, {
+        layoutOrder = realAetherAmount,
+        icon = icon,
+        titleText = "+A$" .. NumberUtil.addCommasToNumber(realAetherAmount),
+        titleTextColor = AetherConstants.COLOR_THEME,
+        costAmount = price,
+
+        onClick = function() -- Line: 136, Name: onClick
+            -- upvalues: MonetizationHandler (ref), LocalPlayer (ref), devProductId (copy)
+            MonetizationHandler.promptProductPurchase(LocalPlayer, devProductId);
+        end,
+
+        topPartFrameContainerChildren = v11,
+        bottomPartFrameContainerChildren = v12
+    });
+end);
+
+function v1.render(p14) -- Line: 145
+    -- upvalues: Roact (copy), UIConstants (copy), AetherMetadata (copy), u13 (copy), LoadingSpinnerComponentClient (copy), MainMenuProductPageComponentClient (copy)
+    if p14.props.shouldRender then
+        local v15 = {};
+
+        if p14.state.aetherDevProductInfo then
+            v15.GridLayout = Roact.createElement("UIGridLayout", {
+                FillDirectionMaxCells = 3,
+                CellSize = UDim2.new(0, 230, 0, 240),
+                CellPadding = UDim2.new(0, UIConstants.PADDING_S, 0, UIConstants.PADDING_S),
+                VerticalAlignment = Enum.VerticalAlignment.Top,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            });
+
+            for i, v in pairs(AetherMetadata) do
+                v15[i] = Roact.createElement(u13, {
+                    singleAetherMetadata = v,
+                    devProductId = v.id,
+                    includeRobuxSaved = v.includeRobuxSaved,
+                    icon = v.icon,
+                    price = p14.state.aetherDevProductInfo[i].PriceInRobux,
+                    lowestAetherAmountPrice = p14.state.aetherDevProductInfo[1].PriceInRobux
+                });
+            end;
+        else
+            v15.LoadingSpinner = Roact.createElement(LoadingSpinnerComponentClient, {
+                size = UDim2.new(0, 100, 0, 100)
+            });
+        end;
+
+        return Roact.createElement(MainMenuProductPageComponentClient, {
+            titleText = "Buy Aether",
+            descriptionText = "Buy Aether to obtain more cosmetics",
+            useManualAutomaticSizeForText = true,
+            giftingType = "aether",
+            giftingSizeY = 32,
+            limitedOfferId = "aether",
+            limitedOfferSizeY = 32,
+            listLayoutVerticalAlignment = Enum.VerticalAlignment.Center,
+            itemButtonsFrameContainerChildren = v15
+        });
+    end;
+end;
+
+return v1;

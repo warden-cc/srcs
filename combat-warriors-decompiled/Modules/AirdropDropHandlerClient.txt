@@ -1,0 +1,42 @@
+--[[
+	NOMBRE: AirdropDropHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropDropHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AirdropDropVisualClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropDropVisualClient);
+local Charm = require(ReplicatedStorage.Packages.Charm);
+local StateHandlerClient = require(ReplicatedStorage.Client.Source.State.StateHandlerClient);
+
+function v1.Start(p2) -- Line: 22
+    -- upvalues: StateHandlerClient (copy), Charm (copy), AirdropDropVisualClient (copy)
+    local activeDrops = StateHandlerClient.getGlobalStore().airdrops.activeDrops;
+    Charm.observe(activeDrops, function(p3, u4) -- Line: 26
+        -- upvalues: AirdropDropVisualClient (ref), Charm (ref), activeDrops (copy)
+        local u5 = AirdropDropVisualClient.new(p3);
+        u5:Update(p3);
+        local u7 = Charm.subscribe(function() -- Line: 30
+            -- upvalues: activeDrops (ref), u4 (copy)
+            return activeDrops()[u4];
+        end, function(p6) -- Line: 32
+            -- upvalues: u5 (copy)
+            if p6 then
+                u5:Update(p6);
+            end;
+        end);
+
+        return function() -- Line: 38
+            -- upvalues: u7 (copy), u5 (copy)
+            u7();
+            u5:Destroy();
+        end;
+    end);
+end;
+
+return v1;

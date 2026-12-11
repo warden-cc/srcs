@@ -1,0 +1,324 @@
+--[[
+	NOMBRE: AirdropFlightClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropFlightClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+local AirdropFlightUtil = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropFlightUtil);
+local AirdropRingClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropRingClient);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Models = ReplicatedStorage.Shared.Assets.Airdrop.Models;
+local CinematicBoom = ReplicatedStorage.Shared.Assets.Sounds.CinematicBoom;
+local Color3_fromRGB_ret = Color3.fromRGB(240, 244, 255);
+local Color3_fromRGB_ret2 = Color3.fromRGB(255, 130, 50);
+local Color3_fromRGB_ret3 = Color3.fromRGB(255, 235, 200);
+local Color3_fromRGB_ret4 = Color3.fromRGB(230, 60, 25);
+local ColorSequence_new_ret = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 240, 210)), ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 150, 50)), ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 40, 20)) });
+
+local function createEmitter(p2: userdata, p3: table) -- Line: 69
+    local ParticleEmitter = Instance.new("ParticleEmitter");
+    ParticleEmitter.LightInfluence = 0;
+
+    for i, v in p3 do
+        ParticleEmitter[i] = v;
+    end;
+
+    ParticleEmitter.Parent = p2;
+
+    return ParticleEmitter;
+end;
+
+local function fade(p4: number, p5: number) -- Line: 80
+    return NumberSequence.new({ NumberSequenceKeypoint.new(0, p4), NumberSequenceKeypoint.new(1, p5) });
+end;
+
+local function createEffectPart(p6: string, p7: userdata) -- Line: 87
+    local Part = Instance.new("Part");
+    Part.Name = p6;
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.CastShadow = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(0.2, 0.2, 0.2);
+    Part.Parent = p7;
+
+    return Part;
+end;
+
+local function playSonicBoom(p8: vector, p9: vector) -- Line: 102
+    -- upvalues: AirdropRingClient (copy), SoundHandler (copy), CinematicBoom (copy)
+    local v10 = p9:Cross(Vector3.new(0, 1, 0));
+
+    if v10.Magnitude < 0.1 then
+        v10 = p9:Cross(Vector3.new(1, 0, 0));
+    end;
+
+    AirdropRingClient.play({
+        startSize = 4,
+        endSize = 90,
+        duration = 0.6,
+        cframe = CFrame.fromMatrix(p8, v10.Unit, p9)
+    });
+    SoundHandler.playSound({
+        soundObject = CinematicBoom,
+        parent = p8,
+        props = {
+            Volume = 1.5,
+            RollOffMinDistance = 200,
+            RollOffMaxDistance = 2500
+        }
+    });
+end;
+
+function u1.new(p11) -- Line: 128
+    -- upvalues: u1 (copy), AirdropFlightUtil (copy), Maid (copy), Models (copy), Color3_fromRGB_ret2 (copy), fade (copy), Color3_fromRGB_ret4 (copy), Color3_fromRGB_ret3 (copy), ColorSequence_new_ret (copy), Color3_fromRGB_ret (copy), SoundHandler (copy), AirdropConstants (copy)
+    local v12 = setmetatable({}, u1);
+    v12._drop = p11;
+    v12._impactTime = AirdropFlightUtil.getImpactTime(p11);
+    v12._hasBoomed = false;
+    v12._maid = Maid.new();
+    local v13 = Models[p11.modelName]:Clone();
+
+    for _, descendant in v13:GetDescendants() do
+        if descendant:IsA("BasePart") then
+            descendant.Anchored = true;
+            descendant.CanCollide = false;
+            descendant.CanQuery = false;
+            descendant.CanTouch = false;
+        end;
+    end;
+
+    v12._crate = v13;
+    v12._maid:GiveTask(v13);
+    local PrimaryPart = v13.PrimaryPart;
+    local _, v14 = v13:GetBoundingBox();
+    local math_max_ret = math.max(v14.X, v14.Z);
+    v12._noseOffset = v14.Y / 2;
+    local Part = Instance.new("Part");
+    Part.Name = "AirdropNose";
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.CastShadow = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(0.2, 0.2, 0.2);
+    Part.Parent = v13;
+    v12._nose = Part;
+    local Part2 = Instance.new("Part");
+    Part2.Name = "AirdropPlasmaSheath";
+    Part2.Anchored = true;
+    Part2.CanCollide = false;
+    Part2.CanQuery = false;
+    Part2.CanTouch = false;
+    Part2.CastShadow = false;
+    Part2.Transparency = 1;
+    Part2.Size = Vector3.new(0.2, 0.2, 0.2);
+    Part2.Parent = v13;
+    Part2.Material = Enum.Material.ForceField;
+    Part2.Color = Color3_fromRGB_ret2;
+    Part2.Transparency = 0.95;
+    local SpecialMesh = Instance.new("SpecialMesh");
+    SpecialMesh.MeshType = Enum.MeshType.Sphere;
+    SpecialMesh.Scale = Vector3.new(math_max_ret * 1.3, math_max_ret * 0.7, math_max_ret * 1.3) / Part2.Size;
+    SpecialMesh.Parent = Part2;
+    v12._sheath = Part2;
+    local Attachment = Instance.new("Attachment");
+    Attachment.Parent = Part;
+    local v15 = {
+        Texture = "rbxassetid://9515524899",
+        LockedToPart = true,
+        Rate = 0,
+        LightEmission = 1,
+        Lifetime = NumberRange.new(0.15, 0.25),
+        Speed = NumberRange.new(0),
+        Size = fade(math_max_ret * 1.7, math_max_ret * 1.3),
+        Transparency = fade(0.3, 1),
+        Color = ColorSequence.new(Color3_fromRGB_ret4)
+    };
+    local ParticleEmitter = Instance.new("ParticleEmitter");
+    ParticleEmitter.LightInfluence = 0;
+
+    for i, v in v15 do
+        ParticleEmitter[i] = v;
+    end;
+
+    ParticleEmitter.Parent = Attachment;
+    v12._glowRim = ParticleEmitter;
+    local v16 = {
+        Texture = "rbxassetid://9515524899",
+        LockedToPart = true,
+        Rate = 0,
+        LightEmission = 1,
+        Lifetime = NumberRange.new(0.15, 0.25),
+        Speed = NumberRange.new(0),
+        Size = fade(math_max_ret * 0.9, math_max_ret * 0.7),
+        Transparency = fade(0.1, 1),
+        Color = ColorSequence.new(Color3_fromRGB_ret3)
+    };
+    local ParticleEmitter2 = Instance.new("ParticleEmitter");
+    ParticleEmitter2.LightInfluence = 0;
+
+    for i, v in v16 do
+        ParticleEmitter2[i] = v;
+    end;
+
+    ParticleEmitter2.Parent = Attachment;
+    v12._glowCore = ParticleEmitter2;
+    local v17 = {
+        Texture = "rbxassetid://2286297003",
+        Rate = 0,
+        LightEmission = 1,
+        EmissionDirection = Enum.NormalId.Top,
+        SpreadAngle = Vector2.new(35, 35),
+        Lifetime = NumberRange.new(0.3, 0.6),
+        Speed = NumberRange.new(20, 35),
+        Size = fade(0.4, 0.1),
+        Color = ColorSequence_new_ret
+    };
+    local ParticleEmitter3 = Instance.new("ParticleEmitter");
+    ParticleEmitter3.LightInfluence = 0;
+
+    for i, v in v17 do
+        ParticleEmitter3[i] = v;
+    end;
+
+    ParticleEmitter3.Parent = Attachment;
+    v12._embers = ParticleEmitter3;
+    local v18 = {
+        Texture = "rbxassetid://14908912134",
+        LockedToPart = true,
+        Rate = 0,
+        Orientation = Enum.ParticleOrientation.VelocityPerpendicular,
+        EmissionDirection = Enum.NormalId.Top,
+        Lifetime = NumberRange.new(0.25, 0.35),
+        Speed = NumberRange.new(18, 24),
+        RotSpeed = NumberRange.new(-90, 90),
+        Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, math_max_ret * 0.9), NumberSequenceKeypoint.new(1, math_max_ret * 2.6, math_max_ret * 0.3) }),
+        Transparency = fade(0.45, 1),
+        Color = ColorSequence.new(Color3_fromRGB_ret)
+    };
+    local ParticleEmitter4 = Instance.new("ParticleEmitter");
+    ParticleEmitter4.LightInfluence = 0;
+
+    for i, v in v18 do
+        ParticleEmitter4[i] = v;
+    end;
+
+    ParticleEmitter4.Parent = Attachment;
+    v12._vaporCone = ParticleEmitter4;
+    local Attachment2 = Instance.new("Attachment");
+    Attachment2.Position = Vector3.new(-0.3, v14.Y / 2, 0);
+    Attachment2.Parent = PrimaryPart;
+    local Attachment3 = Instance.new("Attachment");
+    Attachment3.Position = Vector3.new(0.3, v14.Y / 2, 0);
+    Attachment3.Parent = PrimaryPart;
+    local Trail = Instance.new("Trail");
+    Trail.Attachment0 = Attachment2;
+    Trail.Attachment1 = Attachment3;
+    Trail.Lifetime = 1.4;
+    Trail.MinLength = 0.5;
+    Trail.FaceCamera = true;
+    Trail.Color = ColorSequence.new(Color3_fromRGB_ret:Lerp(p11.color, 0.15));
+    Trail.Transparency = fade(0.5, 1);
+    Trail.WidthScale = fade(1, 3);
+    Trail.LightInfluence = 0;
+    Trail.Parent = PrimaryPart;
+    v12._wake = Trail;
+    local Sound = Instance.new("Sound");
+    Sound.Name = "AirdropFalling";
+    Sound.SoundId = "rbxassetid://133858075813564";
+    Sound.Volume = 1.5;
+    Sound.RollOffMinDistance = 60;
+    Sound.RollOffMaxDistance = 700;
+    v12._fallSound = SoundHandler.playSound({
+        playType = "loop",
+        soundObject = Sound,
+        parent = PrimaryPart
+    });
+    local _, v19 = p11.crateCFrame:ToEulerAnglesYXZ();
+    v12._finalYaw = v19;
+    v12._maxSpeed = AirdropFlightUtil.getTangent(p11, 1).Magnitude * AirdropConstants.FLIGHT_EASE_POWER / p11.duration;
+    v12:Update(p11.startTime);
+    v13.Parent = workspace.EffectsJunk;
+
+    return v12;
+end;
+
+function u1._getIntensity(p20: table, p21: number, p22: number) -- Line: 272
+    -- upvalues: AirdropConstants (copy), AirdropFlightUtil (copy)
+    local _drop = p20._drop;
+    local math_clamp_ret = math.clamp((p21 - _drop.startTime) / _drop.duration, 0, 1);
+    local v23 = AirdropConstants.FLIGHT_EASE_POWER * math_clamp_ret ^ (AirdropConstants.FLIGHT_EASE_POWER - 1) / _drop.duration;
+    local v24 = AirdropFlightUtil.getTangent(_drop, p22).Magnitude * v23 / p20._maxSpeed;
+
+    return math.clamp(v24, 0, 1);
+end;
+
+function u1.Update(p25: table, p26: number) -- Line: 281
+    -- upvalues: AirdropFlightUtil (copy), fade (copy), playSonicBoom (copy)
+    local _drop = p25._drop;
+    local CurveAlpha = AirdropFlightUtil.getCurveAlpha(_drop, p26);
+    local Tangent = AirdropFlightUtil.getTangent(_drop, CurveAlpha);
+    local v27 = Tangent.Magnitude <= 0.001 and Vector3.new(-0, -1, -0) or Tangent.Unit;
+    local v28 = -v27;
+    local v29 = v28:Cross(Vector3.new(0, 0, 1));
+
+    if v29.Magnitude < 0.1 then
+        v29 = v28:Cross(Vector3.new(1, 0, 0));
+    end;
+
+    local CFrame_fromMatrix_ret = CFrame.fromMatrix(Vector3.new(0, 0, 0), v29.Unit, v28);
+    local v30 = CFrame_fromMatrix_ret * CFrame.Angles(0, p25._finalYaw + 4.71238898038469 * (p25._impactTime - p26), 0);
+    local math_clamp_ret = math.clamp((CurveAlpha - 0.85) / 0.15000000000000002, 0, 1);
+    local v31 = v30:Lerp(_drop.crateCFrame.Rotation, math_clamp_ret);
+    local Position = AirdropFlightUtil.getPosition(_drop, CurveAlpha);
+    p25._crate:PivotTo(CFrame.new(Position) * v31);
+    local v32 = CFrame.new(Position + v27 * p25._noseOffset) * CFrame_fromMatrix_ret;
+    p25._nose.CFrame = v32;
+    p25._sheath.CFrame = v32;
+    local v33 = p25:_getIntensity(p26, CurveAlpha);
+    local v34 = (p26 - _drop.startTime) / _drop.duration >= 0.35;
+    p25._glowRim.Rate = 30 * v33;
+    p25._glowCore.Rate = 30 * v33;
+    p25._embers.Rate = 25 * v33;
+    p25._sheath.Transparency = 0.95 + -0.49999999999999994 * v33 + (math.random() - 0.5) * 0.06;
+    p25._wake.Transparency = fade(0.9 - 0.4 * v33, 1);
+    p25._fallSound.PlaybackSpeed = 0.9 + CurveAlpha * 0.35;
+    p25._vaporCone.Rate = not v34 and 0 or 45 * v33;
+    p25._vaporCone.Transparency = fade(0.75 - 0.35 * v33 + (math.random() - 0.5) * 0.06 * 2, 1);
+
+    if v34 and not p25._hasBoomed then
+        p25._hasBoomed = true;
+        playSonicBoom(Position, v27);
+    end;
+end;
+
+function u1.Land(p35) -- Line: 329
+    p35._crate:PivotTo(p35._drop.crateCFrame);
+    p35._glowRim.Enabled = false;
+    p35._glowCore.Enabled = false;
+    p35._embers.Enabled = false;
+    p35._vaporCone.Enabled = false;
+    p35._sheath.Transparency = 1;
+    p35._wake.Enabled = false;
+    p35._fallSound:Stop();
+end;
+
+function u1.Destroy(p36) -- Line: 341
+    p36._fallSound:Destroy();
+    p36._maid:Destroy();
+end;
+
+return u1;

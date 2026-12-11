@@ -1,0 +1,41 @@
+--[[
+	NOMBRE: AetherMetadata
+	RUTA:   ReplicatedStorage.Shared.Source.Aether.AetherMetadata
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return { {
+        id = 1066255125,
+        amount = 225,
+        includeRobuxSaved = false,
+        icon = "rbxassetid://10382698760"
+    }, {
+        id = 1066255270,
+        amount = 465,
+        includeRobuxSaved = false,
+        icon = "rbxassetid://10407938953"
+    }, {
+        id = 1066255442,
+        amount = 1410,
+        includeRobuxSaved = false,
+        icon = "rbxassetid://10407938643"
+    }, {
+        id = 1066255639,
+        amount = 3060,
+        includeRobuxSaved = true,
+        icon = "rbxassetid://10407937887"
+    }, {
+        id = 1066255792,
+        amount = 5700,
+        includeRobuxSaved = true,
+        icon = "rbxassetid://10468564179"
+    }, {
+        id = 1066255986,
+        amount = 12600,
+        includeRobuxSaved = true,
+        icon = "rbxassetid://10486250398"
+    } };

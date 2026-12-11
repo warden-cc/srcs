@@ -1,0 +1,263 @@
+--[[
+	NOMBRE: AirdropDropVisualClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropDropVisualClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local CollectionService = game:GetService("CollectionService");
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+local AirdropCountdownClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropCountdownClient);
+local AirdropCraterClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropCraterClient);
+local AirdropDoorPopClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropDoorPopClient);
+local AirdropFlightClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropFlightClient);
+local AirdropFlightUtil = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropFlightUtil);
+local AirdropIndicatorClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropIndicatorClient);
+local AirdropReservedBillboardClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropReservedBillboardClient);
+local AirdropRingClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropRingClient);
+local AirdropVentClient = require(ReplicatedStorage.Client.Source.Airdrop.AirdropVentClient);
+local CameraShakers = require(ReplicatedStorage.Shared.Source.CameraShake.CameraShakers);
+local CraterHandlerClient = require(ReplicatedStorage.Client.Source.Crater.CraterHandlerClient);
+local ExplosionHandler = require(ReplicatedStorage.Shared.Source.Explosion.ExplosionHandler);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local RaycastUtil = require(ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Sounds = ReplicatedStorage.Shared.Assets.Sounds;
+local workspace_CurrentCamera = workspace.CurrentCamera;
+local u2 = AirdropConstants.INDICATOR_RADIUS * 2.75 * 2;
+local u3 = u2 / 2 * 0.75;
+local u4 = u2 * 0.75;
+
+local function findServerCrate(p5: string) -- Line: 72
+    -- upvalues: CollectionService (copy), AirdropConstants (copy)
+    for _, v in CollectionService:GetTagged(AirdropConstants.CRATE_TAG) do
+        if v:GetAttribute(AirdropConstants.DROP_ID_ATTRIBUTE) == p5 then
+            return v;
+        end;
+    end;
+
+    return nil;
+end;
+
+local function raycastGround(p6) -- Line: 82
+    -- upvalues: RaycastUtil (copy)
+    local GenericRaycastParams = RaycastUtil.getGenericRaycastParams({
+        ignoreCharacters = true,
+        respectCanCollide = true,
+        additionalIgnore = { workspace.EffectsJunk }
+    });
+
+    return workspace:Raycast(p6.Position + p6.UpVector * 2, -p6.UpVector * 6, GenericRaycastParams);
+end;
+
+local function playImpact(p7) -- Line: 92
+    -- upvalues: raycastGround (copy), SoundHandler (copy), Sounds (copy), ExplosionHandler (copy), workspace_CurrentCamera (copy), CameraShakers (copy), AirdropRingClient (copy), u3 (copy), u2 (copy), CraterHandlerClient (copy), u4 (copy), RoduxStore (copy)
+    local Position = p7.Position;
+    local v8 = raycastGround(p7);
+    SoundHandler.playSound({
+        soundObject = Sounds.AirdropLand,
+        parent = Position,
+        props = {
+            RollOffMinDistance = 40
+        }
+    });
+    local DistanceFactor = ExplosionHandler.getDistanceFactor((workspace_CurrentCamera.CFrame.Position - Position).Magnitude, 140);
+
+    if DistanceFactor > 0 then
+        CameraShakers.main:ShakeOnce(40 * DistanceFactor, 30, 0, 0.7);
+    end;
+
+    local v9 = p7 + p7.UpVector * AirdropRingClient.getGroundLift(p7, u3);
+    AirdropRingClient.play({
+        startSize = 5,
+        duration = 0.45,
+        zOffset = 2,
+        cframe = v9,
+        endSize = u2
+    });
+
+    if not v8 then
+        return;
+    end;
+
+    local v10;
+
+    if v8.Material == Enum.Material.Grass then
+        v10 = CraterHandlerClient.DIRT_COLOR;
+    else
+        v10 = v8.Instance.Color;
+    end;
+
+    AirdropRingClient.play({
+        startSize = 5,
+        duration = 0.6,
+        texture = "rbxassetid://14908912134",
+        startTransparency = 0.35,
+        zOffset = 2,
+        cframe = v9,
+        endSize = u4,
+        color = v10:Lerp(Color3.new(1, 1, 1), 0.4)
+    });
+    CraterHandlerClient.makeCrater({
+        diameter = 18,
+        useDefaultCamShake = false,
+        shouldIncludeDebris = false,
+        position = Position,
+        normal = p7.UpVector,
+        material = v8.Material,
+        instance = v8.Instance
+    });
+
+    if RoduxStore.store:getState().settingsClient.EnableCraters then
+        CraterHandlerClient.createDebris({
+            amount = 8,
+            minPower = Vector3.new(12, 45, 12),
+            maxPower = Vector3.new(28, 80, 28),
+            maxPositionDeviation = Vector3.new(3, 1, 3),
+            minSizeXYZ = 0.8,
+            maxSizeXYZ = 1.6,
+            directionVer = p7.UpVector,
+            directionHor = p7.RightVector,
+            position = Position + p7.UpVector * 1.5,
+            material = v8.Material,
+            color = v10
+        });
+    end;
+end;
+
+function u1.new(p11) -- Line: 164
+    -- upvalues: u1 (copy), AirdropFlightUtil (copy), Maid (copy), AirdropIndicatorClient (copy), AirdropConstants (copy), RunService (copy)
+    local u12 = setmetatable({}, u1);
+    u12._drop = p11;
+    u12._impactTime = AirdropFlightUtil.getImpactTime(p11);
+    u12._flight = nil;
+    u12._crater = nil;
+    u12._reservedBillboard = nil;
+    u12._isOpened = false;
+    u12._isArmed = false;
+    u12._maid = Maid.new();
+    u12._maid:SetDeferDestroyNewTasksAfterDestroy(true);
+    local ServerTimeNow = workspace:GetServerTimeNow();
+
+    if ServerTimeNow >= u12._impactTime then
+        u12:_land(ServerTimeNow - u12._impactTime <= 1);
+
+        return u12;
+    end;
+
+    u12._indicator = AirdropIndicatorClient.new(p11.groundCFrame, AirdropConstants.INDICATOR_RADIUS);
+    u12._maid.indicator = u12._indicator;
+    u12._maid.flightConn = RunService.Heartbeat:Connect(function() -- Line: 183
+        -- upvalues: u12 (copy)
+        u12:_stepFlight();
+    end);
+    u12:_stepFlight();
+
+    return u12;
+end;
+
+function u1._stepFlight(p13) -- Line: 195
+    -- upvalues: AirdropFlightClient (copy)
+    local ServerTimeNow = workspace:GetServerTimeNow();
+
+    if p13._impactTime > ServerTimeNow then
+        p13._indicator:Update(ServerTimeNow, p13._impactTime);
+
+        if p13._drop.startTime <= ServerTimeNow then
+            if not p13._flight then
+                p13._flight = AirdropFlightClient.new(p13._drop);
+                p13._maid.flight = p13._flight;
+            end;
+
+            p13._flight:Update(ServerTimeNow);
+        end;
+
+        return;
+    end;
+
+    p13._maid.flightConn = nil;
+    p13._indicator:FadeOut();
+    p13:_land(true);
+end;
+
+function u1._land(u14: table, p15: boolean) -- Line: 218
+    -- upvalues: Players (copy), AirdropCraterClient (copy), AirdropReservedBillboardClient (copy), playImpact (copy), findServerCrate (copy)
+    local _drop = u14._drop;
+    u14._crater = AirdropCraterClient.new(_drop.groundCFrame, _drop.ownerUserId == nil and true or _drop.ownerUserId == Players.LocalPlayer.UserId);
+    u14._maid.crater = u14._crater;
+
+    if _drop.ownerUserId then
+        u14._reservedBillboard = AirdropReservedBillboardClient.new(_drop);
+        u14._maid.reservedBillboard = u14._reservedBillboard;
+    end;
+
+    if p15 then
+        playImpact(_drop.groundCFrame);
+    end;
+
+    local _flight = u14._flight;
+
+    if not _flight then
+        return;
+    end;
+
+    _flight:Land();
+    task.spawn(function() -- Line: 241
+        -- upvalues: findServerCrate (ref), _drop (copy), u14 (copy), _flight (copy)
+        local v16 = os.clock() + 2;
+
+        while os.clock() < v16 and not findServerCrate(_drop.id) do
+            task.wait();
+        end;
+
+        if u14._maid.flight == _flight then
+            u14._maid.flight = nil;
+        end;
+    end);
+end;
+
+function u1._open(p17) -- Line: 253
+    -- upvalues: AirdropDoorPopClient (copy), AirdropVentClient (copy)
+    p17._isOpened = true;
+    p17._maid.door = AirdropDoorPopClient.popDoor(p17._drop);
+    p17._maid.vent = AirdropVentClient.new(p17._drop);
+
+    if p17._crater then
+        p17._crater:StopPlume();
+    end;
+end;
+
+function u1._arm(p18: table, p19: number) -- Line: 264
+    -- upvalues: AirdropCountdownClient (copy)
+    p18._isArmed = true;
+    p18._maid.countdown = AirdropCountdownClient.new(p18._drop.crateCFrame, p19);
+end;
+
+function u1.Update(p20, p21) -- Line: 271
+    if p21.isOpened and not p20._isOpened then
+        p20:_open();
+    end;
+
+    if p21.explodeTime and not p20._isArmed then
+        p20:_arm(p21.explodeTime);
+
+        if p20._reservedBillboard then
+            p20._reservedBillboard:SetExplodeTime(p21.explodeTime);
+        end;
+    end;
+end;
+
+function u1.Destroy(p22) -- Line: 285
+    p22._maid:Destroy();
+end;
+
+return u1;

@@ -1,0 +1,134 @@
+--[[
+	NOMBRE: AfterImageKnifeFinisher
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.AfterImageKnife.AfterImageKnifeFinisher
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AnimationTimeline = require(ReplicatedStorage.Shared.Source.Animation.AnimationTimeline);
+local AnimationUtil = require(ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local GroundRocksUtil = require(ReplicatedStorage.Shared.Source.VFX.GroundRocksUtil);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local VfxAttachUtil = require(ReplicatedStorage.Shared.Source.VFX.VfxAttachUtil);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local AfterImageKnife = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife;
+local Finisher = AfterImageKnife.VFX.Finisher;
+local u1 = { {
+        time = 0.317,
+        name = "KnifeAura"
+    }, {
+        time = 1.017,
+        name = "GroundJump"
+    }, {
+        time = 1.15,
+        name = "KnifeCharge"
+    }, {
+        time = 1.667,
+        name = "Rocks"
+    }, {
+        time = 1.683,
+        name = "Explosion"
+    }, {
+        time = 3.15,
+        name = "Slash"
+    } };
+local u2 = InstanceDict.new();
+
+local function emitRelative(p3: userdata, p4: userdata) -- Line: 45
+    -- upvalues: VisualEffectsUtil (copy), Finisher (copy), ForgeVFX (copy), VfxAttachUtil (copy)
+    local v5 = VisualEffectsUtil.createRelativeVfx(p3, Finisher.Root, p4);
+    local v6 = not v5:IsA("Model") and { v5 } or v5:GetChildren();
+    ForgeVFX.emit(table.unpack(v6));
+    task.delay(VfxAttachUtil.getEffectSeconds(v6), v5.Destroy, v5);
+end;
+
+return {
+    vfxType = VFXTypes.Finisher,
+
+    start = function(p7, p8) -- Line: 56, Name: start
+        -- upvalues: u2 (copy), WeaponIds (copy), VfxAttachUtil (copy), Finisher (copy), ForgeVFX (copy), AnimationUtil (copy), AfterImageKnife (copy), AnimationTimeline (copy), u1 (copy), emitRelative (copy), GroundRocksUtil (copy), VisualEffectsUtil (copy)
+        local tool = p8.tool;
+
+        if u2:getValue(tool) then
+            return;
+        end;
+
+        local v9 = u2:addKey(tool, tool);
+        local u10 = tool:GetAttribute("ItemId") ~= WeaponIds.afterImageKnife and {} or VfxAttachUtil.attach(Finisher.Knife, tool.Contents.Handle.WeldParts);
+        v9:GiveTask(function() -- Line: 68
+            -- upvalues: VfxAttachUtil (ref), u10 (ref)
+            VfxAttachUtil.detach(u10);
+        end);
+
+        local function emitKnife(p11: string) -- Line: 72
+            -- upvalues: u10 (ref), ForgeVFX (ref)
+            local v12 = u10[p11];
+
+            if v12 then
+                ForgeVFX.emit(table.unpack(v12));
+            end;
+        end;
+
+        local executor = p8.executor;
+        local v13 = executor:FindFirstChildOfClass("Humanoid");
+
+        if v13 then
+            v13 = AnimationUtil.findAnimationTrack(v13, AfterImageKnife.Animations.Finish);
+        end;
+
+        v9:GiveTask(AnimationTimeline.run(u1, function(p14) -- Line: 83
+            -- upvalues: executor (copy), u10 (ref), ForgeVFX (ref), emitRelative (ref), Finisher (ref), GroundRocksUtil (ref), VisualEffectsUtil (ref)
+            local HumanoidRootPart = executor.HumanoidRootPart;
+
+            if p14 == "KnifeAura" then
+                local v15 = u10["Glow/Particles"];
+
+                if v15 then
+                    ForgeVFX.emit(table.unpack(v15));
+                end;
+            else
+                if p14 == "GroundJump" then
+                    emitRelative(HumanoidRootPart, Finisher.GroundJump);
+
+                    return;
+                end;
+
+                if p14 == "KnifeCharge" then
+                    local v16 = u10["Glow/charge"];
+
+                    if v16 then
+                        ForgeVFX.emit(table.unpack(v16));
+                    end;
+                else
+                    if p14 == "Rocks" then
+                        GroundRocksUtil.raise(VisualEffectsUtil.createRelativeVfx(HumanoidRootPart, Finisher.Root, Finisher.Rocks));
+
+                        return;
+                    end;
+
+                    if p14 == "Explosion" then
+                        emitRelative(HumanoidRootPart, Finisher.Explosion);
+
+                        return;
+                    end;
+
+                    if p14 == "Slash" then
+                        emitRelative(HumanoidRootPart, Finisher.Slash);
+                    end;
+                end;
+            end;
+        end, v13));
+    end,
+
+    destroy = function(p17, p18) -- Line: 101, Name: destroy
+        -- upvalues: u2 (copy)
+        u2:destroyKey(p18.tool);
+    end
+};

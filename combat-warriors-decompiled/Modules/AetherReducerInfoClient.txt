@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: AetherReducerInfoClient
+	RUTA:   ReplicatedStorage.Client.Source.Aether.AetherReducerInfoClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer({
+        openedBuyFrame = false
+    }, {
+        AETHER_CLIENT_OPENED_BUY_FRAME_CHANGE = function(p1, p2) -- Line: 11
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            v3.openedBuyFrame = p2.payload;
+
+            return v3;
+        end
+    }),
+    key = "aetherClient"
+};

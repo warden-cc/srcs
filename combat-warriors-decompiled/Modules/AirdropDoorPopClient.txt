@@ -1,0 +1,66 @@
+--[[
+	NOMBRE: AirdropDoorPopClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropDoorPopClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local TweenService = game:GetService("TweenService");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+require(ReplicatedStorage.Shared.Source.Airdrop.AirdropFlightUtil);
+local Models = ReplicatedStorage.Shared.Assets.Airdrop.Models;
+
+local function findDoor(p2: userdata) -- Line: 36
+    -- upvalues: AirdropConstants (copy)
+    for _, descendant in p2:GetDescendants() do
+        if descendant.Name == AirdropConstants.DOOR_NAME and descendant:IsA("BasePart") then
+            return descendant;
+        end;
+    end;
+
+    return nil;
+end;
+
+function v1.popDoor(p3) -- Line: 48
+    -- upvalues: Models (copy), findDoor (copy), TweenService (copy)
+    local v4 = Models[p3.modelName];
+    local v5 = findDoor(v4);
+
+    if not v5 then
+        return nil;
+    end;
+
+    local crateCFrame = p3.crateCFrame;
+    local u6 = v5:Clone();
+    u6.CFrame = crateCFrame * v4:GetPivot():ToObjectSpace(v5.CFrame);
+    u6.Anchored = false;
+    u6.CanCollide = true;
+    u6.CanQuery = false;
+    u6.CanTouch = false;
+    u6.CollisionGroup = "throwables";
+    u6.Parent = workspace.EffectsJunk;
+    local v7 = crateCFrame:VectorToObjectSpace(u6.Position - crateCFrame.Position) * Vector3.new(1, 0, 1);
+    local v8 = v7.Magnitude <= 0.001 and Vector3.new(0, 0, 0) or crateCFrame:VectorToWorldSpace(v7.Unit);
+    local Random_new_ret = Random.new();
+    u6.AssemblyLinearVelocity = v8 * Random_new_ret:NextNumber(35, 45) + crateCFrame.UpVector * Random_new_ret:NextNumber(20, 30);
+    local v9 = Random_new_ret:NextNumber(-12, 12);
+    local v10 = Random_new_ret:NextNumber(-12, 12) / 2;
+    u6.AssemblyAngularVelocity = Vector3.new(v9, v10, Random_new_ret:NextNumber(-12, 12));
+    task.delay(2.5, function() -- Line: 74
+        -- upvalues: TweenService (ref), u6 (copy)
+        TweenService:Create(u6, TweenInfo.new(0.6), {
+            Transparency = 1
+        }):Play();
+        task.wait(0.6);
+        u6:Destroy();
+    end);
+
+    return u6;
+end;
+
+return v1;

@@ -1,0 +1,101 @@
+--[[
+	NOMBRE: AirBubblesComponent
+	RUTA:   ReplicatedStorage.Client.Source.InGameHud.Components.BottomStatusIndicatorsComponentClient.AirBubblesComponent
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:51
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local Flipper = require(game.ReplicatedStorage.Shared.Vendor.Flipper);
+local RoactFlipper = require(game.ReplicatedStorage.Shared.Vendor.RoactFlipper);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local NumberUtil = require(game.ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local v1 = Roact.Component:extend(script.Name);
+
+function v1.getBubbleTransparency(p2) -- Line: 11
+    local props = p2.props;
+
+    return props.airBubbleAmountToShow / props.airBubbleAmount == 1 and 1 or 0;
+end;
+
+function v1.init(p3) -- Line: 21
+    -- upvalues: Maid (copy), Flipper (copy), RoactFlipper (copy)
+    p3._maid = Maid.new();
+    p3.bubbleTransparencyMotor = Flipper.SingleMotor.new(p3:getBubbleTransparency());
+    p3.bubbleTransparency = RoactFlipper.getBinding(p3.bubbleTransparencyMotor);
+end;
+
+function v1.didUpdate(p4, p5) -- Line: 29
+    -- upvalues: Flipper (copy)
+    local props = p4.props;
+    local v6 = props.airBubbleAmountToShow / props.airBubbleAmount;
+    local v7 = p5.airBubbleAmountToShow / p5.airBubbleAmount;
+
+    if v6 ~= v7 and (v6 == 1 or v6 ~= 1 and v7 == 1) then
+        p4.bubbleTransparencyMotor:setGoal(Flipper.Spring.new(p4:getBubbleTransparency(), {
+            frequency = 2,
+            dampingRatio = 1
+        }));
+    end;
+end;
+
+function v1.willUnmount(p8) -- Line: 50
+    p8._maid:Destroy();
+end;
+
+function v1.render(p9) -- Line: 54
+    -- upvalues: RoduxStore (copy), Roact (copy), UIConstants (copy), NumberUtil (copy)
+    local props = p9.props;
+
+    if RoduxStore.store:getState().health.current > 0 then
+        local airBubbleAmount = props.airBubbleAmount;
+        local airBubbleAmountToShow = props.airBubbleAmountToShow;
+        local math_ceil_ret = math.ceil(airBubbleAmountToShow);
+        local v10 = airBubbleAmountToShow / airBubbleAmount;
+        local v11 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, UIConstants.PADDING_S),
+                VerticalAlignment = Enum.VerticalAlignment.Center,
+                HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                FillDirection = Enum.FillDirection.Horizontal,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            })
+        };
+
+        for i = 1, airBubbleAmount do
+            local u12 = math_ceil_ret < i and 1 or 0;
+
+            if v10 ~= 1 and math_ceil_ret == i then
+                u12 = 1 - (airBubbleAmountToShow - (math.ceil(airBubbleAmountToShow) - 1));
+            end;
+
+            v11[tostring(i)] = Roact.createElement("ImageLabel", {
+                Image = "rbxassetid://6481376884",
+                BackgroundTransparency = 1,
+                Size = UDim2.new(0, 25, 0, 25),
+                ImageColor3 = Color3.fromRGB(128, 222, 234),
+                ImageTransparency = p9.bubbleTransparency:map(function(p13) -- Line: 89
+                    -- upvalues: NumberUtil (ref), u12 (ref)
+                    return NumberUtil.getTransparencyAfterTransparencyModifier(u12, p13);
+                end),
+                LayoutOrder = i
+            });
+            local _ = i;
+        end;
+
+        return Roact.createElement("Frame", {
+            BackgroundTransparency = 1,
+            Size = UDim2.new(0, 0, 0, 0),
+            AutomaticSize = Enum.AutomaticSize.XY,
+            Position = UDim2.new(0.5, 0, 1, 0),
+            AnchorPoint = Vector2.new(0.5, 1)
+        }, v11);
+    end;
+end;
+
+return v1;

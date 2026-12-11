@@ -1,0 +1,61 @@
+--[[
+	NOMBRE: AirdropCountdownClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropCountdownClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local NumberUtil = require(ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local Beep = ReplicatedStorage.Shared.Assets.Utility.C4.Sounds.Beep;
+
+function u1.new(p2, p3: number) -- Line: 32
+    -- upvalues: u1 (copy), Maid (copy), RunService (copy)
+    local u4 = setmetatable({}, u1);
+    u4._beepPosition = p2.Position;
+    u4._explodeTime = p3;
+    u4._nextBeepTime = 0;
+    u4._maid = Maid.new();
+    u4._maid:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 40
+        -- upvalues: u4 (copy)
+        u4:_update();
+    end));
+    u4:_update();
+
+    return u4;
+end;
+
+function u1._update(p5) -- Line: 49
+    -- upvalues: SoundHandler (copy), Beep (copy), NumberUtil (copy), AirdropConstants (copy)
+    local ServerTimeNow = workspace:GetServerTimeNow();
+    local v6 = p5._explodeTime - ServerTimeNow;
+
+    if ServerTimeNow < p5._nextBeepTime or v6 <= 0 then
+        return;
+    end;
+
+    SoundHandler.playSound({
+        soundObject = Beep,
+        parent = p5._beepPosition,
+        props = {
+            Volume = 0.5,
+            RollOffMaxDistance = 150
+        }
+    });
+    p5._nextBeepTime = ServerTimeNow + NumberUtil.mapClamp(v6, 0, AirdropConstants.ARM_DURATION, 0.1, 0.6);
+end;
+
+function u1.Destroy(p7) -- Line: 69
+    p7._maid:Destroy();
+end;
+
+return u1;

@@ -1,0 +1,36 @@
+--[[
+	NOMBRE: AirdropConstants
+	RUTA:   ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    FLIGHT_DURATION = 4.5,
+    FLIGHT_EASE_POWER = 2,
+    FLIGHT_HEIGHT = 640,
+    FLIGHT_SIDE_OFFSET = 520,
+    CRATE_SINK = 1.5,
+    CRATE_TAG = "AirdropCrate",
+    DROP_ID_ATTRIBUTE = "AirdropDropId",
+    EXPLODE_TIME_ATTRIBUTE = "AirdropExplodeTime",
+    DOOR_NAME = "Door",
+    LANDING_RAY_HEIGHT = 150,
+    LANDING_ATTEMPTS = 8,
+    MAX_GROUND_SLOPE = 35,
+    LANDING_CLEARANCE_RADIUS = 3.5,
+    INDICATOR_RADIUS = 11,
+    PUSH_RADIUS = 11,
+    PUSH_PRESSURE = 90,
+    PUSH_RAGDOLL_RADIUS = 4,
+    PUSH_RAGDOLL_DURATION = 1.5,
+    ARM_DURATION = 3,
+    EXPLOSION_MAX_DAMAGE = 75,
+    EXPLOSION_RADIUS = 24,
+    EXPLOSION_PRESSURE = 75,
+    EXPLOSION_RAGDOLL_DAMAGE_THRESHOLD = 65,
+    UNCLAIMED_LIFETIME = 120
+};

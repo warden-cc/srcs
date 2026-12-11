@@ -1,0 +1,178 @@
+--[[
+	NOMBRE: AirdropCraterClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropCraterClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local CollectionService = game:GetService("CollectionService");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local TweenService = game:GetService("TweenService");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+local CraterHandlerClient = require(ReplicatedStorage.Client.Source.Crater.CraterHandlerClient);
+local RaycastUtil = require(ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local Crater = ReplicatedStorage.Shared.Assets.Crater;
+local u2 = { Crater.TemplateDebrisPart, Crater.TemplateDebrisPart2, Crater.TemplateDebrisPart3 };
+local Color3_fromRGB_ret = Color3.fromRGB(200, 35, 35);
+
+local function getRockMaterial(p3) -- Line: 45
+    if p3 == Enum.Material.SmoothPlastic or p3 == Enum.Material.Plastic then
+        return Enum.Material.Sandstone;
+    end;
+
+    return p3;
+end;
+
+local function createRock(p4, p5: vector, p6: vector) -- Line: 53
+    -- upvalues: u2 (copy), CraterHandlerClient (copy)
+    local Random_new_ret = Random.new();
+    local v7 = Random_new_ret:NextNumber(1.4, 2.4);
+    local v8 = u2[Random_new_ret:NextInteger(1, #u2)]:Clone();
+    v8.Anchored = true;
+    v8.CanCollide = false;
+    v8.CanQuery = false;
+    v8.CanTouch = false;
+    local v9 = v7 * Random_new_ret:NextNumber(0.7, 1);
+    v8.Size = Vector3.new(v7, v9, v7);
+    local Material = p4.Material;
+
+    if Material == Enum.Material.SmoothPlastic or Material == Enum.Material.Plastic then
+        Material = Enum.Material.Sandstone;
+    end;
+
+    v8.Material = Material;
+    local v10;
+
+    if p4.Material == Enum.Material.Grass then
+        v10 = CraterHandlerClient.DIRT_COLOR;
+    else
+        v10 = p4.Instance.Color;
+    end;
+
+    v8.Color = v10;
+    local CFrame_lookAt_ret = CFrame.lookAt(p4.Position - p6 * v7 * 0.25, p5, p6);
+    local CFrame_Angles = CFrame.Angles;
+    local v11 = Random_new_ret:NextNumber(30, 60);
+    local math_rad_ret = math.rad(v11);
+    local v12 = Random_new_ret:NextNumber(-25, 25);
+    v8.CFrame = CFrame_lookAt_ret * CFrame_Angles(math_rad_ret, 0, (math.rad(v12)));
+
+    return v8;
+end;
+
+local function createPlume(p13: userdata) -- Line: 74
+    -- upvalues: Color3_fromRGB_ret (copy)
+    local ParticleEmitter = Instance.new("ParticleEmitter");
+    ParticleEmitter.Texture = "rbxassetid://12675067823";
+    ParticleEmitter.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8;
+    ParticleEmitter.FlipbookMode = Enum.ParticleFlipbookMode.OneShot;
+    ParticleEmitter.Rate = 15;
+    ParticleEmitter.Lifetime = NumberRange.new(20, 26);
+    ParticleEmitter.Speed = NumberRange.new(7, 9);
+    ParticleEmitter.SpreadAngle = Vector2.new(5, 5);
+    ParticleEmitter.Drag = 0.06;
+    ParticleEmitter.Rotation = NumberRange.new(0, 360);
+    ParticleEmitter.RotSpeed = NumberRange.new(-20, 20);
+    ParticleEmitter.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(0.4, 4), NumberSequenceKeypoint.new(1, 7) });
+    ParticleEmitter.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.65), NumberSequenceKeypoint.new(0.7, 0.75), NumberSequenceKeypoint.new(1, 1) });
+    ParticleEmitter.Color = ColorSequence.new(Color3_fromRGB_ret);
+    ParticleEmitter.Brightness = 0.5;
+    ParticleEmitter.Parent = p13;
+
+    return ParticleEmitter;
+end;
+
+function u1.new(p14, p15: boolean) -- Line: 104
+    -- upvalues: u1 (copy), Crater (copy), createPlume (copy), RoduxStore (copy), RaycastUtil (copy), CollectionService (copy), AirdropConstants (copy), createRock (copy)
+    local v16 = setmetatable({}, u1);
+    v16._rocks = {};
+    local Folder = Instance.new("Folder");
+    Folder.Name = "AirdropCrater";
+    v16._folder = Folder;
+    local Part = Instance.new("Part");
+    Part.Name = "Scorch";
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(14, 0.05, 14);
+    Part.CFrame = p14 * CFrame.new(0, 0.03, 0);
+    Part.Parent = Folder;
+    local v17 = Crater.CraterVisualsPart.GroundCrackDecal:Clone();
+    v17.Face = Enum.NormalId.Top;
+    v17.Parent = Part;
+    v16._scorch = v17;
+
+    if p15 then
+        local Attachment = Instance.new("Attachment");
+        Attachment.Parent = Part;
+        v16._plume = createPlume(Attachment);
+    end;
+
+    if RoduxStore.store:getState().settingsClient.EnableCraters then
+        local GenericRaycastParams = RaycastUtil.getGenericRaycastParams({
+            ignoreCharacters = true,
+            respectCanCollide = true,
+            additionalIgnore = { workspace.EffectsJunk, table.unpack(CollectionService:GetTagged(AirdropConstants.CRATE_TAG)) }
+        });
+        local Position = p14.Position;
+        local UpVector = p14.UpVector;
+
+        for i = 1, 12 do
+            local v18 = i * 0.5235987755982988 + Random.new():NextNumber(-0.15, 0.15);
+            local v19 = 6 + Random.new():NextNumber(-0.6, 0.6);
+            local Position2 = (p14 * CFrame.new(math.cos(v18) * v19, 3, math.sin(v18) * v19)).Position;
+            local v20 = workspace:Raycast(Position2, -UpVector * 6, GenericRaycastParams);
+            local v21;
+
+            if v20 and (v20.Instance.CanCollide and v20.Instance.Transparency < 0.5) then
+                local v22 = createRock(v20, Position, UpVector);
+                v22.Parent = Folder;
+                table.insert(v16._rocks, v22);
+                v21 = i;
+            else
+                v21 = i;
+            end;
+        end;
+    end;
+
+    Folder.Parent = workspace.EffectsJunk;
+
+    return v16;
+end;
+
+function u1.StopPlume(p23) -- Line: 167
+    if p23._plume then
+        p23._plume.Enabled = false;
+    end;
+end;
+
+function u1.Destroy(p24) -- Line: 173
+    -- upvalues: TweenService (copy)
+    local TweenInfo_new_ret = TweenInfo.new(0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In);
+
+    for _, v in p24._rocks do
+        TweenService:Create(v, TweenInfo_new_ret, {
+            Size = Vector3.new(0, 0, 0)
+        }):Play();
+    end;
+
+    TweenService:Create(p24._scorch, TweenInfo_new_ret, {
+        Transparency = 1
+    }):Play();
+    p24:StopPlume();
+    local _folder = p24._folder;
+    task.delay(26, function() -- Line: 183
+        -- upvalues: _folder (copy)
+        _folder:Destroy();
+    end);
+end;
+
+return u1;

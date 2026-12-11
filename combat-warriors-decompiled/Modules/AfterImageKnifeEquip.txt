@@ -1,0 +1,59 @@
+--[[
+	NOMBRE: AfterImageKnifeEquip
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.AfterImageKnife.AfterImageKnifeEquip
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AnimationTimeline = require(ReplicatedStorage.Shared.Source.Animation.AnimationTimeline);
+local AnimationUtil = require(ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local VfxAttachUtil = require(ReplicatedStorage.Shared.Source.VFX.VfxAttachUtil);
+local AfterImageKnife = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife;
+local Equip = AfterImageKnife.VFX.Equip;
+local u1 = { {
+        time = 0,
+        name = "Glow/Particles"
+    }, {
+        time = 0.417,
+        name = "Glow/spin"
+    } };
+local u2 = InstanceDict.new();
+
+return {
+    start = function(p3, p4) -- Line: 35, Name: start
+        -- upvalues: u2 (copy), VfxAttachUtil (copy), Equip (copy), AnimationUtil (copy), AfterImageKnife (copy), AnimationTimeline (copy), u1 (copy), ForgeVFX (copy)
+        local tool = p4.tool;
+
+        if u2:getValue(tool) then
+            return;
+        end;
+
+        local v5 = u2:addKey(tool, tool);
+        local u6 = VfxAttachUtil.attach(Equip, tool.Contents.Handle.WeldParts);
+        v5:GiveTask(function() -- Line: 44
+            -- upvalues: VfxAttachUtil (ref), u6 (copy)
+            VfxAttachUtil.detach(u6);
+        end);
+        local v7 = p4.executor:FindFirstChildOfClass("Humanoid");
+
+        if v7 then
+            v7 = AnimationUtil.findAnimationTrack(v7, AfterImageKnife.Animations.Equip);
+        end;
+
+        v5:GiveTask(AnimationTimeline.run(u1, function(p8) -- Line: 51
+            -- upvalues: ForgeVFX (ref), u6 (copy)
+            ForgeVFX.emit(table.unpack(u6[p8]));
+        end, v7));
+    end,
+
+    destroy = function(p9, p10) -- Line: 56, Name: destroy
+        -- upvalues: u2 (copy)
+        u2:destroyKey(p10.tool);
+    end
+};

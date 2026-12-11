@@ -1,0 +1,17 @@
+--[[
+	NOMBRE: AetherConstants
+	RUTA:   ReplicatedStorage.Shared.Source.Aether.AetherConstants
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local UIColors = require(ReplicatedStorage.Shared.Source.UI.UIColors);
+
+return {
+    COLOR_THEME = Color3.fromRGB(128, 222, 234),
+    COLOR_THEME_PURCHASABLE = UIColors.green60
+};

@@ -1,0 +1,49 @@
+--[[
+	NOMBRE: AfterImageKnifeClient
+	RUTA:   ReplicatedStorage.Client.Source.Melee.MeleeClientClasses.AfterImageKnifeClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:58
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local CombatKnifeClient = require(ReplicatedStorage.Client.Source.Melee.MeleeClientClasses.CombatKnifeClient);
+local MeleeWeaponClient = require(ReplicatedStorage.Client.Source.Melee.MeleeWeaponClient);
+setmetatable(u1, CombatKnifeClient);
+
+local function bindLifecycle(u2: any, u3: userdata, u4: string) -- Line: 25
+    local u5 = {
+        {
+            tool = u2.tool,
+            executor = u2.character
+        }
+    };
+    u2.maid:GiveTask(u3:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 33
+        -- upvalues: u2 (copy), u4 (copy), u5 (copy), u3 (copy)
+        u2.runEffect(u4, u5, u3.IsPlaying and "start" or "destroy");
+    end));
+end;
+
+function u1.new(p6) -- Line: 39
+    -- upvalues: MeleeWeaponClient (copy), u1 (copy)
+    local v7 = MeleeWeaponClient.new(p6);
+    local v8 = setmetatable(v7, u1);
+    u1.bindVisuals(v8:getVisuals());
+
+    return v8;
+end;
+
+function u1.bindVisuals(p9) -- Line: 47
+    -- upvalues: CombatKnifeClient (copy), bindLifecycle (copy)
+    CombatKnifeClient.bindVisuals(p9);
+    local animations = p9.animations;
+    bindLifecycle(p9, animations.equips.normal, "AfterImageKnifeEquip");
+    bindLifecycle(p9, animations.coreTransition, "AfterImageKnifeCoreTransition");
+    bindLifecycle(p9, animations.coreIdle, "AfterImageKnifeCoreIdle");
+end;
+
+return u1;

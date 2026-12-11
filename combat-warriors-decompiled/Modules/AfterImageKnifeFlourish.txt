@@ -1,0 +1,127 @@
+--[[
+	NOMBRE: AfterImageKnifeFlourish
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.AfterImageKnife.AfterImageKnifeFlourish
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AnimationTimeline = require(ReplicatedStorage.Shared.Source.Animation.AnimationTimeline);
+local AnimationUtil = require(ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local VfxAttachUtil = require(ReplicatedStorage.Shared.Source.VFX.VfxAttachUtil);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local AfterImageKnife = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife;
+local Flourish = AfterImageKnife.VFX.Flourish;
+local u1 = { "Glow/Highlight", "Blade/Highlight", "Grip/Highlight" };
+local u2 = {
+    Aura = { "Glow/Particles" },
+    HeadHit = { "Head/hit" },
+    HeadAura = { "Head/headeffect" },
+    Spin = { "Glow/spin" },
+    BodyAura = { "Torso/Smoke", "Torso/pattern", "Torso/specs", "Torso/star", "Torso/rib" },
+    BodyHit = { "Torso/hit" }
+};
+local u3 = { {
+        time = 0,
+        name = "Aura"
+    }, {
+        time = 0.267,
+        name = "HeadHit"
+    }, {
+        time = 0.283,
+        name = "HeadAura"
+    }, {
+        time = 0.333,
+        name = "Flash"
+    }, {
+        time = 1.017,
+        name = "Spin"
+    }, {
+        time = 1.75,
+        name = "Spin"
+    }, {
+        time = 2.083,
+        name = "BodyAura"
+    }, {
+        time = 2.3,
+        name = "BodyHit"
+    }, {
+        time = 2.3,
+        name = "Flash"
+    } };
+local u4 = InstanceDict.new();
+
+local function getClones(p5: any, p6: table) -- Line: 57
+    local v7 = {};
+
+    for _, v in p6 do
+        for _, v2 in p5[v] or {} do
+            table.insert(v7, v2);
+        end;
+    end;
+
+    return v7;
+end;
+
+return {
+    vfxType = VFXTypes.Flourish,
+
+    start = function(p8, p9) -- Line: 72, Name: start
+        -- upvalues: u4 (copy), VfxAttachUtil (copy), Flourish (copy), WeaponIds (copy), AnimationUtil (copy), AfterImageKnife (copy), AnimationTimeline (copy), u3 (copy), getClones (copy), u1 (copy), u2 (copy), ForgeVFX (copy)
+        local tool = p9.tool;
+
+        if u4:getValue(tool) then
+            return;
+        end;
+
+        local v10 = u4:addKey(tool, tool);
+        local u11 = VfxAttachUtil.attach(Flourish, p9.executor);
+
+        if tool:GetAttribute("ItemId") == WeaponIds.afterImageKnife then
+            VfxAttachUtil.attach(Flourish, tool.Contents.Handle.WeldParts, u11);
+        end;
+
+        local os_clock_ret = os.clock();
+        v10:GiveTask(function() -- Line: 87
+            -- upvalues: os_clock_ret (ref), VfxAttachUtil (ref), u11 (copy)
+            local task_delay = task.delay;
+            local v12 = os_clock_ret - os.clock();
+            task_delay(math.max(v12, 0), VfxAttachUtil.detach, u11);
+        end);
+        local v13 = p9.executor:FindFirstChildOfClass("Humanoid");
+
+        if v13 then
+            v13 = AnimationUtil.findAnimationTrack(v13, AfterImageKnife.Animations.Flourish);
+        end;
+
+        v10:GiveTask(AnimationTimeline.run(u3, function(p14) -- Line: 94
+            -- upvalues: VfxAttachUtil (ref), getClones (ref), u11 (copy), u1 (ref), u2 (ref), ForgeVFX (ref), os_clock_ret (ref)
+            if p14 == "Flash" then
+                VfxAttachUtil.flash(getClones(u11, u1), 0.5);
+
+                return;
+            end;
+
+            local v15 = getClones(u11, u2[p14]);
+
+            if #v15 == 0 then
+                return;
+            end;
+
+            ForgeVFX.emit(table.unpack(v15));
+            local v16 = os.clock() + VfxAttachUtil.getEffectSeconds(v15);
+            os_clock_ret = math.max(os_clock_ret, v16);
+        end, v13));
+    end,
+
+    destroy = function(p17, p18) -- Line: 110, Name: destroy
+        -- upvalues: u4 (copy)
+        u4:destroyKey(p18.tool);
+    end
+};

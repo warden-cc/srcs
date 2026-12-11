@@ -1,0 +1,89 @@
+--[[
+	NOMBRE: AfterImageKnife
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.AfterImageKnife
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local ServerStorage = game:GetService("ServerStorage");
+local CombatKnife = require(ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.CombatKnife);
+local GloryKillsIds = require(ReplicatedStorage.Shared.Source.GloryKill.GloryKillsIds);
+local Animations = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife.Animations;
+local Sounds = ReplicatedStorage.Shared.Assets.Melee.AfterImageKnife.Sounds;
+local Weapons = ReplicatedStorage.Shared.Assets.Items.Weapons;
+
+return function() -- Line: 30
+    -- upvalues: CombatKnife (copy), Weapons (copy), ReplicatedStorage (copy), Animations (copy), Sounds (copy), RunService (copy), ServerStorage (copy), GloryKillsIds (copy)
+    local v1 = CombatKnife();
+    v1.displayName = "Afterimage Knife";
+    v1.tool = Weapons.AfterImageKnife;
+    v1.rarity = "exotic";
+    v1.clientClassModulePath = ReplicatedStorage.Client.Source.Melee.MeleeClientClasses.AfterImageKnifeClient;
+    v1.offsale = true;
+    v1.equipMetadata.animation = Animations.Equip;
+    v1.equipMetadata.sound = Sounds.Equip;
+    v1.idleMetadata.coreAnimation = Animations.CoreIdle;
+    v1.idleMetadata.coreTransitionAnimation = Animations.CoreTransition;
+    v1.idleMetadata.coreTransitionSound = Sounds.CoreTransition;
+    v1.idleMetadata.continueCoreTransitionSoundAfterAnimationEnds = true;
+    v1.idleMetadata.startCoreAnimationAfterTransition = true;
+    v1.idleMetadata.coreAnimationEnableDelayAddition = 2.5;
+    v1.flourishMetadata.animation = Animations.Flourish;
+    v1.flourishMetadata.vfxName = "AfterImageKnifeFlourish";
+    v1.flourishMetadata.sound = Sounds.Flourish;
+    v1.flourishMetadata.continueSoundAfterAnimationEnds = true;
+    v1.finishMetadata.animation = Animations.Finish;
+    v1.finishMetadata.animationSpeed = 1.2;
+
+    function v1.finishMetadata.getStartSoundInfo(p2) -- Line: 58
+        -- upvalues: Sounds (ref)
+        return {
+            soundsToPlay = {
+                {
+                    stopIfCanceledBeforeAnimation = true,
+                    speed = 1.2,
+                    soundObject = Sounds.Finisher,
+                    parent = p2.Contents.Handle
+                }
+            }
+        };
+    end;
+
+    function v1.finishMetadata.getCraterInfos() -- Line: 73
+        return {};
+    end;
+
+    local finishMetadata = v1.finishMetadata;
+    local v3 = RunService:IsServer() and ServerStorage.Server.Source.Melee.MeleeFinishServerCallbackConfigs.AfterImageKnifeFinisherServerCallbackConfigs;
+    finishMetadata.finishServerCallbackConfigsModulePath = v3;
+
+    function v1.finishMetadata.finishClientClassCreatedCallback(u4) -- Line: 80
+        -- upvalues: Animations (ref), ReplicatedStorage (ref)
+        if u4:getFirstConfigValue({ "finishMetadata", "animation" }) ~= Animations.Finish then
+            return;
+        end;
+
+        local VFXClient = require(ReplicatedStorage.Client.Source.VFX.VFXClient);
+        local finish = u4.animations.finish;
+        local u5 = {
+            tool = u4.model,
+            executor = u4._character
+        };
+        u4._maid:GiveTask(finish:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 95
+            -- upvalues: finish (copy), u4 (copy), VFXClient (copy), u5 (copy)
+            local v6 = finish.IsPlaying and "start" or "destroy";
+            local v7 = u4:getFinishRemotePromise():timeout(1):expect();
+            VFXClient.runEffect("AfterImageKnifeFinisher", { u5 }, v6);
+            v7:FireServer(v6, { u5 });
+        end));
+    end;
+
+    v1.gkConfig.gkId = GloryKillsIds.afterImageKnife;
+
+    return v1;
+end;

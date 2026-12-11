@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: AirConstants
+	RUTA:   ReplicatedStorage.Shared.Source.Air.AirConstants
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    HEALTH_TO_ADD_PER_SECOND_WITH_NO_AIR = -20,
+    NO_AIR_HEALTH_CHANGE_INTERVAL_IN_SECONDS = 0.2,
+    DROWNING_TAG = "Drowning",
+    AIR_TO_ADD_PER_SECOND_WHILE_SWIMMING = -15,
+    AIR_GAIN_DELAY = 0.125,
+    AIR_GAIN_PER_SECOND = 10
+};

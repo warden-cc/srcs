@@ -1,0 +1,47 @@
+--[[
+	NOMBRE: AirdropFlightUtil
+	RUTA:   ReplicatedStorage.Shared.Source.Airdrop.AirdropFlightUtil
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+
+function v1.getImpactTime(p2: table) -- Line: 44
+    return p2.startTime + p2.duration;
+end;
+
+function v1.getCurveAlpha(p3: table, p4: number) -- Line: 48
+    -- upvalues: AirdropConstants (copy)
+    return math.clamp((p4 - p3.startTime) / p3.duration, 0, 1) ^ AirdropConstants.FLIGHT_EASE_POWER;
+end;
+
+function v1.getPosition(p5: table, p6: number) -- Line: 54
+    local v7 = 1 - p6;
+
+    return v7 ^ 3 * p5.p0 + v7 ^ 2 * 3 * p6 * p5.p1 + v7 * 3 * p6 ^ 2 * p5.p2 + p6 ^ 3 * p5.crateCFrame.Position;
+end;
+
+function v1.getTangent(p8: table, p9: number) -- Line: 60
+    local v10 = 1 - p9;
+
+    return v10 ^ 2 * 3 * (p8.p1 - p8.p0) + v10 * 6 * p9 * (p8.p2 - p8.p1) + p9 ^ 2 * 3 * (p8.crateCFrame.Position - p8.p2);
+end;
+
+function v1.createCurve(p11: vector, p12: number) -- Line: 68
+    -- upvalues: AirdropConstants (copy)
+    local math_cos_ret = math.cos(p12);
+    local math_sin_ret = math.sin(p12);
+    local Vector3_new_ret = Vector3.new(math_cos_ret, 0, math_sin_ret);
+    local FLIGHT_HEIGHT = AirdropConstants.FLIGHT_HEIGHT;
+    local FLIGHT_SIDE_OFFSET = AirdropConstants.FLIGHT_SIDE_OFFSET;
+
+    return p11 + Vector3.new(0, 1, 0) * FLIGHT_HEIGHT + Vector3_new_ret * FLIGHT_SIDE_OFFSET, p11 + Vector3.new(0, 1, 0) * FLIGHT_HEIGHT * 0.9 + Vector3_new_ret * FLIGHT_SIDE_OFFSET * 0.4, p11 + Vector3.new(0, 1, 0) * FLIGHT_HEIGHT * 0.35;
+end;
+
+return v1;

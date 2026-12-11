@@ -1,0 +1,25 @@
+--[[
+	NOMBRE: AetherReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Aether.AetherReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local DefaultData = require(game.ReplicatedStorage.Shared.Source.Data.DefaultData);
+
+return {
+    reducer = Rodux.createReducer(DefaultData.Aether, {
+        AETHER_ADD = function(p1, p2) -- Line: 7
+            return p1 + p2.payload;
+        end,
+
+        AETHER_CHANGE = function(p3, p4) -- Line: 12
+            return p4.payload;
+        end
+    }),
+    key = "Aether"
+};
