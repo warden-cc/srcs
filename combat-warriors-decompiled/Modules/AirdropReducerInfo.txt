@@ -1,0 +1,28 @@
+--[[
+	NOMBRE: AirdropReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Airdrop.AirdropReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local v1 = {};
+local v5 = Rodux.createReducer({
+    enabled = true
+}, {
+    AIRDROP_ENABLED_CHANGE = function(p2, p3) -- Line: 11
+        -- upvalues: TableUtil (copy)
+        local v4 = TableUtil.shallowCopyTable(p2);
+        v4.enabled = p3.payload;
+
+        return v4;
+    end
+});
+v1.key = "airdrop";
+v1.reducer = v5;
+
+return v1;

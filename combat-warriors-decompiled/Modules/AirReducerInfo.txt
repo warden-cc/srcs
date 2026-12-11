@@ -1,0 +1,36 @@
+--[[
+	NOMBRE: AirReducerInfo
+	RUTA:   ReplicatedStorage.Shared.Source.Air.AirReducerInfo
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Rodux = require(game.ReplicatedStorage.Shared.Vendor.Rodux);
+local TableUtil = require(game.ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+
+return {
+    reducer = Rodux.createReducer({
+        hasAir = true,
+        beingDrownedBy = nil
+    }, {
+        AIR_HAS_AIR_CHANGE = function(p1, p2) -- Line: 11
+            -- upvalues: TableUtil (copy)
+            local v3 = TableUtil.shallowCopyTable(p1);
+            v3.hasAir = p2.payload;
+
+            return v3;
+        end,
+
+        AIR_BEING_DROWNED_BY_CHANGE = function(p4, p5) -- Line: 18
+            -- upvalues: TableUtil (copy)
+            local v6 = TableUtil.shallowCopyTable(p4);
+            v6.beingDrownedBy = p5.payload;
+
+            return v6;
+        end
+    }),
+    key = "air"
+};

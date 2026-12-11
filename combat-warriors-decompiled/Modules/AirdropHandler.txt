@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: AirdropHandler
+	RUTA:   ReplicatedStorage.Shared.Source.Airdrop.AirdropHandler
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local EnvironmentHandler = require(game.ReplicatedStorage.Shared.Source.Environment.EnvironmentHandler);
+local AirdropTypeConfigs = require(game.ReplicatedStorage.Shared.Source.Airdrop.AirdropTypeConfigs);
+
+return {
+    _startModule = function() -- Line: 6, Name: _startModule
+        -- upvalues: EnvironmentHandler (copy), AirdropTypeConfigs (copy)
+        EnvironmentHandler.setupConfigEnvVariables({
+            envVariableName = "airdropTypes",
+            configs = AirdropTypeConfigs
+        });
+    end
+};

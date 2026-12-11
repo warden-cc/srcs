@@ -1,0 +1,264 @@
+--[[
+	NOMBRE: AlertQueueClient
+	RUTA:   ReplicatedStorage.Client.Source.UI.AlertQueueClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:07
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Signal = require(ReplicatedStorage.Packages.Signal);
+local MainMenuModalState = require(ReplicatedStorage.Client.Source.UI.MainMenuUIController.MainMenuModalState);
+local UIStateHandler = require(ReplicatedStorage.Client.Source.UI.Utils.UIStateHandler);
+local Logger = require(ReplicatedStorage.Shared.Source.Log.Logger);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local ServerTypesConfigs = require(ReplicatedStorage.Shared.Source.Server_.ServerTypesConfigs);
+local LocalPlayer = Players.LocalPlayer;
+local StateGroup = UIStateHandler:GetStateGroup("Main");
+local StateGroup2 = UIStateHandler:GetStateGroup("MainMenu");
+local u2 = { "mainMenuClient", "server" };
+local u3 = Logger.new(script.Name);
+local u4 = nil;
+local u5 = {};
+local u6 = nil;
+local u7 = {};
+local u8 = 0;
+local u9 = false;
+local u10 = false;
+local u11 = false;
+u1.Priorities = {
+    JoinFriends = 50,
+    Alert = 40,
+    DailyStreak = 30,
+    PublicTestInvite = 20,
+    ExperienceEvent = 10
+};
+u1.ChangedSignal = Signal.new();
+
+local function getIsLoading() -- Line: 85
+    -- upvalues: u4 (ref)
+    return u4:FindFirstChild("LoadingScreen") ~= nil;
+end;
+
+local function getIsMenuUp() -- Line: 90
+    -- upvalues: RoduxStore (copy), StateGroup2 (copy), StateGroup (copy), MainMenuModalState (copy), ServerTypesConfigs (copy)
+    local State = RoduxStore.store:getState();
+    local mainMenuClient = State.mainMenuClient;
+    local v12 = mainMenuClient.isIn and (mainMenuClient.render and not mainMenuClient.isTemp);
+
+    if v12 then
+        if #mainMenuClient.framesOpen == 0 and (StateGroup2:GetActive() ~= nil and StateGroup:GetActive() == nil) then
+            v12 = not MainMenuModalState.getIsAnyOpen() and not ServerTypesConfigs[State.server.type].isMainMenuDisabled;
+        else
+            v12 = false;
+        end;
+    end;
+
+    return v12;
+end;
+
+local function getIsReady(p13: table, p14: boolean) -- Line: 104
+    return p14 or not p13.entry.isMenuOnly;
+end;
+
+local function getReady() -- Line: 109
+    -- upvalues: getIsMenuUp (copy), u5 (copy)
+    local v15 = getIsMenuUp();
+    local v16 = {};
+
+    for _, v in u5 do
+        if v15 or not v.entry.isMenuOnly then
+            table.insert(v16, v);
+        end;
+    end;
+
+    table.sort(v16, function(p17, p18) -- Line: 118
+        if p17.priority == p18.priority then
+            return p17.order < p18.order;
+        end;
+
+        return p17.priority > p18.priority;
+    end);
+
+    return v16;
+end;
+
+local function remove(p19: table) -- Line: 129
+    -- upvalues: u5 (copy)
+    local table_find_ret = table.find(u5, p19);
+
+    if table_find_ret then
+        table.remove(u5, table_find_ret);
+    end;
+end;
+
+local u20 = nil;
+
+local function open(u21: table) -- Line: 138
+    -- upvalues: u6 (ref), u7 (copy), u20 (ref), u3 (copy)
+    u6 = u21;
+    table.insert(u7, u21);
+
+    local function finish() -- Line: 142
+        -- upvalues: u6 (ref), u21 (copy), u20 (ref)
+        if u6 ~= u21 then
+            return;
+        end;
+
+        u6 = nil;
+        u20();
+    end;
+
+    task.spawn(function() -- Line: 152
+        -- upvalues: u21 (copy), finish (copy), u3 (ref), u6 (ref), u20 (ref)
+        local v22, v23 = xpcall(u21.entry.open, debug.traceback, finish);
+
+        if not v22 then
+            u3:Warn((`An alert queue entry failed to open: {v23}`));
+
+            if u6 ~= u21 then
+                return;
+            end;
+
+            u6 = nil;
+            u20();
+        end;
+    end);
+end;
+
+local function pump() -- Line: 161
+    -- upvalues: u11 (ref), u6 (ref), u9 (ref), u4 (ref), getReady (copy), u5 (copy), open (copy), u7 (copy), u1 (copy)
+    u11 = false;
+
+    if not u6 and u9 and u4:FindFirstChild("LoadingScreen") == nil then
+        for _, v in getReady() do
+            local table_find_ret = table.find(u5, v);
+
+            if table_find_ret then
+                table.remove(u5, table_find_ret);
+            end;
+
+            local canOpen = v.entry.canOpen;
+
+            if canOpen == nil or canOpen() then
+                open(v);
+                break;
+            end;
+        end;
+    end;
+
+    if not u6 and #getReady() == 0 then
+        table.clear(u7);
+    end;
+
+    u1.ChangedSignal:Fire();
+end;
+
+u20 = function() -- Line: 185, Name: queuePump
+    -- upvalues: u11 (ref), pump (copy)
+    if u11 then
+        return;
+    end;
+
+    u11 = true;
+    task.defer(pump);
+end;
+
+local function settle() -- Line: 194
+    -- upvalues: u9 (ref), u10 (ref), u4 (ref), u20 (ref)
+    if u9 or u10 or u4:FindFirstChild("LoadingScreen") ~= nil then
+        return;
+    end;
+
+    u10 = true;
+    task.delay(2, function() -- Line: 200
+        -- upvalues: u9 (ref), u20 (ref)
+        u9 = true;
+        u20();
+    end);
+end;
+
+function u1.push(p24: table) -- Line: 208
+    -- upvalues: u8 (ref), u5 (copy), u20 (ref)
+    local u25 = {
+        entry = p24,
+        priority = p24.priority or 0,
+        order = u8
+    };
+    u8 = u8 + 1;
+    table.insert(u5, u25);
+    u20();
+
+    return function() -- Line: 219
+        -- upvalues: u5 (ref), u25 (copy), u20 (ref)
+        if table.find(u5, u25) then
+            local table_find_ret = table.find(u5, u25);
+
+            if table_find_ret then
+                table.remove(u5, table_find_ret);
+            end;
+
+            u20();
+        end;
+    end;
+end;
+
+function u1.getDots() -- Line: 228
+    -- upvalues: u7 (copy), u6 (ref), getReady (copy)
+    local v26 = {};
+
+    for _, v in u7 do
+        table.insert(v26, v == u6 and "current" or "done");
+    end;
+
+    if u6 then
+        for _ in getReady() do
+            table.insert(v26, "next");
+        end;
+    end;
+
+    return v26;
+end;
+
+function u1.Start(p27) -- Line: 244
+    -- upvalues: u4 (ref), LocalPlayer (copy), RoduxStore (copy), u2 (copy), u20 (ref), StateGroup2 (copy), StateGroup (copy), MainMenuModalState (copy), u9 (ref), u10 (ref)
+    u4 = LocalPlayer:WaitForChild("PlayerGui");
+    RoduxStore.store:listenToKeys(u2, nil, u20);
+    StateGroup2:OnUIStateChanged(u20);
+    StateGroup:OnUIStateChanged(u20);
+    MainMenuModalState.ChangedSignal:Connect(u20);
+    u4.ChildRemoved:Connect(function(p28) -- Line: 252
+        -- upvalues: u9 (ref), u10 (ref), u4 (ref), u20 (ref)
+        if p28.Name == "LoadingScreen" then
+            if not (u9 or u10) and u4:FindFirstChild("LoadingScreen") == nil then
+                u10 = true;
+                task.delay(2, function() -- Line: 200
+                    -- upvalues: u9 (ref), u20 (ref)
+                    u9 = true;
+                    u20();
+                end);
+            end;
+
+            u20();
+        end;
+    end);
+
+    if not (u9 or u10) then
+        if u4:FindFirstChild("LoadingScreen") ~= nil then
+            return;
+        end;
+
+        u10 = true;
+        task.delay(2, function() -- Line: 200
+            -- upvalues: u9 (ref), u20 (ref)
+            u9 = true;
+            u20();
+        end);
+    end;
+end;
+
+return u1;

@@ -1,0 +1,28 @@
+--[[
+	NOMBRE: airdrops
+	RUTA:   ReplicatedStorage.Shared.Source.Commands.CommandsMetadata.Metadata.airdrops
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:49
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local CommandRoles = require(game.ReplicatedStorage.Shared.Source.Commands.CommandRoles);
+
+return function() -- Line: 3
+    -- upvalues: CommandRoles (copy)
+    return {
+        callbackId = "airdrops",
+        desc = "",
+        order = nil,
+        args = { {
+                type = "on_off",
+                displayName = "on/off",
+                desc = ""
+            } },
+        aliases = {},
+        allowedRoles = { CommandRoles.PS_OWNER, CommandRoles.ADMIN },
+        executeGuards = {}
+    };
+end;

@@ -1,0 +1,346 @@
+--[[
+	NOMBRE: AlertsUIPane
+	RUTA:   ReplicatedStorage.Client.Source.UI.AlertsUIController.AlertsUIPane
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:07
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local GuiService = game:GetService("GuiService");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local Cleaner = require(ReplicatedStorage.Packages.Cleaner);
+local Signal = require(ReplicatedStorage.Packages.Signal);
+local Spring = require(ReplicatedStorage.Packages.Spring);
+local UISpringSet = require(ReplicatedStorage.Packages.UISpringSet);
+local CompactLayout = require(ReplicatedStorage.Client.Source.UI.Utils.CompactLayout);
+local ModalSpring = require(ReplicatedStorage.Client.Source.UI.Utils.ModalSpring);
+local UIColors = require(ReplicatedStorage.Shared.Source.UI.UIColors);
+local Vector2_new_ret = Vector2.new(1920, 1080);
+local Color3_fromRGB_ret = Color3.fromRGB(226, 186, 92);
+local u2 = {
+    done = UIColors.gray60,
+    current = Color3_fromRGB_ret,
+    next = UIColors.gray70
+};
+
+local function setScale(p3: userdata, p4: number) -- Line: 76
+    if math.abs(p3.Scale - p4) > 0.001 then
+        p3.Scale = p4;
+    end;
+end;
+
+local function paintDot(p5: table, p6: number) -- Line: 82
+    -- upvalues: u2 (copy), Color3_fromRGB_ret (copy)
+    local v7;
+
+    if p5.state == "done" then
+        v7 = u2.done;
+    else
+        v7 = u2.next;
+    end;
+
+    p5.frame.BackgroundColor3 = v7:Lerp(Color3_fromRGB_ret, p6);
+    p5.frame.Size = UDim2.fromOffset(p6 * 18 + 12, 12);
+end;
+
+function u1.new(p8: userdata) -- Line: 90
+    -- upvalues: u1 (copy), Cleaner (copy), Signal (copy), CompactLayout (copy), UISpringSet (copy), ModalSpring (copy)
+    local u9 = setmetatable({}, u1);
+    u9._cleaner = Cleaner.new();
+    local Root = p8.Root;
+    local Alert = Root.Alert;
+    local Dialog = Alert.Dialog;
+    local Content = Dialog.Content;
+    u9._container = p8;
+    u9._root = Root;
+    u9._dialog = Dialog;
+    u9._content = Content;
+    u9._dotTemplate = Root.Templates.Dot;
+    u9._dots = {};
+    u9._pendingSelect = nil;
+    u9._turnView = nil;
+    u9._turnConnection = nil;
+    u9.ConfirmRequestedSignal = Signal.new();
+    u9.DismissRequestedSignal = Signal.new();
+    u9._cleaner:Add(Content.Actions.Confirm.Activated:Connect(function() -- Line: 112
+        -- upvalues: u9 (copy)
+        u9.ConfirmRequestedSignal:Fire();
+    end));
+    u9._cleaner:Add(Content.Actions.Dismiss.Activated:Connect(function() -- Line: 115
+        -- upvalues: u9 (copy)
+        u9.DismissRequestedSignal:Fire();
+    end));
+    local ImageButton = Instance.new("ImageButton");
+    ImageButton.Name = "ModalMarker";
+    ImageButton.Modal = true;
+    ImageButton.Active = false;
+    ImageButton.BackgroundTransparency = 1;
+    ImageButton.Image = "";
+    ImageButton.Size = UDim2.fromScale(0, 0);
+    ImageButton.Visible = false;
+    ImageButton.Parent = Root;
+    u9._modalMarker = ImageButton;
+    local UIScale = Instance.new("UIScale");
+    UIScale.Name = "FitScale";
+    UIScale.Parent = Dialog;
+    u9._fitScale = UIScale;
+    u9._compactLayout = CompactLayout.new(p8);
+    u9._cleaner:Add(u9._compactLayout);
+    local v10 = UISpringSet.new({
+        {
+            UI = Content,
+            Direction = Vector2.zero
+        }
+    });
+    v10:SetSpringProps(22, 1);
+    v10:Show(true);
+    u9._contentSpring = v10;
+    u9._cleaner:Add(v10);
+    u9._modalSpring = ModalSpring.new(Alert);
+    u9._cleaner:Add(u9._modalSpring);
+    u9._cleaner:Add(p8:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() -- Line: 150
+        -- upvalues: u9 (copy)
+        u9:_updateScale();
+    end));
+    u9._cleaner:Add(Dialog:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() -- Line: 153
+        -- upvalues: u9 (copy)
+        u9:_fitDialog();
+    end));
+    u9._cleaner:Add(function() -- Line: 156
+        -- upvalues: u9 (copy)
+        u9:_cancelSelect();
+        u9:_cancelTurn();
+        u9:SetDots({});
+    end);
+    u9:_updateScale();
+    u9._cleaner:Digest(u9);
+
+    return u9;
+end;
+
+function u1.Render(p11: table, p12: table) -- Line: 170
+    if p11._turnConnection then
+        p11._turnView = p12;
+
+        return;
+    end;
+
+    local _content = p11._content;
+    _content.Art.Image = p12.art or "";
+    _content.Art.Visible = p12.art ~= nil;
+    _content.Icon.Image = p12.icon or "";
+    _content.Icon.Visible = p12.icon ~= nil;
+    _content.Title.Text = p12.title;
+    _content.Message.RichText = p12.isMessageRichText;
+    _content.Message.Text = p12.message;
+    _content.Actions.Confirm.Label.Text = p12.confirmText;
+    _content.Actions.Dismiss.Label.Text = p12.dismissText or "";
+    _content.Actions.Dismiss.Visible = p12.dismissText ~= nil;
+end;
+
+function u1.SetOpen(p13: table, p14: boolean) -- Line: 189
+    -- upvalues: GuiService (copy)
+    if p14 == p13._modalSpring:IsOpen() then
+        return;
+    end;
+
+    if not p14 then
+        p13:_cancelSelect();
+        local SelectedObject = GuiService.SelectedObject;
+
+        if SelectedObject and SelectedObject:IsDescendantOf(p13._dialog) then
+            GuiService.SelectedObject = nil;
+        end;
+    end;
+
+    p13._modalMarker.Visible = p14;
+    p13._modalSpring:SetOpen(p14);
+end;
+
+function u1.Turn(u15) -- Line: 207
+    -- upvalues: RunService (copy)
+    u15:_cancelTurn();
+    local _content = u15._content;
+    local _contentSpring = u15._contentSpring;
+    local SpringObject = _contentSpring:GetSpringObject(_content);
+    _contentSpring:SetTarget(_content, 0.94);
+    u15._turnConnection = RunService.Heartbeat:Connect(function() -- Line: 214
+        -- upvalues: SpringObject (copy), u15 (copy), _contentSpring (copy), _content (copy)
+        if SpringObject.Position < 0.85 then
+            return;
+        end;
+
+        local _turnView = u15._turnView;
+        u15:_cancelTurn();
+
+        if _turnView then
+            u15:Render(_turnView);
+        end;
+
+        _contentSpring:SetTarget(_content, 0);
+    end);
+end;
+
+function u1._cancelTurn(p16) -- Line: 228
+    if p16._turnConnection then
+        p16._turnConnection:Disconnect();
+        p16._turnConnection = nil;
+    end;
+
+    p16._turnView = nil;
+end;
+
+function u1.IsOpen(p17) -- Line: 236
+    return p17._modalSpring:IsOpen();
+end;
+
+function u1.SelectConfirm(u18) -- Line: 242
+    -- upvalues: GuiService (copy)
+    u18:_cancelSelect();
+    local _dialog = u18._dialog;
+    local Confirm = u18._content.Actions.Confirm;
+
+    if _dialog.Visible then
+        GuiService.SelectedObject = Confirm;
+
+        return;
+    end;
+
+    u18._pendingSelect = _dialog:GetPropertyChangedSignal("Visible"):Once(function() -- Line: 251
+        -- upvalues: u18 (copy), GuiService (ref), Confirm (copy)
+        u18._pendingSelect = nil;
+        GuiService.SelectedObject = Confirm;
+    end);
+end;
+
+function u1._cancelSelect(p19) -- Line: 257
+    if p19._pendingSelect then
+        p19._pendingSelect:Disconnect();
+        p19._pendingSelect = nil;
+    end;
+end;
+
+function u1.SetDots(p20: table, p21: table) -- Line: 265
+    -- upvalues: Spring (copy), u2 (copy), Color3_fromRGB_ret (copy)
+    local _dots = p20._dots;
+
+    while #_dots > #p21 do
+        local table_remove_ret = table.remove(_dots);
+        table_remove_ret.spring:Destroy();
+        table_remove_ret.frame:Destroy();
+    end;
+
+    for i, v in p21 do
+        local u22 = _dots[i];
+
+        if not u22 then
+            local v23 = p20._dotTemplate:Clone();
+            v23.LayoutOrder = i;
+            v23.Visible = true;
+            local v24 = Spring.new(0);
+            v24.Speed = 18;
+            v24.Damper = 1;
+            u22 = {
+                frame = v23,
+                spring = v24,
+                state = v
+            };
+            v24:Bind("Dot", function(p25: number) -- Line: 286
+                -- upvalues: u22 (ref), u2 (ref), Color3_fromRGB_ret (ref)
+                local v26 = u22;
+                local v27;
+
+                if v26.state == "done" then
+                    v27 = u2.done;
+                else
+                    v27 = u2.next;
+                end;
+
+                v26.frame.BackgroundColor3 = v27:Lerp(Color3_fromRGB_ret, p25);
+                v26.frame.Size = UDim2.fromOffset(p25 * 18 + 12, 12);
+            end);
+            local v28 = u22;
+            local v29;
+
+            if v28.state == "done" then
+                v29 = u2.done;
+            else
+                v29 = u2.next;
+            end;
+
+            v28.frame.BackgroundColor3 = v29:Lerp(Color3_fromRGB_ret, 0);
+            v28.frame.Size = UDim2.fromOffset(12, 12);
+            v23.Parent = p20._dialog.Dots;
+            _dots[i] = u22;
+        end;
+
+        u22.state = v;
+        u22.spring.Target = v == "current" and 1 or 0;
+        local Position = u22.spring.Position;
+        local v30;
+
+        if u22.state == "done" then
+            v30 = u2.done;
+        else
+            v30 = u2.next;
+        end;
+
+        u22.frame.BackgroundColor3 = v30:Lerp(Color3_fromRGB_ret, Position);
+        u22.frame.Size = UDim2.fromOffset(Position * 18 + 12, 12);
+    end;
+
+    p20._dialog.Dots.Visible = #p21 > 1;
+end;
+
+function u1._updateScale(p31) -- Line: 302
+    -- upvalues: GuiService (copy), Vector2_new_ret (copy)
+    local _root = p31._root;
+    local AbsoluteSize = p31._container.AbsoluteSize;
+
+    if AbsoluteSize.X <= 0 or AbsoluteSize.Y <= 0 then
+        return;
+    end;
+
+    local Y = GuiService:GetGuiInset().Y;
+    local v32 = AbsoluteSize.Y - Y;
+    local math_min_ret = math.min(AbsoluteSize.X / Vector2_new_ret.X, v32 / Vector2_new_ret.Y);
+    local math_max_ret = math.max(math_min_ret, 0.62);
+    local UIScale = _root.UIScale;
+
+    if math.abs(UIScale.Scale - math_max_ret) > 0.001 then
+        UIScale.Scale = math_max_ret;
+    end;
+
+    _root.Position = UDim2.fromOffset(0, Y);
+    _root.Size = UDim2.fromOffset(AbsoluteSize.X / math_max_ret, v32 / math_max_ret);
+    p31._compactLayout:SetCompact(v32 / 0.62 < 1000);
+    p31:_fitDialog();
+end;
+
+function u1._fitDialog(p33) -- Line: 322
+    local _fitScale = p33._fitScale;
+    local v34 = p33._dialog.AbsoluteSize / _fitScale.Scale;
+
+    if v34.X <= 0 or v34.Y <= 0 then
+        return;
+    end;
+
+    local v35 = 48 * p33._root.UIScale.Scale;
+    local v36 = p33._root.AbsoluteSize - Vector2.new(v35, v35);
+    local math_min_ret = math.min(1, v36.X / v34.X, v36.Y / v34.Y);
+
+    if math.abs(_fitScale.Scale - math_min_ret) > 0.001 then
+        _fitScale.Scale = math_min_ret;
+    end;
+end;
+
+function u1.Destroy(p37) -- Line: 334
+    p37._cleaner:Destroy();
+end;
+
+return u1;

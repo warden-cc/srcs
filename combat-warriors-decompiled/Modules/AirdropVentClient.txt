@@ -1,0 +1,148 @@
+--[[
+	NOMBRE: AirdropVentClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropVentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+require(ReplicatedStorage.Shared.Source.Airdrop.AirdropFlightUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Models = ReplicatedStorage.Shared.Assets.Airdrop.Models;
+
+local function findVentAttachment(p2: userdata) -- Line: 42
+    local ExplosionIndicator = p2:FindFirstChild("ExplosionIndicator", true);
+
+    if ExplosionIndicator and ExplosionIndicator:IsA("Attachment") then
+        return ExplosionIndicator;
+    end;
+
+    return nil;
+end;
+
+local function createEmitter(p3: userdata, p4: table) -- Line: 48
+    local ParticleEmitter = Instance.new("ParticleEmitter");
+    ParticleEmitter.Rate = 0;
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Top;
+    ParticleEmitter.Rotation = NumberRange.new(0, 360);
+
+    for i, v in p4 do
+        ParticleEmitter[i] = v;
+    end;
+
+    ParticleEmitter.Parent = p3;
+
+    return ParticleEmitter;
+end;
+
+function u1.new(p5) -- Line: 63
+    -- upvalues: Models (copy), u1 (copy), Maid (copy), RunService (copy)
+    local v6 = Models[p5.modelName];
+    local ExplosionIndicator = v6:FindFirstChild("ExplosionIndicator", true);
+
+    if not (ExplosionIndicator and ExplosionIndicator:IsA("Attachment")) then
+        ExplosionIndicator = nil;
+    end;
+
+    if not ExplosionIndicator then
+        return nil;
+    end;
+
+    local u7 = setmetatable({}, u1);
+    u7._openedAt = os.clock();
+    u7._maid = Maid.new();
+    local Part = Instance.new("Part");
+    Part.Name = "AirdropVent";
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(0.2, 0.2, 0.2);
+    Part.CFrame = p5.crateCFrame * v6:GetPivot():ToObjectSpace(ExplosionIndicator.WorldCFrame);
+    u7._maid:GiveTask(Part);
+    local Attachment = Instance.new("Attachment");
+    Attachment.Parent = Part;
+    local v8 = {
+        Texture = "rbxassetid://9146054025",
+        Acceleration = Vector3.new(0, 14, 0),
+        Drag = 1.5,
+        LightEmission = 1,
+        LightInfluence = 0,
+        ZOffset = 0.5,
+        FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4,
+        FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
+        Lifetime = NumberRange.new(0.5, 0.8),
+        Speed = NumberRange.new(3, 5),
+        SpreadAngle = Vector2.new(12, 12),
+        RotSpeed = NumberRange.new(-40, 40),
+        Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.48), NumberSequenceKeypoint.new(0.3, 1.08), NumberSequenceKeypoint.new(1, 0.6) }),
+        Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(0.7, 0.3), NumberSequenceKeypoint.new(1, 1) }),
+        Color = ColorSequence.new({ ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 230, 160)), ColorSequenceKeypoint.new(0.4, Color3.fromRGB(255, 140, 40)), ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 50, 20)) })
+    };
+    local ParticleEmitter = Instance.new("ParticleEmitter");
+    ParticleEmitter.Rate = 0;
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Top;
+    ParticleEmitter.Rotation = NumberRange.new(0, 360);
+
+    for i, v in v8 do
+        ParticleEmitter[i] = v;
+    end;
+
+    ParticleEmitter.Parent = Attachment;
+    u7._fire = ParticleEmitter;
+    local v9 = {
+        Texture = "rbxassetid://12675067823",
+        Acceleration = Vector3.new(0, 6, 0),
+        Drag = 0.6,
+        FlipbookLayout = Enum.ParticleFlipbookLayout.Grid8x8,
+        FlipbookMode = Enum.ParticleFlipbookMode.OneShot,
+        Lifetime = NumberRange.new(2.5, 3.5),
+        Speed = NumberRange.new(3, 5),
+        SpreadAngle = Vector2.new(18, 18),
+        RotSpeed = NumberRange.new(-20, 20),
+        Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(0.4, 3.5), NumberSequenceKeypoint.new(1, 6) }),
+        Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(0.6, 0.55), NumberSequenceKeypoint.new(1, 1) }),
+        Color = ColorSequence.new(Color3.fromRGB(55, 52, 50))
+    };
+    local ParticleEmitter2 = Instance.new("ParticleEmitter");
+    ParticleEmitter2.Rate = 0;
+    ParticleEmitter2.EmissionDirection = Enum.NormalId.Top;
+    ParticleEmitter2.Rotation = NumberRange.new(0, 360);
+
+    for i, v in v9 do
+        ParticleEmitter2[i] = v;
+    end;
+
+    ParticleEmitter2.Parent = Attachment;
+    u7._smoke = ParticleEmitter2;
+    Part.Parent = workspace.EffectsJunk;
+    u7._maid:GiveTask(RunService.Heartbeat:Connect(function() -- Line: 146
+        -- upvalues: u7 (copy)
+        u7:_step();
+    end));
+    u7:_step();
+
+    return u7;
+end;
+
+function u1._step(p10) -- Line: 155
+    -- upvalues: AirdropConstants (copy)
+    local v11 = (os.clock() - p10._openedAt) / AirdropConstants.ARM_DURATION;
+    local v12 = math.clamp(v11, 0, 1) * 0.75 + 0.25;
+    p10._fire.Rate = v12 * 40;
+    p10._smoke.Rate = v12 * 14;
+end;
+
+function u1.Destroy(p13) -- Line: 163
+    p13._maid:Destroy();
+end;
+
+return u1;

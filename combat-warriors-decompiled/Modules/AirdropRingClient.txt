@@ -1,0 +1,93 @@
+--[[
+	NOMBRE: AirdropRingClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropRingClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RaycastUtil = require(ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+
+local function easeOut(p2: number, p3: number) -- Line: 50
+    local v4 = {};
+
+    for i = 0, 8 do
+        local v5 = i / 8;
+        table.insert(v4, NumberSequenceKeypoint.new(v5, p2 + (p3 - p2) * (1 - (1 - v5) ^ 2)));
+        local _ = i;
+    end;
+
+    return NumberSequence.new(v4);
+end;
+
+function v1.play(p6: table) -- Line: 63
+    -- upvalues: easeOut (copy)
+    local Part = Instance.new("Part");
+    Part.Name = "AirdropRing";
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.CastShadow = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(0.2, 0.2, 0.2);
+    Part.CFrame = p6.cframe;
+    local Attachment = Instance.new("Attachment");
+    Attachment.Parent = Part;
+    local ParticleEmitter = Instance.new("ParticleEmitter");
+    ParticleEmitter.Texture = p6.texture or "rbxassetid://11037291253";
+    ParticleEmitter.Color = ColorSequence.new(p6.color or Color3.new(1, 1, 1));
+    ParticleEmitter.LightEmission = 1;
+    ParticleEmitter.LightInfluence = 0;
+    ParticleEmitter.Orientation = Enum.ParticleOrientation.VelocityPerpendicular;
+    ParticleEmitter.EmissionDirection = Enum.NormalId.Top;
+    ParticleEmitter.Speed = NumberRange.new(0.01);
+    ParticleEmitter.LockedToPart = true;
+    ParticleEmitter.Rate = 0;
+    ParticleEmitter.Lifetime = NumberRange.new(p6.duration);
+    ParticleEmitter.Size = easeOut(p6.startSize / 2, p6.endSize / 2);
+    ParticleEmitter.Transparency = easeOut(p6.startTransparency or 0.05, 1);
+    ParticleEmitter.ZOffset = p6.zOffset or 0;
+    ParticleEmitter.Parent = Attachment;
+    Part.Parent = workspace.EffectsJunk;
+    ParticleEmitter:Emit(1);
+    task.delay(p6.duration, function() -- Line: 98
+        -- upvalues: Part (copy)
+        Part:Destroy();
+    end);
+end;
+
+function v1.getGroundLift(p7, p8: number) -- Line: 104
+    -- upvalues: RaycastUtil (copy)
+    local GenericRaycastParams = RaycastUtil.getGenericRaycastParams({
+        ignoreCharacters = true,
+        respectCanCollide = true,
+        additionalIgnore = { workspace.EffectsJunk }
+    });
+    local v9 = 0;
+
+    for i = 0, 7 do
+        local v10 = i / 8 * 3.141592653589793 * 2;
+        local _ = i;
+
+        for _, v in { 0.5, 1 } do
+            local v11 = math.cos(v10) * p8 * v;
+            local v12 = math.sin(v10) * p8 * v;
+            local v13 = p7 * Vector3.new(v11, 6, v12);
+            local v14 = workspace:Raycast(v13, -p7.UpVector * 6 * 2, GenericRaycastParams);
+
+            if v14 then
+                local Y = p7:PointToObjectSpace(v14.Position).Y;
+                v9 = math.max(v9, Y);
+            end;
+        end;
+    end;
+
+    return math.min(v9 + 0.2, 1.5);
+end;
+
+return v1;

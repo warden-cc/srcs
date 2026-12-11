@@ -1,0 +1,98 @@
+--[[
+	NOMBRE: AirHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Air.AirHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:37
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Stamina = require(game.ReplicatedStorage.Shared.Source.Stamina.Stamina);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local AirConstants = require(game.ReplicatedStorage.Shared.Source.Air.AirConstants);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local u1 = {};
+local u2 = nil;
+
+function u1.getAirStamina() -- Line: 10
+    -- upvalues: u2 (ref)
+    return u2;
+end;
+
+function u1.toggleAirDrain(p3, p4) -- Line: 14
+    -- upvalues: u2 (ref), AirConstants (copy)
+    if p3 then
+        u2:setRate(p4, AirConstants.AIR_TO_ADD_PER_SECOND_WHILE_SWIMMING);
+
+        return;
+    end;
+
+    u2:removeRate(p4);
+end;
+
+local function onCharacterAdded(u5, p6) -- Line: 22
+    -- upvalues: u2 (ref), u1 (copy)
+    local u7 = p6(u5);
+    u2:setBaseMaxStamina(100);
+    u2:setStamina(u2:getMaxStamina());
+    local u8 = false;
+
+    local function onDrownCountChanged() -- Line: 29
+        -- upvalues: u5 (copy), u8 (ref), u1 (ref), u7 (copy)
+        local v9 = (u5:GetAttribute("drownCount") or 0) > 0;
+
+        if v9 == u8 then
+            return;
+        end;
+
+        u8 = v9;
+
+        if not v9 then
+            u7.reverseDrownCountDrown = nil;
+
+            return;
+        end;
+
+        u1.toggleAirDrain(true, "drownCount");
+
+        function u7.reverseDrownCountDrown() -- Line: 41
+            -- upvalues: u1 (ref)
+            u1.toggleAirDrain(false, "drownCount");
+        end;
+    end;
+
+    onDrownCountChanged();
+    u7:GiveTask(u5:GetAttributeChangedSignal("drownCount"):Connect(onDrownCountChanged));
+end;
+
+function u1._initModule() -- Line: 54
+    -- upvalues: u2 (ref), Stamina (copy), AirConstants (copy)
+    u2 = Stamina.new(0, 0, AirConstants.AIR_GAIN_DELAY, AirConstants.AIR_GAIN_PER_SECOND);
+end;
+
+function u1._startModule() -- Line: 58
+    -- upvalues: CharacterUtil (copy), onCharacterAdded (copy), RoduxStore (copy), u1 (copy), u2 (ref), Network (copy)
+    CharacterUtil.hookPlayerCharacterAdded(nil, onCharacterAdded);
+    RoduxStore.store:listenToKey("waterClient", function(p10) -- Line: 60
+        return p10.waterClient.waterAreaPart;
+    end, function(p11) -- Line: 62
+        -- upvalues: u1 (ref)
+        local v12;
+
+        if p11 == nil or p11:GetAttribute("IsSwimmable") == false then
+            v12 = false;
+        else
+            v12 = p11:GetAttribute("IsDrownable") ~= false;
+        end;
+
+        u1.toggleAirDrain(v12, "water");
+    end);
+    u2:getIsEmptyChangedSignal():Connect(function(p13) -- Line: 66
+        -- upvalues: Network (ref)
+        Network:FireServer("ChangeHasAir", not p13);
+    end);
+end;
+
+return u1;

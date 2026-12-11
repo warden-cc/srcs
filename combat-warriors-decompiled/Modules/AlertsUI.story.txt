@@ -1,0 +1,80 @@
+--[[
+	NOMBRE: AlertsUI.story
+	RUTA:   ReplicatedStorage.Client.Source.UI.AlertsUIController.AlertsUI.story
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:07
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local StoryBuilder = require(script.Parent.Parent.Utils.StoryBuilder);
+local AlertsUIPane = require(script.Parent.AlertsUIPane);
+
+return {
+    controls = {
+        Title = "Reward Unlocked",
+        Message = "Thanks for playing! You got 500 Credits.",
+        Art = false,
+        Icon = true,
+        Dismiss = false,
+        Dots = 3,
+        Current = 2
+    },
+
+    render = function(u1) -- Line: 30, Name: render
+        -- upvalues: StoryBuilder (copy), AlertsUIPane (copy)
+        local u2 = StoryBuilder.new(u1, "Alerts");
+        local u3 = nil;
+
+        local function cleanup() -- Line: 34
+            -- upvalues: u3 (ref), u2 (copy)
+            if u3 then
+                u3:Destroy();
+            end;
+
+            u2:Destroy();
+        end;
+
+        local function draw(p4) -- Line: 42
+            -- upvalues: u3 (ref)
+            u3:Render({
+                isMessageRichText = false,
+                title = p4.Title,
+                message = p4.Message,
+                icon = p4.Icon and "rbxassetid://7510265697" or nil,
+                art = p4.Art and "rbxassetid://105025909503508" or nil,
+                confirmText = p4.Current < p4.Dots and "Next" or "OK",
+                dismissText = p4.Dismiss and "Dismiss" or nil
+            });
+            local v5 = {};
+
+            for i = 1, p4.Dots do
+                table.insert(v5, i < p4.Current and "done" or (i == p4.Current and "current" or "next"));
+                local _ = i;
+            end;
+
+            u3:SetDots(v5);
+        end;
+
+        local success, result = pcall(function() -- Line: 62
+            -- upvalues: u3 (ref), AlertsUIPane (ref), u2 (copy), draw (copy), u1 (copy)
+            u3 = AlertsUIPane.new(u2:GetContainer());
+            draw(u1.controls);
+            u3:SetOpen(true);
+        end);
+
+        if not success then
+            if u3 then
+                u3:Destroy();
+            end;
+
+            u2:Destroy();
+            error(result, 0);
+        end;
+
+        u1.subscribe(draw);
+
+        return cleanup;
+    end
+};

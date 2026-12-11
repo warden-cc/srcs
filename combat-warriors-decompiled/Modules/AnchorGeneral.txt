@@ -1,0 +1,310 @@
+--[[
+	NOMBRE: AnchorGeneral
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.Anchor.AnchorGeneral
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local CameraUtil = require(game.ReplicatedStorage.Shared.Source.Camera.CameraUtil);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local ForbCrater = require(game.ReplicatedStorage.Shared.Vendor.ForbCrater);
+local Melee = game.ReplicatedStorage.Shared.Assets.Melee;
+
+return {
+    finishExplosion = function(p1, p2) -- Line: 12, Name: finishExplosion
+        -- upvalues: CameraUtil (copy), Melee (copy), VisualEffectsUtil (copy), SoundHandler (copy), ForbCrater (copy)
+        if not CameraUtil.getShouldRender(nil, p2.Position, {
+            maxDistance = 100
+        }) then
+            return;
+        end;
+
+        local u3 = Melee.Anchor.VFX.FinishExplosion:Clone();
+        task.delay(6, function() -- Line: 20
+            -- upvalues: u3 (copy)
+            u3:Destroy();
+        end);
+        u3.CFrame = p2;
+        VisualEffectsUtil.emitObject(u3);
+        u3.Parent = workspace.EffectsJunk;
+        SoundHandler.playSound({
+            playType = "destroyAfter",
+            shouldCloneSoundObject = true,
+            soundObject = Melee.Anchor.Sounds.FinishExplosion,
+            parent = u3
+        });
+        ForbCrater.FromStyle("Crater", p2, {
+            PartCount = 16,
+            Radius = 10,
+            PartSizeRanges = { 0.9, 1.8 },
+            PartXSizeRanges = { 1.8, 2.7 },
+            WidthRanges = { 30, 40 },
+            PartOffsetRanges = { -6, 0 },
+            HoldTimeRanges = { 2, 2.75 }
+        });
+        ForbCrater.new("Crater", p2, {
+            PartCount = 5,
+            Radius = 1.75,
+            Range = 15,
+            BlockSize = { 0.75, 1.5 },
+            PartXSizeRanges = { 1.5, 2.25 },
+            Width = { 50, 70 },
+            PartOffset = { -0.5, 0 },
+            HoldTime = { 2, 2.75 },
+
+            AnchorResultCallback = function(p4) -- Line: 54, Name: AnchorResultCallback
+                -- upvalues: u3 (copy)
+                local Ground = u3.Ground;
+
+                if p4 then
+                    Ground.WorldCFrame = p4 * CFrame.new(0, Ground.Position.Y, 0) * CFrame.Angles(0, 0.017453292519943295, 0);
+
+                    return;
+                end;
+
+                Ground:Destroy();
+            end
+        });
+        ForbCrater.FromStyle("Break", p2, {
+            PartCount = 9,
+            PartSizeRanges = { 1.5, 2 },
+            HeightRanges = { 50, 100 },
+            OffsetRanges = { Vector3.new(-12, 0, -12), Vector3.new(12, 5, 12) },
+            HoldTimeRanges = { 1.3, 1.8 }
+        });
+        p1.runEffect("DefaultForbCrater", {
+            {
+                radius = 12,
+                position = p2.Position
+            }
+        });
+    end,
+
+    finishExplosionBlood = function(p5, p6) -- Line: 79, Name: finishExplosionBlood
+        -- upvalues: CameraUtil (copy), Melee (copy), VisualEffectsUtil (copy)
+        if not CameraUtil.getShouldRender(nil, p6.Position, {
+            maxDistance = 100
+        }) then
+            return;
+        end;
+
+        local u7 = Melee.Anchor.VFX.FinishExplosionBlood:Clone();
+        task.delay(6, function() -- Line: 87
+            -- upvalues: u7 (copy)
+            u7:Destroy();
+        end);
+        u7.CFrame = p6;
+        VisualEffectsUtil.emitObject(u7);
+        u7.Parent = workspace.EffectsJunk;
+    end,
+
+    floorScrape = function(p8, p9) -- Line: 94, Name: floorScrape
+        -- upvalues: CameraUtil (copy), Melee (copy), VisualEffectsUtil (copy), SoundHandler (copy)
+        if not CameraUtil.getShouldRender(nil, p9.Position, {
+            maxDistance = 100
+        }) then
+            return;
+        end;
+
+        local u10 = Melee.Anchor.VFX.Sparks:Clone();
+        task.delay(6, function() -- Line: 102
+            -- upvalues: u10 (copy)
+            u10:Destroy();
+        end);
+        u10.CFrame = p9;
+        VisualEffectsUtil.emitObject(u10);
+        u10.Parent = workspace.EffectsJunk;
+        SoundHandler.playSound({
+            playType = "destroyAfter",
+            shouldCloneSoundObject = true,
+            soundObject = Melee.Anchor.Sounds.FloorScrape,
+            parent = u10
+        });
+    end,
+
+    floorHit = function(p11, p12) -- Line: 116, Name: floorHit
+        -- upvalues: CameraUtil (copy), Melee (copy), VisualEffectsUtil (copy), SoundHandler (copy)
+        if not CameraUtil.getShouldRender(nil, p12.Position, {
+            maxDistance = 100
+        }) then
+            return;
+        end;
+
+        local u13 = Melee.Anchor.VFX.FloorHit:Clone();
+        task.delay(6, function() -- Line: 124
+            -- upvalues: u13 (copy)
+            u13:Destroy();
+        end);
+        u13.CFrame = p12;
+        VisualEffectsUtil.emitObject(u13);
+        u13.Parent = workspace.EffectsJunk;
+        SoundHandler.playSound({
+            playType = "destroyAfter",
+            shouldCloneSoundObject = true,
+            soundObject = Melee.Anchor.Sounds.CoreIdleSlam,
+            parent = u13
+        });
+    end,
+
+    startDrag = function(p14, p15, p16) -- Line: 138, Name: startDrag
+        -- upvalues: CameraUtil (copy), Melee (copy), SoundHandler (copy), RunService (copy), ForbCrater (copy), VisualEffectsUtil (copy)
+        if CameraUtil.getShouldRender(nil, p15:GetPivot().Position, {
+            maxDistance = 100
+        }) then
+            local Torso = p15.Torso;
+            local HumanoidRootPart = p15.HumanoidRootPart;
+            local u17 = nil;
+            local u18 = Melee.Anchor.VFX.VictimDrag:Clone();
+            task.delay(6, function() -- Line: 151
+                -- upvalues: u17 (ref), u18 (copy)
+                if u17 then
+                    u17:Disconnect();
+                end;
+
+                u18:Destroy();
+            end);
+            u18.Parent = workspace.EffectsJunk;
+            SoundHandler.playSound({
+                playType = "destroyAfter",
+                shouldCloneSoundObject = true,
+                soundObject = Melee.Anchor.Sounds.GkDrag,
+                parent = u18
+            });
+
+            if p16 then
+                local u19 = tick();
+                local u20 = {
+                    HoldTimeRanges = { 1.3, 1.8 },
+                    PartSizeRanges = { Vector3.new(0.75, 0.75, 0.75), Vector3.new(1.25, 1.25, 1.25) }
+                };
+                u17 = RunService.Heartbeat:Connect(function() -- Line: 173
+                    -- upvalues: u18 (copy), Torso (copy), HumanoidRootPart (copy), u19 (ref), ForbCrater (ref), u20 (copy)
+                    u18.CFrame = CFrame.new(Torso.Position) * HumanoidRootPart.CFrame.Rotation * CFrame.new(0, -0.55, 0);
+
+                    if tick() - u19 >= 0.03 then
+                        u19 = tick();
+                        ForbCrater.FromStyle("One", u18.CFrame * CFrame.new(2.5, 0, 0), u20);
+                        ForbCrater.FromStyle("One", u18.CFrame * CFrame.new(-2.5, 0, 0), u20);
+                    end;
+                end);
+            end;
+
+            return function() -- Line: 185
+                -- upvalues: u17 (ref), VisualEffectsUtil (ref), u18 (copy)
+                if u17 then
+                    u17:Disconnect();
+                end;
+
+                VisualEffectsUtil.destroyPartWithLifetimeInstances(u18);
+            end;
+        end;
+    end,
+
+    gkExplosion = function(p21, p22) -- Line: 192, Name: gkExplosion
+        -- upvalues: CameraUtil (copy), Melee (copy), VisualEffectsUtil (copy), SoundHandler (copy), ForbCrater (copy)
+        if not CameraUtil.getShouldRender(nil, p22.Position, {
+            maxDistance = 100
+        }) then
+            return;
+        end;
+
+        local u23 = Melee.Anchor.VFX.GloryKillExplosion:Clone();
+        task.delay(6, function() -- Line: 200
+            -- upvalues: u23 (copy)
+            u23:Destroy();
+        end);
+        u23.CFrame = p22;
+        VisualEffectsUtil.emitObject(u23);
+        u23.Parent = workspace.EffectsJunk;
+        SoundHandler.playSound({
+            playType = "destroyAfter",
+            shouldCloneSoundObject = true,
+            soundObject = Melee.Anchor.Sounds.FinishExplosion,
+            parent = u23
+        });
+        ForbCrater.FromStyle("Crater", p22, {
+            PartCount = 16,
+            Radius = 10,
+            PartSizeRanges = { 0.9, 1.8 },
+            PartXSizeRanges = { 1.8, 2.7 },
+            WidthRanges = { 30, 40 },
+            PartOffsetRanges = { -6, 0 },
+            HoldTimeRanges = { 2, 2.75 }
+        });
+        ForbCrater.new("Crater", p22, {
+            PartCount = 5,
+            Radius = 1.75,
+            Range = 15,
+            BlockSize = { 0.75, 1.5 },
+            PartXSizeRanges = { 1.5, 2.25 },
+            Width = { 50, 70 },
+            PartOffset = { -0.5, 0 },
+            HoldTime = { 2, 2.75 },
+
+            AnchorResultCallback = function(p24) -- Line: 234, Name: AnchorResultCallback
+                -- upvalues: u23 (copy)
+                local Ground = u23.Ground;
+
+                if p24 then
+                    Ground.WorldCFrame = p24 * CFrame.new(0, Ground.Position.Y, 0) * CFrame.Angles(0, 0.017453292519943295, 0);
+
+                    return;
+                end;
+
+                Ground:Destroy();
+            end
+        });
+        ForbCrater.FromStyle("Break", p22, {
+            PartCount = 9,
+            PartSizeRanges = { 1.5, 2 },
+            HeightRanges = { 50, 100 },
+            OffsetRanges = { Vector3.new(-12, 0, -12), Vector3.new(12, 5, 12) },
+            HoldTimeRanges = { 1.3, 1.8 }
+        });
+        p21.runEffect("DefaultForbCrater", {
+            {
+                radius = 12,
+                position = p22.Position
+            }
+        });
+    end,
+
+    headFloorHit = function(p25, p26) -- Line: 259, Name: headFloorHit
+        -- upvalues: CameraUtil (copy), Melee (copy), VisualEffectsUtil (copy), ForbCrater (copy)
+        if not CameraUtil.getShouldRender(nil, p26.Position, {
+            maxDistance = 100
+        }) then
+            return;
+        end;
+
+        local u27 = Melee.Anchor.VFX.Fall:Clone();
+        task.delay(6, function() -- Line: 267
+            -- upvalues: u27 (copy)
+            u27:Destroy();
+        end);
+        u27.CFrame = p26;
+        VisualEffectsUtil.emitObject(u27);
+        u27.Parent = workspace.EffectsJunk;
+        ForbCrater.new("Crater", p26, {
+            PartCount = 3,
+            Radius = 1,
+            Range = 15,
+            BlockSize = { 0.5, 0.5 },
+            PartXSizeRanges = { 0.75, 0.75 },
+            Width = { 50, 70 },
+            PartOffset = { 0, 0 },
+            HoldTime = { 2, 2.75 }
+        });
+        p25.runEffect("DefaultForbCrater", {
+            {
+                radius = 12,
+                position = p26.Position
+            }
+        });
+    end
+};

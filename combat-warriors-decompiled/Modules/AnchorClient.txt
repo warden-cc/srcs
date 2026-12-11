@@ -1,0 +1,42 @@
+--[[
+	NOMBRE: AnchorClient
+	RUTA:   ReplicatedStorage.Client.Source.Melee.MeleeClientClasses.AnchorClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:58
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local MeleeWeaponClient = require(game.ReplicatedStorage.Client.Source.Melee.MeleeWeaponClient);
+local RaycastUtil = require(game.ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local u1 = setmetatable({}, MeleeWeaponClient);
+u1.__index = u1;
+
+function u1.bindVisuals(u2) -- Line: 8
+    -- upvalues: RaycastUtil (copy)
+    local Anchor = u2.tool.Contents.Handle.WeldParts.Anchor;
+    u2.maid:GiveTask(u2.animations.coreTransition:GetMarkerReachedSignal("floorHit"):Connect(function() -- Line: 11
+        -- upvalues: Anchor (copy), RaycastUtil (ref), u2 (copy)
+        local Position = (Anchor.CFrame * CFrame.new(0, -3, 0)).Position;
+        local v3 = RaycastUtil.genericRaycast({
+            visualize = true,
+            direction = Vector3.new(0, -2, 0),
+            ignoreCharacters = true,
+            origin = Position
+        });
+        local v4 = { (RaycastUtil.getRayCfWithLookDir(Position, Vector3.new(0, -2, 0), v3, Anchor.CFrame.LookVector)) };
+        u2.runEffect("AnchorGeneral", v4, "floorHit");
+    end));
+end;
+
+function u1.new(p5) -- Line: 27
+    -- upvalues: MeleeWeaponClient (copy), u1 (copy)
+    local v6 = MeleeWeaponClient.new(p5);
+    local v7 = setmetatable(v6, u1);
+    u1.bindVisuals(v7:getVisuals());
+
+    return v7;
+end;
+
+return u1;

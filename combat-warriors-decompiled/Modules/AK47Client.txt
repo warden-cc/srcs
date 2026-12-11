@@ -1,0 +1,87 @@
+--[[
+	NOMBRE: AK47Client
+	RUTA:   ReplicatedStorage.Client.Source.Ranged.AK47.AK47Client
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:02
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RangedWeaponHandlerClient = require(game.ReplicatedStorage.Client.Source.Ranged.RangedWeaponHandlerClient);
+local RangedWeaponClient = require(game.ReplicatedStorage.Client.Source.Ranged.RangedWeaponClient);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+local u1 = setmetatable({}, RangedWeaponClient);
+u1.__index = u1;
+
+function u1.new(u2) -- Line: 9
+    -- upvalues: RangedWeaponClient (copy), u1 (copy), RangedWeaponHandlerClient (copy), Network (copy), VFXClient (copy)
+    local v3 = RangedWeaponClient.new(u2);
+    local v4 = setmetatable(v3, u1);
+    local model = v4.model;
+    local _maid = v4._maid;
+    local Contents = model.Contents;
+    local Handle = Contents.Handle;
+    local Magazine = Handle.WeldParts.Magazine;
+    local MagazineTwo = Contents.MagazineTwo;
+    local Bullet = Handle.WeldParts.Bullet;
+
+    local function toggleLeftMagPart(p5) -- Line: 23
+        -- upvalues: MagazineTwo (copy)
+        if p5 then
+            MagazineTwo.Transparency = 0;
+            MagazineTwo.WeldParts.Bullets.Transparency = 0;
+
+            return;
+        end;
+
+        MagazineTwo.Transparency = 1;
+        MagazineTwo.WeldParts.Bullets.Transparency = 1;
+    end;
+
+    Bullet.Transparency = u2:GetState("ClientAmmo") <= 0 and 1 or 0;
+    _maid:GiveTask(u2:GetStateChangedSignal("ClientAmmo"):Connect(function(p6) -- Line: 33, Name: updateBullet
+        -- upvalues: Bullet (copy)
+        Bullet.Transparency = p6 <= 0 and 1 or 0;
+    end));
+    MagazineTwo.Transparency = 1;
+    MagazineTwo.WeldParts.Bullets.Transparency = 1;
+    _maid:GiveTask(v4._shotSignal:Connect(function() -- Line: 43
+        -- upvalues: RangedWeaponHandlerClient (ref), model (copy), Network (ref), u2 (copy)
+        RangedWeaponHandlerClient.ejectBulletCasing(model);
+        Network:FireServer("EjectBulletCasing", u2.Key);
+    end));
+    _maid:GiveTask(v4.animations.reload:GetMarkerReachedSignal("throwMag"):Connect(function() -- Line: 48
+        -- upvalues: VFXClient (ref), Magazine (copy), Handle (copy)
+        local runAndReplicateEffect = VFXClient.runAndReplicateEffect;
+        local v7 = {};
+        local v8 = Handle.CFrame.LookVector * Random.new():NextNumber(12, 14);
+        local v9 = Random.new():NextNumber(-0.4, 0.4);
+        local v10 = Random.new():NextNumber(-0.4, 0.4);
+        local Random_new_ret = Random.new();
+        v7[1], v7[2], v7[3] = Magazine, v8, Vector3.new(v9, v10, Random_new_ret:NextNumber(-0.4, 0.4));
+        runAndReplicateEffect("GunMagThrow", v7);
+    end));
+    _maid:GiveTask(v4.animations.reload:GetMarkerReachedSignal("showRightMag"):Connect(function() -- Line: 55
+        -- upvalues: VFXClient (ref), Magazine (copy), MagazineTwo (copy)
+        VFXClient.runAndReplicateEffect("GunMagThrow", { Magazine }, "reset");
+        MagazineTwo.Transparency = 1;
+        MagazineTwo.WeldParts.Bullets.Transparency = 1;
+    end));
+    _maid:GiveTask(v4.animations.reload:GetMarkerReachedSignal("showLeftMag"):Connect(function() -- Line: 61
+        -- upvalues: MagazineTwo (copy)
+        MagazineTwo.Transparency = 0;
+        MagazineTwo.WeldParts.Bullets.Transparency = 0;
+    end));
+    _maid:GiveTask(v4.animations.reload.Stopped:Connect(function() -- Line: 64
+        -- upvalues: VFXClient (ref), Magazine (copy), MagazineTwo (copy)
+        VFXClient.runAndReplicateEffect("GunMagThrow", { Magazine }, "reset");
+        MagazineTwo.Transparency = 1;
+        MagazineTwo.WeldParts.Bullets.Transparency = 1;
+    end));
+
+    return v4;
+end;
+
+return u1;

@@ -1,0 +1,164 @@
+--[[
+	NOMBRE: AirdropIndicatorClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropIndicatorClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local Spring = require(ReplicatedStorage.Packages.Spring);
+local SpringUtil = require(ReplicatedStorage.Shared.Source.Spring.SpringUtil);
+local Color3_fromRGB_ret = Color3.fromRGB(255, 45, 45);
+local u2 = { { 0, 0.1 }, { 0.6, 0.6 }, { 1, 1 } };
+
+local function fade(p3: number, p4: number) -- Line: 50
+    return 1 - (1 - p3) * p4;
+end;
+
+local function createCircle(p5: userdata, p6: number) -- Line: 54
+    -- upvalues: Color3_fromRGB_ret (copy)
+    local Frame = Instance.new("Frame");
+    Frame.AnchorPoint = Vector2.new(0.5, 0.5);
+    Frame.Position = UDim2.fromScale(0.5, 0.5);
+    Frame.Size = UDim2.fromScale(1, 1);
+    Frame.BackgroundColor3 = Color3_fromRGB_ret;
+    Frame.BackgroundTransparency = 1;
+    Frame.BorderSizePixel = 0;
+    local UICorner = Instance.new("UICorner");
+    UICorner.CornerRadius = UDim.new(0.5, 0);
+    UICorner.Parent = Frame;
+    local UIStroke = Instance.new("UIStroke");
+    UIStroke.Color = Color3_fromRGB_ret;
+    UIStroke.Thickness = p6;
+    UIStroke.Parent = Frame;
+    Frame.Parent = p5;
+
+    return Frame, UIStroke;
+end;
+
+function u1.new(p7, p8: number) -- Line: 78
+    -- upvalues: u1 (copy), Maid (copy), Spring (copy), createCircle (copy), Color3_fromRGB_ret (copy)
+    local v9 = setmetatable({}, u1);
+    v9._maid = Maid.new();
+    v9._pulseAlpha = 0;
+    v9._lastUpdateTime = nil;
+    v9._visibility = 0;
+    v9._visibilitySpring = Spring.new(0);
+    v9._visibilitySpring.Speed = 18;
+    v9._visibilitySpring.Damper = 1;
+    v9._fillTransparency = 0.85;
+    v9._pulseTransparency = 1;
+    local Part = Instance.new("Part");
+    Part.Name = "AirdropIndicator";
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.CastShadow = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(p8 * 2, 0.05, p8 * 2);
+    Part.CFrame = p7 * CFrame.new(0, 0.15, 0);
+    v9._maid:GiveTask(Part);
+    local SurfaceGui = Instance.new("SurfaceGui");
+    SurfaceGui.Face = Enum.NormalId.Top;
+    SurfaceGui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud;
+    SurfaceGui.PixelsPerStud = 8;
+    SurfaceGui.LightInfluence = 0;
+    SurfaceGui.Brightness = 2;
+    SurfaceGui.Parent = Part;
+    local v10, v11 = createCircle(SurfaceGui, 6);
+    v9._fill = v10;
+    v9._outline = v11;
+    local v12, v13 = createCircle(SurfaceGui, 4);
+    v9._pulse = v12;
+    v9._pulseStroke = v13;
+    local Attachment = Instance.new("Attachment");
+    Attachment.Parent = Part;
+    local Attachment2 = Instance.new("Attachment");
+    Attachment2.Parent = Part;
+    Attachment2.WorldPosition = p7.Position + Vector3.new(0, 400, 0);
+    local Beam = Instance.new("Beam");
+    Beam.Attachment0 = Attachment;
+    Beam.Attachment1 = Attachment2;
+    Beam.Texture = "rbxassetid://108268992751350";
+    Beam.TextureMode = Enum.TextureMode.Stretch;
+    Beam.TextureLength = 1;
+    Beam.TextureSpeed = 0;
+    Beam.Color = ColorSequence.new(Color3_fromRGB_ret);
+    Beam.LightEmission = 1;
+    Beam.LightInfluence = 0;
+    Beam.FaceCamera = true;
+    Beam.Segments = 1;
+    Beam.Width0 = 1;
+    Beam.Width1 = 0.4;
+    Beam.Parent = Part;
+    v9._beam = Beam;
+    v9:_applyVisibility();
+    Part.Parent = workspace.EffectsJunk;
+    v9:_fadeTo(1);
+
+    return v9;
+end;
+
+function u1._applyVisibility(p14) -- Line: 148
+    -- upvalues: u2 (copy)
+    local _visibility = p14._visibility;
+    p14._fill.BackgroundTransparency = 1 - (1 - p14._fillTransparency) * _visibility;
+    p14._outline.Transparency = 1 - _visibility * 1;
+    p14._pulseStroke.Transparency = 1 - (1 - p14._pulseTransparency) * _visibility;
+    local v15 = {};
+
+    for _, v in u2 do
+        table.insert(v15, NumberSequenceKeypoint.new(v[1], 1 - (1 - v[2]) * _visibility));
+    end;
+
+    p14._beam.Transparency = NumberSequence.new(v15);
+end;
+
+function u1._fadeTo(u16: table, p17: number, p18: function?) -- Line: 162
+    -- upvalues: SpringUtil (copy)
+    u16._maid.fade = SpringUtil.tweenWithSpring(u16._visibilitySpring, p17, {
+        callback = function(p19) -- Line: 164, Name: callback
+            -- upvalues: u16 (copy)
+            u16._visibility = math.clamp(p19, 0, 1);
+            u16:_applyVisibility();
+        end,
+
+        onComplete = p18
+    }).maid;
+end;
+
+function u1.Update(p20: table, p21: number, p22: number) -- Line: 172
+    -- upvalues: AirdropConstants (copy)
+    local v23 = 1 - math.clamp((p22 - p21) / AirdropConstants.FLIGHT_DURATION, 0, 1);
+    local v24 = not p20._lastUpdateTime and 0 or p21 - p20._lastUpdateTime;
+    p20._lastUpdateTime = p21;
+    p20._pulseAlpha = (p20._pulseAlpha + v24 * (v23 * 2.8 + 1.2)) % 1;
+    local _pulseAlpha = p20._pulseAlpha;
+    p20._pulse.Size = UDim2.fromScale(_pulseAlpha, _pulseAlpha);
+    p20._pulseTransparency = _pulseAlpha;
+    p20._fillTransparency = 0.85 - v23 * 0.2 * (1 - _pulseAlpha);
+    p20:_applyVisibility();
+    p20._outline.Thickness = v23 * 6 + 4;
+    p20._beam.Width0 = v23 * 0.6 + 0.8;
+end;
+
+function u1.FadeOut(u25) -- Line: 191
+    u25:_fadeTo(0, function() -- Line: 192
+        -- upvalues: u25 (copy)
+        u25:Destroy();
+    end);
+end;
+
+function u1.Destroy(p26) -- Line: 197
+    p26._maid:Destroy();
+end;
+
+return u1;

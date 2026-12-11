@@ -1,0 +1,69 @@
+--[[
+	NOMBRE: AK47
+	RUTA:   ReplicatedStorage.Shared.Source.Specs.SpecConfigs.Configs.AK47
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:13
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local WeaponMetadata = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata);
+local specAK47 = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponIds).specAK47;
+local u1 = WeaponMetadata[specAK47];
+
+return function() -- Line: 7
+    -- upvalues: u1 (copy), specAK47 (copy)
+    return {
+        displayName = "AK47",
+        description = string.format("%s damage\n%s round mag\n%s total ammo", u1.damage, u1.maxAmmo, u1.maxAmmo + u1.defaultReserveAmmo),
+        icon = "rbxassetid://14861569214",
+        iconScale = 1.5,
+        colorTheme = Color3.fromRGB(229, 57, 53),
+        buyConfigs = { {
+                id = 1575298371,
+                amount = 1,
+                includeRobuxSaved = false
+            }, {
+                id = 1575298901,
+                amount = 3,
+                includeRobuxSaved = true
+            }, {
+                id = 1575298899,
+                amount = 5,
+                includeRobuxSaved = true
+            }, {
+                id = 1575298900,
+                amount = 10,
+                includeRobuxSaved = true
+            } },
+
+        onUse = function(p2) -- Line: 43
+            -- upvalues: specAK47 (ref)
+            local Character = p2.Character;
+
+            if not Character then
+                return false;
+            end;
+
+            local l_require = require;
+            local v3 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Item.ItemHandlerServer;
+            local v4 = l_require(v3);
+            local l_require2 = require;
+            local v5 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Forcefield.ForcefieldHandlerServer;
+            local v6 = l_require2(v5);
+
+            if not v4.giveCarriedItemWithFullUses(p2, specAK47, "weapon") then
+                return false;
+            end;
+
+            local u7 = v6.giveForcefield(Character);
+            task.delay(5, function() -- Line: 58
+                -- upvalues: u7 (copy)
+                u7:Destroy();
+            end);
+
+            return true;
+        end
+    };
+end;

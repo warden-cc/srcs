@@ -1,0 +1,19 @@
+--[[
+	NOMBRE: AirdropRPG
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.AirdropRPG
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local script_Parent = script.Parent;
+
+return function() -- Line: 3
+    -- upvalues: script_Parent (copy)
+    local v1 = require(script_Parent.RPG)();
+    v1.defaultReserveAmmo = 3;
+
+    return v1;
+end;

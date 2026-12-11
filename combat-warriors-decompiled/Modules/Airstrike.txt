@@ -1,0 +1,18 @@
+--[[
+	NOMBRE: Airstrike
+	RUTA:   ReplicatedStorage.Shared.Source.EmoteIcon.EmoteIconConfigs.Configs.Airstrike
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:54
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return function() -- Line: 1
+    return {
+        displayName = "Airstrike",
+        rarity = "uncommon",
+        image = "rbxassetid://11464822010",
+        imageScale = 1
+    };
+end;

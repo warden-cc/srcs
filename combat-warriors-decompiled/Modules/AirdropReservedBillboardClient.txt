@@ -1,0 +1,122 @@
+--[[
+	NOMBRE: AirdropReservedBillboardClient
+	RUTA:   ReplicatedStorage.Client.Source.Airdrop.AirdropReservedBillboardClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+u1.__index = u1;
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local AirdropConstants = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropConstants);
+local AirdropFlightUtil = require(ReplicatedStorage.Shared.Source.Airdrop.AirdropFlightUtil);
+local Maid = require(ReplicatedStorage.Shared.Vendor.Maid);
+local UserHandler = require(ReplicatedStorage.Shared.Source.User.UserHandler);
+local Models = ReplicatedStorage.Shared.Assets.Airdrop.Models;
+local ReservedAirdropBillboardGui = ReplicatedStorage.Shared.Assets.Airdrop.ReservedAirdropBillboardGui;
+
+local function getOwnerText(p2: number) -- Line: 37
+    -- upvalues: Players (copy), UserHandler (copy)
+    local PlayerByUserId = Players:GetPlayerByUserId(p2);
+
+    if PlayerByUserId then
+        return `{PlayerByUserId.DisplayName} (@{PlayerByUserId.Name})`;
+    end;
+
+    local v3 = UserHandler.getUserInfos({ p2 })[1];
+
+    if v3 then
+        v3 = `{v3.DisplayName} (@{v3.Username})`;
+    end;
+
+    return v3;
+end;
+
+local function getCrateTop(p4) -- Line: 49
+    -- upvalues: Models (copy)
+    local v5 = Models[p4.modelName];
+    local BoundingBox, v6 = v5:GetBoundingBox();
+
+    return (p4.crateCFrame * v5:GetPivot():ToObjectSpace(BoundingBox)).Position + Vector3.new(0, v6.Y / 2, 0);
+end;
+
+function u1.new(u7) -- Line: 58
+    -- upvalues: u1 (copy), AirdropFlightUtil (copy), AirdropConstants (copy), Maid (copy), Models (copy), ReservedAirdropBillboardGui (copy), getOwnerText (copy)
+    local u8 = setmetatable({}, u1);
+    u8._explodeTime = u7.explodeTime or AirdropFlightUtil.getImpactTime(u7) + AirdropConstants.UNCLAIMED_LIFETIME;
+    u8._maid = Maid.new();
+    local Part = Instance.new("Part");
+    Part.Name = "ReservedAirdropBillboard";
+    Part.Anchored = true;
+    Part.CanCollide = false;
+    Part.CanQuery = false;
+    Part.CanTouch = false;
+    Part.Transparency = 1;
+    Part.Size = Vector3.new(0.2, 0.2, 0.2);
+    local v9 = Models[u7.modelName];
+    local BoundingBox, v10 = v9:GetBoundingBox();
+    Part.Position = (u7.crateCFrame * v9:GetPivot():ToObjectSpace(BoundingBox)).Position + Vector3.new(0, v10.Y / 2, 0);
+    u8._maid:GiveTask(Part);
+    local v11 = ReservedAirdropBillboardGui:Clone();
+    v11.AlwaysOnTop = true;
+    v11.StudsOffsetWorldSpace = Vector3.new(0, 1 + v11.Size.Y.Scale / 2, 0);
+    v11.Parent = Part;
+    local ForText = v11.ForText;
+    local Text = ForText.Text;
+    u8._maid:GiveTask(task.spawn(function() -- Line: 84
+        -- upvalues: getOwnerText (ref), u7 (copy), ForText (copy), Text (copy)
+        local v12 = getOwnerText(u7.ownerUserId);
+
+        if v12 then
+            ForText.Text = Text .. v12;
+        end;
+    end));
+    local TextLabel = v11.SelfDestructionText.TextLabel;
+    local Frame = v11.SelfDestructionText.Frame;
+    local Text2 = TextLabel.Text;
+
+    local function fitCountdownBar() -- Line: 97
+        -- upvalues: TextLabel (copy), Frame (copy)
+        local X = TextLabel.AbsoluteSize.X;
+
+        if X <= 0 then
+            return;
+        end;
+
+        local math_min_ret = math.min(TextLabel.TextBounds.X / X + 0.03, 1);
+
+        if math.abs(math_min_ret - Frame.Size.X.Scale) > 0.005 then
+            Frame.Size = UDim2.fromScale(math_min_ret, 1);
+        end;
+    end;
+
+    u8._maid:GiveTask(TextLabel:GetPropertyChangedSignal("TextBounds"):Connect(fitCountdownBar));
+    u8._maid:GiveTask(TextLabel:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitCountdownBar));
+    u8._maid:GiveTask(task.spawn(function() -- Line: 111
+        -- upvalues: u8 (copy), TextLabel (copy), Text2 (copy)
+        while true do
+            local v13 = u8._explodeTime - workspace:GetServerTimeNow();
+            local math_floor_ret = math.floor(v13);
+            local math_max_ret = math.max(math_floor_ret, 0);
+            TextLabel.Text = Text2 .. tostring(math_max_ret);
+            task.wait(0.25);
+        end;
+    end));
+    Part.Parent = workspace.EffectsJunk;
+
+    return u8;
+end;
+
+function u1.SetExplodeTime(p14: table, p15: number) -- Line: 127
+    p14._explodeTime = p15;
+end;
+
+function u1.Destroy(p16) -- Line: 131
+    p16._maid:Destroy();
+end;
+
+return u1;

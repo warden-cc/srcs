@@ -1,0 +1,368 @@
+--[[
+	NOMBRE: AmmoCountComponent
+	RUTA:   ReplicatedStorage.Client.Source.InGameHud.Components.BottomRightViewFrameInGameHudComponentClient.AmmoCountComponent
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:51
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local WeaponMetadata = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata);
+local ItemHandler = require(game.ReplicatedStorage.Shared.Source.Item.ItemHandler);
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local UtilityMetadata = require(game.ReplicatedStorage.Shared.Source.Utility.UtilityMetadata);
+local ProgressBarComponentClient = require(game.ReplicatedStorage.Client.Source.Progress.ReusableComponents.ProgressBarComponentClient);
+local React = require(game.ReplicatedStorage.Packages.React);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local v1 = Roact.PureComponent:extend(script.Name);
+
+local function textLabelComponent(p2) -- Line: 17
+    -- upvalues: Roact (copy)
+    local v3 = p2[Roact.Children] or {};
+    local text = p2.text;
+    local textTruncate = p2.textTruncate;
+    local v4 = p2.textColor or Color3.fromRGB(255, 255, 255);
+    local v5 = p2.font or Enum.Font.SourceSans;
+    local v6 = p2.size or UDim2.new(0, 0, 1, 0);
+
+    return Roact.createElement("TextLabel", {
+        TextTransparency = 0,
+        BackgroundTransparency = 1,
+        Text = text,
+        TextTruncate = textTruncate,
+        TextXAlignment = p2.textXAlignment or Enum.TextXAlignment.Left,
+        Font = v5,
+        TextSize = p2.fontSize or 18,
+        TextColor3 = v4,
+        Size = v6,
+        AutomaticSize = p2.automaticSize or Enum.AutomaticSize.X,
+        LayoutOrder = p2.layoutOrder
+    }, v3);
+end;
+
+local function cooldownBarComponent() -- Line: 47
+    -- upvalues: React (copy), Maid (copy), RoduxStore (copy), RunService (copy), Roact (copy), ProgressBarComponentClient (copy)
+    local u7, u8 = React.useState(false);
+    local v9, u10 = React.useBinding(0);
+    React.useEffect(function() -- Line: 52
+        -- upvalues: Maid (ref), RoduxStore (ref), u10 (copy), u7 (copy), u8 (copy), RunService (ref)
+        local u11 = Maid.new();
+
+        local function updateHookCooldownPercentageFraction() -- Line: 55
+            -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (copy), RunService (ref)
+            u11.cooldownPercentageFractionConn = RunService.Heartbeat:Connect(function() -- Line: 56, Name: updateCooldownPercentageFraction
+                -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (ref)
+                debug.profilebegin("heartbeat_ammoCountUpdCooldown");
+                local toolCountsClient = RoduxStore.store:getState().toolCountsClient;
+                local cooldownStartTick = toolCountsClient.cooldownStartTick;
+                local cooldownDuration = toolCountsClient.cooldownDuration;
+                local v12 = not (cooldownStartTick and (cooldownDuration and cooldownDuration > 0)) and 0 or (cooldownDuration - (tick() - cooldownStartTick)) / cooldownDuration;
+
+                if v12 > 0 then
+                    u10(v12);
+
+                    if not u7 then
+                        u8(true);
+                    end;
+                else
+                    u11.cooldownPercentageFractionConn = nil;
+                    u10(0);
+
+                    if u7 then
+                        u8(false);
+                    end;
+                end;
+
+                debug.profileend();
+            end);
+        end;
+
+        local function onCooldownStartTickChanged() -- Line: 91
+            -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (copy), RunService (ref)
+            u11.cooldownPercentageFractionConn = RunService.Heartbeat:Connect(function() -- Line: 56, Name: updateCooldownPercentageFraction
+                -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (ref)
+                debug.profilebegin("heartbeat_ammoCountUpdCooldown");
+                local toolCountsClient = RoduxStore.store:getState().toolCountsClient;
+                local cooldownStartTick = toolCountsClient.cooldownStartTick;
+                local cooldownDuration = toolCountsClient.cooldownDuration;
+                local v13 = not (cooldownStartTick and (cooldownDuration and cooldownDuration > 0)) and 0 or (cooldownDuration - (tick() - cooldownStartTick)) / cooldownDuration;
+
+                if v13 > 0 then
+                    u10(v13);
+
+                    if not u7 then
+                        u8(true);
+                    end;
+                else
+                    u11.cooldownPercentageFractionConn = nil;
+                    u10(0);
+
+                    if u7 then
+                        u8(false);
+                    end;
+                end;
+
+                debug.profileend();
+            end);
+        end;
+
+        local function onCooldownDurationChanged() -- Line: 95
+            -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (copy), RunService (ref)
+            u11.cooldownPercentageFractionConn = RunService.Heartbeat:Connect(function() -- Line: 56, Name: updateCooldownPercentageFraction
+                -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (ref)
+                debug.profilebegin("heartbeat_ammoCountUpdCooldown");
+                local toolCountsClient = RoduxStore.store:getState().toolCountsClient;
+                local cooldownStartTick = toolCountsClient.cooldownStartTick;
+                local cooldownDuration = toolCountsClient.cooldownDuration;
+                local v14 = not (cooldownStartTick and (cooldownDuration and cooldownDuration > 0)) and 0 or (cooldownDuration - (tick() - cooldownStartTick)) / cooldownDuration;
+
+                if v14 > 0 then
+                    u10(v14);
+
+                    if not u7 then
+                        u8(true);
+                    end;
+                else
+                    u11.cooldownPercentageFractionConn = nil;
+                    u10(0);
+
+                    if u7 then
+                        u8(false);
+                    end;
+                end;
+
+                debug.profileend();
+            end);
+        end;
+
+        u11.cooldownPercentageFractionConn = RunService.Heartbeat:Connect(function() -- Line: 56, Name: updateCooldownPercentageFraction
+            -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (copy)
+            debug.profilebegin("heartbeat_ammoCountUpdCooldown");
+            local toolCountsClient = RoduxStore.store:getState().toolCountsClient;
+            local cooldownStartTick = toolCountsClient.cooldownStartTick;
+            local cooldownDuration = toolCountsClient.cooldownDuration;
+            local v15 = not (cooldownStartTick and (cooldownDuration and cooldownDuration > 0)) and 0 or (cooldownDuration - (tick() - cooldownStartTick)) / cooldownDuration;
+
+            if v15 > 0 then
+                u10(v15);
+
+                if not u7 then
+                    u8(true);
+                end;
+            else
+                u11.cooldownPercentageFractionConn = nil;
+                u10(0);
+
+                if u7 then
+                    u8(false);
+                end;
+            end;
+
+            debug.profileend();
+        end);
+        u11.cooldownPercentageFractionConn = RunService.Heartbeat:Connect(function() -- Line: 56, Name: updateCooldownPercentageFraction
+            -- upvalues: RoduxStore (ref), u10 (ref), u7 (ref), u8 (ref), u11 (copy)
+            debug.profilebegin("heartbeat_ammoCountUpdCooldown");
+            local toolCountsClient = RoduxStore.store:getState().toolCountsClient;
+            local cooldownStartTick = toolCountsClient.cooldownStartTick;
+            local cooldownDuration = toolCountsClient.cooldownDuration;
+            local v16 = not (cooldownStartTick and (cooldownDuration and cooldownDuration > 0)) and 0 or (cooldownDuration - (tick() - cooldownStartTick)) / cooldownDuration;
+
+            if v16 > 0 then
+                u10(v16);
+
+                if not u7 then
+                    u8(true);
+                end;
+            else
+                u11.cooldownPercentageFractionConn = nil;
+                u10(0);
+
+                if u7 then
+                    u8(false);
+                end;
+            end;
+
+            debug.profileend();
+        end);
+        u11:GiveTask(RoduxStore.store:listenToKey("toolCountsClient", function(p17) -- Line: 102
+            return p17.toolCountsClient.cooldownStartTick;
+        end, onCooldownStartTickChanged));
+        u11:GiveTask(RoduxStore.store:listenToKey("toolCountsClient", function(p18) -- Line: 106
+            return p18.toolCountsClient.cooldownDuration;
+        end, onCooldownDurationChanged));
+
+        return function() -- Line: 110
+            -- upvalues: u11 (copy)
+            u11:Destroy();
+        end;
+    end, { u7 });
+
+    if u7 then
+        return Roact.createElement(ProgressBarComponentClient, {
+            size = UDim2.new(0.5, 0, 0, 2),
+            position = UDim2.new(0, 0, 1, 0),
+            anchorPoint = Vector2.new(0, 1),
+            percentageFraction = v9,
+            barColor = Color3.new(1, 1, 1)
+        });
+    end;
+end;
+
+local u22 = RoactRodux.connect({ "toolCountsClient" }, function(p19, p20) -- Line: 129
+    return {
+        text = p20.getAmmoCountText(p19)
+    };
+end)(function(p21) -- Line: 135
+    -- upvalues: Roact (copy), textLabelComponent (copy)
+    return Roact.createElement(textLabelComponent, {
+        fontSize = 40,
+        layoutOrder = 0,
+        text = p21.text,
+        font = Enum.Font.SourceSansSemibold
+    });
+end);
+local u26 = RoactRodux.connect({ "toolCountsClient", "tool" }, function(p23, p24) -- Line: 149
+    return {
+        text = p24.getReserveAmmoCountText(p23)
+    };
+end)(function(p25) -- Line: 155
+    -- upvalues: Roact (copy), textLabelComponent (copy)
+    return Roact.createElement(textLabelComponent, {
+        fontSize = 32,
+        layoutOrder = 2,
+        text = p25.text,
+        font = Enum.Font.SourceSans
+    }, {
+        Padding = Roact.createElement("UIPadding", {
+            PaddingTop = UDim.new(0, 8)
+        })
+    });
+end);
+
+function v1.render(p27) -- Line: 172
+    -- upvalues: WeaponMetadata (copy), UtilityMetadata (copy), ItemHandler (copy), Roact (copy), UIConstants (copy), u22 (copy), textLabelComponent (copy), u26 (copy), cooldownBarComponent (copy), FrameComponentClient (copy)
+    local props = p27.props;
+
+    if not props.shouldRender then
+        return;
+    end;
+
+    local tool = props.tool;
+
+    if not tool then
+        return;
+    end;
+
+    local Id = tool.Id;
+    local v28 = WeaponMetadata[Id] or UtilityMetadata[Id];
+
+    if v28 then
+        local layoutOrder = props.layoutOrder;
+        local class = v28.class;
+        local v29, v30, v31;
+
+        if class == "lightMelee" or class == "heavyMelee" then
+            v29 = function() -- Line: 202
+                -- upvalues: ItemHandler (ref), tool (copy)
+                local v32 = #ItemHandler.getInventoryItemConfig(tool).slashMetadata;
+
+                return tostring(v32);
+            end;
+
+            v30 = 110;
+
+            v31 = function(p33) -- Line: 198
+                return tostring(p33.toolCountsClient.slashCount);
+            end;
+        else
+            v30 = 192;
+
+            v31 = function(p34) -- Line: 208
+                return tostring(p34.toolCountsClient.clientAmmo);
+            end;
+
+            v29 = function(p35) -- Line: 211
+                local clientReserveAmmo = p35.toolCountsClient.clientReserveAmmo;
+
+                return not clientReserveAmmo and "--" or (clientReserveAmmo > 999 and "∞" or tostring(clientReserveAmmo));
+            end;
+        end;
+
+        local v36 = {
+            ListLayoutFrame = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 1, 0)
+            }, {
+                ListLayout = Roact.createElement("UIListLayout", {
+                    Padding = UDim.new(0, UIConstants.PADDING_XS),
+                    VerticalAlignment = Enum.VerticalAlignment.Center,
+                    HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                    FillDirection = Enum.FillDirection.Horizontal,
+                    SortOrder = Enum.SortOrder.LayoutOrder
+                }),
+                AmmoInMag = Roact.createElement(u22, {
+                    getAmmoCountText = v31
+                }),
+                Divider = Roact.createElement(textLabelComponent, {
+                    text = "/",
+                    fontSize = 24,
+                    layoutOrder = 1,
+                    font = Enum.Font.SourceSans
+                }, {
+                    Padding = Roact.createElement("UIPadding", {
+                        PaddingTop = UDim.new(0, 4)
+                    })
+                }),
+                ReserveAmmo = Roact.createElement(u26, {
+                    getReserveAmmoCountText = v29
+                })
+            }),
+            CooldownBar = Roact.createElement(cooldownBarComponent)
+        };
+        local v37 = {
+            ListLayout = Roact.createElement("UIListLayout", {
+                Padding = UDim.new(0, 0),
+                VerticalAlignment = Enum.VerticalAlignment.Top,
+                HorizontalAlignment = Enum.HorizontalAlignment.Left,
+                FillDirection = Enum.FillDirection.Vertical,
+                SortOrder = Enum.SortOrder.LayoutOrder
+            }),
+            Padding = Roact.createElement("UIPadding", {
+                PaddingLeft = UDim.new(0, UIConstants.PADDING_XS)
+            }),
+            AmmoFrameContainer = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                LayoutOrder = 1,
+                Size = UDim2.new(1, 0, 0.575, 0)
+            }, v36),
+            WeaponName = Roact.createElement(textLabelComponent, {
+                layoutOrder = 2,
+                text = v28.displayName,
+                textTruncate = Enum.TextTruncate.AtEnd,
+                size = UDim2.new(1, 0, 0.325, 0),
+                font = Enum.Font.SourceSans
+            })
+        };
+        local v38 = {
+            Frame = Roact.createElement("Frame", {
+                BackgroundTransparency = 1,
+                Size = UDim2.new(1, 0, 1, 0)
+            }, v37)
+        };
+
+        return Roact.createElement(FrameComponentClient, {
+            size = UDim2.new(0, v30, 0, 72),
+            color = Color3.fromRGB(35, 35, 35),
+            layoutOrder = layoutOrder
+        }, v38);
+    end;
+end;
+
+return v1;

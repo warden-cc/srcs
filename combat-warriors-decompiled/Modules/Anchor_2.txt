@@ -1,0 +1,387 @@
+--[[
+	NOMBRE: Anchor
+	RUTA:   ReplicatedStorage.Shared.Source.Weapon.WeaponMetadata.Metadata.Anchor
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:17
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+require(ReplicatedStorage.Shared.Vendor.Maid);
+local WeaponMetadataConstants = require(ReplicatedStorage.Shared.Source.Weapon.WeaponMetadataConstants);
+local TableUtil = require(ReplicatedStorage.Shared.Vendor.Table.TableUtil);
+local GloryKillsIds = require(ReplicatedStorage.Shared.Source.GloryKill.GloryKillsIds);
+local CaseIds = require(ReplicatedStorage.Shared.Source.Case.CaseIds);
+local NumberUtil = require(ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local SkillTemplateIds = require(ReplicatedStorage.Shared.Source.Skills.SkillTemplateIds);
+local SkillTemplates = require(ReplicatedStorage.Shared.Source.Skills.SkillTemplates);
+local Assets = ReplicatedStorage.Shared.Assets;
+local Melee = Assets.Melee;
+local Weapons = Assets.Items.Weapons;
+
+return function() -- Line: 19
+    -- upvalues: Melee (copy), TableUtil (copy), NumberUtil (copy), Weapons (copy), CaseIds (copy), GloryKillsIds (copy), SkillTemplates (copy), SkillTemplateIds (copy), WeaponMetadataConstants (copy)
+    local function getSlashTrailInfo(p1) -- Line: 20
+        return {
+            partsToApplyTo = { p1.Contents.Handle.WeldParts.TrailPart }
+        };
+    end;
+
+    local function getSlashHitboxInfo(p2) -- Line: 30
+        return {
+            hitboxPartsToUse = { p2.Hitboxes.Hitbox }
+        };
+    end;
+
+    local Children = Melee.IronSword.Sounds.DismembermentHits:GetChildren();
+
+    local function getRandomLimbDismembermentSound() -- Line: 43
+        -- upvalues: TableUtil (ref), Children (copy)
+        return TableUtil.chooseRandomValueFromArray(Children);
+    end;
+
+    local Children2 = Melee.Anchor.Sounds.Hits:GetChildren();
+
+    local function getRandomHitSound() -- Line: 48
+        -- upvalues: TableUtil (ref), Children2 (copy)
+        return TableUtil.chooseRandomValueFromArray(Children2);
+    end;
+
+    local Children3 = Melee.Anchor.Sounds.Slashes:GetChildren();
+
+    local function getHitInfo() -- Line: 54
+        -- upvalues: TableUtil (ref), Children2 (copy)
+        return {
+            sound = TableUtil.chooseRandomValueFromArray(Children2)
+        };
+    end;
+
+    local u3 = 1;
+
+    local function getSoundInfo(p4) -- Line: 61
+        -- upvalues: Children3 (copy), u3 (ref), NumberUtil (ref)
+        local v5 = {
+            soundsToPlay = {
+                {
+                    soundObject = Children3[u3],
+                    parent = p4.Hitboxes.Hitbox
+                }
+            }
+        };
+        u3 = NumberUtil.cycle(u3 + 1, 1, #Children3);
+
+        return v5;
+    end;
+
+    local v6, v7 = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponPresetSkillTemplateSets).create("heavyMelee", "axe");
+    local v8 = {
+        badgeProductId = 1044796742114964,
+        displayName = "Anchor",
+        icon = "rbxassetid://72941324376302",
+        tool = Weapons.Anchor,
+        clientClassModulePath = game.ReplicatedStorage.Client.Source.Melee.MeleeClientClasses.AnchorClient
+    };
+    local v9 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Melee.MeleeWeaponServer;
+    v8.serverClassModulePath = v9;
+    v8.disabledInRanked = false;
+    v8.offsale = false;
+    v8.vaulted = false;
+    v8.refundIfVaulted = false;
+    v8.damage = 64;
+    v8.hitboxTipExtensions = {
+        Hitbox = Vector3.new(0, -3.75, 0)
+    };
+    v8.lethalLimbDismembermentChance = 0.04;
+    v8.nonLethalLimbDismembermentChance = 0.66;
+    v8.limbDismembermentChanceOnKill = 1;
+    v8.type = "weapon";
+    v8.archetype = "blunt";
+    v8.class = nil;
+    v8.rarity = "legendary";
+    v8.isPrestige = true;
+    v8.caseIds = { CaseIds.adoration };
+    v8.equipDuration = nil;
+    v8.cooldown = 2.65;
+    v8.slashMetadata = {
+        {
+            animation = Melee.Anchor.Animations.Slash1,
+
+            getLimbDismembermentInfo = function() -- Line: 119, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "destroy",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 132, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = { {
+                            type = "slash",
+                            scale = 2
+                        } }
+                };
+            end,
+
+            getSoundInfo = function(p10) -- Line: 144, Name: getSoundInfo
+                -- upvalues: Melee (ref)
+                return {
+                    soundsToPlay = {
+                        {
+                            soundObject = Melee.Anchor.Sounds.Slashes["1"],
+                            parent = p10.Hitboxes.Hitbox
+                        }
+                    }
+                };
+            end
+        },
+        {
+            animation = Melee.Anchor.Animations.Slash2,
+
+            getLimbDismembermentInfo = function() -- Line: 162, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "destroy",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 175, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = { {
+                            type = "slash",
+                            scale = 2,
+                            rotationSign = -1
+                        } }
+                };
+            end,
+
+            getSoundInfo = function(p11) -- Line: 189, Name: getSoundInfo
+                -- upvalues: Melee (ref)
+                return {
+                    soundsToPlay = {
+                        {
+                            soundObject = Melee.Anchor.Sounds.Slashes["2"],
+                            parent = p11.Hitboxes.Hitbox
+                        }
+                    }
+                };
+            end
+        },
+        {
+            animation = Melee.Anchor.Animations.Slash3,
+
+            getLimbDismembermentInfo = function() -- Line: 207, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "destroy",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo,
+
+            getVFXPartInfo = function() -- Line: 220, Name: getVFXPartInfo
+                return {
+                    vfxPartsInfo = {
+                        {
+                            type = "slash",
+                            scale = 2,
+
+                            modifyCFrame = function(p12) -- Line: 228, Name: modifyCFrame
+                                return p12 * CFrame.Angles(0, 0, 1.5707963267948966);
+                            end
+                        }
+                    }
+                };
+            end,
+
+            getSoundInfo = function(p13) -- Line: 236, Name: getSoundInfo
+                -- upvalues: Melee (ref)
+                return {
+                    soundsToPlay = {
+                        {
+                            soundObject = Melee.Anchor.Sounds.Slashes["3"],
+                            parent = p13.Hitboxes.Hitbox
+                        }
+                    }
+                };
+            end
+        }
+    };
+    v8.gkConfig = {
+        gkId = GloryKillsIds.anchor,
+        getSlashTrailInfo = getSlashTrailInfo,
+        getSlashSoundInfo = getSoundInfo,
+
+        getStabInSoundsToPlay = function() -- Line: 259, Name: getStabInSoundsToPlay
+            -- upvalues: TableUtil (ref), Children2 (copy)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children2)
+                }
+            };
+        end,
+
+        getStabOutSoundsToPlay = function() -- Line: 266, Name: getStabOutSoundsToPlay
+            -- upvalues: TableUtil (ref), Children2 (copy)
+            return {
+                {
+                    soundObject = TableUtil.chooseRandomValueFromArray(Children2)
+                }
+            };
+        end
+    };
+    local v14 = {
+        maxDistanceToFinish = 12,
+        animation = Melee.Anchor.Animations.Finish
+    };
+    local v15 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Melee.MeleeFinishServerCallbackConfigs.AnchorMeleeFinishServerCallbackConfigs;
+    v14.finishServerCallbackConfigsModulePath = v15;
+
+    function v14.finishClientClassCreatedCallback(u16) -- Line: 281
+        local SkillsUtil = require(game.ReplicatedStorage.Shared.Source.Skills.SkillsUtil);
+        local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+        local RaycastUtil = require(game.ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+        local WeaponIds = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+        local _maid = u16._maid;
+        _maid:GiveTask(u16.animations.finish:GetMarkerReachedSignal("createExplosion"):Connect(function() -- Line: 289
+            -- upvalues: u16 (copy), SkillsUtil (copy), VFXClient (copy)
+            local v17 = u16:getFinishRemotePromise():timeout(1):expect();
+            local _, v18 = SkillsUtil.raycastForSlam({
+                rayOriginLookOffset = 2,
+                standingCf = u16._character.HumanoidRootPart.CFrame
+            });
+            v17:FireServer("createExplosion", {
+                explodeCF = v18
+            });
+            VFXClient.runEffect("AnchorGeneral", { v18 }, "finishExplosion");
+            v17:FireServer("createExplosionBlood", {
+                explodeCF = v18
+            });
+            VFXClient.runEffect("BodyFlicker", {
+                "vertical",
+                u16._character,
+                false,
+                0.33
+            });
+        end));
+        _maid:GiveTask(u16.animations.finish:GetMarkerReachedSignal("floorScrape"):Connect(function() -- Line: 309
+            -- upvalues: u16 (copy), WeaponIds (copy), RaycastUtil (copy), VFXClient (copy)
+            local v19;
+
+            if u16.model:GetAttribute("ItemId") == WeaponIds.anchor then
+                v19 = u16.model.Contents.Handle.WeldParts.Anchor.CFrame;
+            else
+                v19 = u16.model.Hitboxes:FindFirstChildWhichIsA("BasePart").CFrame;
+            end;
+
+            local Position = (v19 * CFrame.new(0, -3, 0)).Position;
+            local v20 = RaycastUtil.genericRaycast({
+                visualize = true,
+                direction = Vector3.new(0, -2, 0),
+                ignoreCharacters = true,
+                origin = Position
+            });
+            local v21 = { (RaycastUtil.getRayCfWithLookDir(Position, Vector3.new(0, -2, 0), v20, -v19.LookVector)) };
+            VFXClient.runEffect("AnchorGeneral", v21, "floorScrape");
+        end));
+    end;
+
+    function v14.getStartSoundInfo(p22) -- Line: 331
+        -- upvalues: Melee (ref)
+        return {
+            soundsToPlay = {
+                {
+                    stopIfCanceled = true,
+                    soundObject = Melee.Anchor.Sounds.Finish,
+                    parent = p22.Contents.Handle
+                }
+            }
+        };
+    end;
+
+    v14.slashMetadata = {
+        {
+            getLimbDismembermentInfo = function() -- Line: 348, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "destroy",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getSoundInfo = getSoundInfo,
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo
+        },
+        {
+            getLimbDismembermentInfo = function() -- Line: 380, Name: getLimbDismembermentInfo
+                -- upvalues: TableUtil (ref), Children (copy)
+                return {
+                    type = "destroy",
+                    sound = TableUtil.chooseRandomValueFromArray(Children)
+                };
+            end,
+
+            getSoundInfo = getSoundInfo,
+            getHitInfo = getHitInfo,
+            getHitboxInfo = getSlashHitboxInfo,
+            getTrailInfo = getSlashTrailInfo
+        }
+    };
+    v8.finishMetadata = v14;
+    v8.flourishMetadata = {
+        animation = Melee.Anchor.Animations.Flourish,
+        sound = Melee.Anchor.Sounds.Flourish,
+        getTrailInfo = getSlashTrailInfo
+    };
+    v8.parryMetadata = {
+        {
+            animation = Melee.Anchor.Animations.Parry
+        }
+    };
+    v8.idleMetadata = {
+        animation = Melee.Anchor.Animations.Idle,
+        coreAnimation = Melee.Anchor.Animations.CoreIdle,
+        coreTransitionAnimation = Melee.Anchor.Animations.CoreTransition,
+        coreTransitionSound = Melee.Anchor.Sounds.CoreIdleTransition,
+        getCoreTrailInfo = getSlashTrailInfo
+    };
+    v8.equipMetadata = {
+        animation = Melee.Anchor.Animations.Equip,
+        getTrailInfo = getSlashTrailInfo,
+        sound = Melee.IronSword.Sounds.Equip
+    };
+    v8.unequipMetadata = {
+        sound = Melee.IronSword.Sounds.Unequip
+    };
+    v8.skillConfigs = TableUtil.shallowMerge(v6, {
+        skill1 = SkillTemplates[SkillTemplateIds.anchorSkill1],
+        skill2 = SkillTemplates[SkillTemplateIds.anchorSlam]
+    });
+    v8.defaultSkillSlots = TableUtil.shallowMerge(v7, {
+        skill1 = "skill1",
+        skill2 = "skill2"
+    });
+    v8.creditsPrice = nil;
+    v8.level = 0;
+    v8.unlockFirst = nil;
+    v8.walkSpeedMultiplierWhenEquipped = 1;
+    v8.statsToShow = WeaponMetadataConstants.meleeStatsToShow;
+
+    return v8;
+end;

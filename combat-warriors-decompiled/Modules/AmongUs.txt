@@ -1,0 +1,61 @@
+--[[
+	NOMBRE: AmongUs
+	RUTA:   ReplicatedStorage.Shared.Source.KillEffect.KillEffectsMetadata.Configs.AmongUs
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:00
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local AmongUs = game.ReplicatedStorage.Shared.Assets.Cosmetics.KillEffects.AmongUs;
+local u1 = {
+    Torso = true,
+    Humanoid = true,
+    ["Left Leg"] = true,
+    ["Right Leg"] = true,
+    Pants = true
+};
+
+return function() -- Line: 10
+    -- upvalues: u1 (copy), AmongUs (copy)
+    return {
+        displayName = "sus",
+        icon = "rbxassetid://11682508277",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+
+        apply = function(p2) -- Line: 22
+            -- upvalues: u1 (ref), AmongUs (ref)
+            local VisualEffectsUtil = require(game.ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+            local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+            local KillEffectsUtilClient = require(game.ReplicatedStorage.Client.Source.KillEffect.KillEffectsUtilClient);
+            local Torso = p2.Torso;
+            KillEffectsUtilClient.makeCharacterDisappear(p2, nil, {
+                anchorHrp = false,
+                namesToKeep = u1
+            });
+            Torso.Transparency = 1;
+            local v3 = AmongUs.AmongUs:Clone();
+            v3.Parent = p2;
+            local Weld = Instance.new("Weld");
+            Weld.Part0 = Torso;
+            Weld.Part1 = v3.PrimaryPart;
+            Weld.C0 = CFrame.new(0, -0.66, 0);
+            Weld.Parent = Torso;
+
+            for _, descendant in pairs(v3.Flesh.Attachment:GetDescendants()) do
+                if descendant:IsA("ParticleEmitter") then
+                    VisualEffectsUtil.emit(descendant);
+                end;
+            end;
+
+            SoundHandler.playSound({
+                playType = "noDestroy",
+                soundObject = v3.Flesh.Sound
+            });
+        end
+    };
+end;

@@ -1,0 +1,269 @@
+--[[
+	NOMBRE: AirdropTypeConfigs
+	RUTA:   ReplicatedStorage.Shared.Source.Airdrop.AirdropTypeConfigs
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local GiveRandomWinterReward = require(ReplicatedStorage.Shared.Source.Winter2025Event.Helpers.GiveRandomWinterReward);
+local MythicalHandler = require(ReplicatedStorage.Shared.Source.Mythical.MythicalHandler);
+local NpcHandler = require(ReplicatedStorage.Shared.Source.NPC.NpcHandler);
+local NumberUtil = require(ReplicatedStorage.Shared.Source.Number.NumberUtil);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local StateHandler = require(ReplicatedStorage.Shared.Source.State.StateHandler);
+local GeneralRewards = require(ReplicatedStorage.Shared.Source.Winter2025Event.Rewards.GeneralRewards);
+local MeltRewards = require(ReplicatedStorage.Shared.Source.Winter2025Event.Rewards.MeltRewards);
+local CreditRewardsSmall = require(ReplicatedStorage.Shared.Source.Winter2025Event.Rewards.CreditRewardsSmall);
+local CreditRewardsLarge = require(ReplicatedStorage.Shared.Source.Winter2025Event.Rewards.CreditRewardsLarge);
+local Network = require(ReplicatedStorage.Shared.Vendor.Network);
+local Airdrop = game.ReplicatedStorage.Shared.Assets.Airdrop;
+
+return {
+    rpg = {
+        displayName = "RPG",
+        createSystemChat = false,
+        modelTemplate = Airdrop.Models.AirdropPod:Clone(),
+        color = Color3.new(1, 1, 1),
+        autoDropConfig = {
+            allowedInNonPrivateServers = false,
+            allowedInPrivateServers = true,
+            minPlayersToDrop = 0,
+            minPlayersForIntervalCalc = 1,
+            maxPlayersForIntervalCalc = 50,
+            minIntervalForIntervalCalc = 300,
+            maxIntervalForIntervalCalc = 600
+        },
+
+        onOpen = function(p1) -- Line: 39, Name: onOpen
+            local l_require = require;
+            local v2 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Item.ItemHandlerServer;
+            local v3 = l_require(v2);
+            local WeaponIds = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+            local l_require2 = require;
+            local v4 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Airdrop.AirdropHandlerServer;
+            local v5 = l_require2(v4);
+            v5.giveOpenEffects(p1, {
+                forcefieldDuration = 2
+            });
+            v3.equipItemAssets(p1, WeaponIds.airdropRPG, "weapon");
+            v5.giveRandomUtilityItems(p1, 1);
+        end
+    },
+    mythical = {
+        displayName = "Mythical Weapon",
+        createSystemChat = true,
+        modelTemplate = Airdrop.Models.AirdropPod:Clone(),
+        color = Color3.fromRGB(0, 255, 247),
+        autoDropConfig = {
+            allowedInNonPrivateServers = true,
+            allowedInPrivateServers = false,
+            minPlayersToDrop = 12,
+            minPlayersForIntervalCalc = 1,
+            maxPlayersForIntervalCalc = 50,
+            minIntervalForIntervalCalc = 1200,
+            maxIntervalForIntervalCalc = 1800
+        },
+
+        onOpen = function(p6) -- Line: 68, Name: onOpen
+            -- upvalues: NumberUtil (copy), RoduxStore (copy), NpcHandler (copy)
+            local l_require = require;
+            local v7 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Airdrop.AirdropHandlerServer;
+            local v8 = l_require(v7);
+            local l_require2 = require;
+            local v9 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Utility.Puck.PuckHandlerServer;
+            local v10 = l_require2(v9);
+            local v11 = NumberUtil.mapClamp(RoduxStore.store:getState().server.numOfPlayers, 5, 50, 40, 80);
+            local PlayerPuck = v10.getPlayerPuck(p6);
+
+            if PlayerPuck then
+                PlayerPuck = NpcHandler.fromCharacter(PlayerPuck);
+            end;
+
+            if PlayerPuck then
+                PlayerPuck:cancelPlayerBuffs();
+            end;
+
+            v8.giveMythicalOpenEffects(p6, {
+                maxHealthToAdd = v11
+            });
+            v8.giveOpenEffects(p6, {
+                forcefieldDuration = 2
+            });
+            v8.giveRandomMythicalNotInInventory(p6);
+            v8.giveRandomUtilityItems(p6, 1);
+        end,
+
+        extraInfoText = `Mythical Airdrops also grant\n<b>Buffs</b>\n{MythicalHandler.getExtraReservedAirdropBenefitsText()}\n<b>Debuffs</b>\n{MythicalHandler.getExtraReservedAirdropDebuffsText()}`
+    },
+    spec = {
+        displayName = "Spec/Gun",
+        createSystemChat = true,
+        modelTemplate = Airdrop.Models.AirdropPod:Clone(),
+        color = Color3.fromRGB(255, 170, 0),
+        autoDropConfig = {
+            allowedInNonPrivateServers = true,
+            allowedInPrivateServers = false,
+            minPlayersToDrop = 12,
+            minPlayersForIntervalCalc = 1,
+            maxPlayersForIntervalCalc = 50,
+            minIntervalForIntervalCalc = 960,
+            maxIntervalForIntervalCalc = 1440
+        },
+
+        onOpen = function(p12) -- Line: 107, Name: onOpen
+            -- upvalues: NpcHandler (copy)
+            local l_require = require;
+            local v13 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Airdrop.AirdropHandlerServer;
+            local v14 = l_require(v13);
+            local l_require2 = require;
+            local v15 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Utility.Puck.PuckHandlerServer;
+            local PlayerPuck = l_require2(v15).getPlayerPuck(p12);
+
+            if PlayerPuck then
+                PlayerPuck = NpcHandler.fromCharacter(PlayerPuck);
+            end;
+
+            if PlayerPuck then
+                PlayerPuck:cancelPlayerBuffs();
+            end;
+
+            v14.giveOpenEffects(p12, {
+                forcefieldDuration = 2
+            });
+            v14.giveRandomSpec(p12);
+            v14.giveRandomUtilityItems(p12, 1);
+        end
+    },
+    winter2025 = {
+        displayName = "Winter Giftdrop",
+        excludeFromTimedDrops = true,
+        ignoreMythicals = true,
+        createSystemChat = true,
+        notificationMessage = "A Christmas surprise is dropping from the sky!",
+        modelTemplate = { Airdrop.Models.GiftboxCaseRed:Clone(), Airdrop.Models.GiftboxCaseGreen:Clone(), Airdrop.Models.GiftboxCaseBlue:Clone() },
+        notificationSound = Airdrop.ChristmasAirdropJetNotificationSound,
+        color = Color3.fromRGB(87, 188, 219),
+        timeUntilCanClaimAgain = RunService:IsStudio() and 5 or 480,
+        autoDropConfig = {
+            allowedInNonPrivateServers = true,
+            allowedInPrivateServers = false,
+            minPlayersToDrop = 0,
+            minPlayersForIntervalCalc = 1,
+            maxPlayersForIntervalCalc = 50,
+            minIntervalForIntervalCalc = 960,
+            maxIntervalForIntervalCalc = 1440
+        },
+
+        onOpen = function(p16) -- Line: 150, Name: onOpen
+            -- upvalues: GiveRandomWinterReward (copy), GeneralRewards (copy)
+            GiveRandomWinterReward(p16, GeneralRewards);
+        end
+    },
+    melt = {
+        displayName = "Melt Giftdrop",
+        excludeFromTimedDrops = true,
+        ignoreMythicals = true,
+        createSystemChat = true,
+        notificationMessage = "A Melt Giveaway has been triggered! Claim a melt giftbox for a free reward",
+        modelTemplate = Airdrop.Models.MeltGiftboxCase,
+        notificationSound = Airdrop.ChristmasAirdropJetNotificationSound,
+        color = Color3.fromRGB(87, 188, 219),
+        timeUntilCanClaimAgain = RunService:IsStudio() and 5 or 480,
+        autoDropConfig = {
+            allowedInNonPrivateServers = true,
+            allowedInPrivateServers = false,
+            minPlayersToDrop = 0,
+            minPlayersForIntervalCalc = 1,
+            maxPlayersForIntervalCalc = 50,
+            minIntervalForIntervalCalc = 960,
+            maxIntervalForIntervalCalc = 1440
+        },
+
+        onOpen = function(p17) -- Line: 175, Name: onOpen
+            -- upvalues: GiveRandomWinterReward (copy), MeltRewards (copy)
+            GiveRandomWinterReward(p17, MeltRewards);
+        end
+    },
+    creditsSmall = {
+        displayName = "Credits Giftdrop",
+        excludeFromTimedDrops = true,
+        notificationSound = "none",
+        ignoreMythicals = true,
+        createSystemChat = false,
+        modelTemplate = { Airdrop.Models.GiftboxCaseRed:Clone(), Airdrop.Models.GiftboxCaseGreen:Clone(), Airdrop.Models.GiftboxCaseBlue:Clone() },
+        color = Color3.fromRGB(206, 219, 87),
+        timeUntilCanClaimAgain = RunService:IsStudio() and 5 or 3300,
+        autoDropConfig = {
+            allowedInNonPrivateServers = true,
+            allowedInPrivateServers = false,
+            minPlayersToDrop = 0,
+            minPlayersForIntervalCalc = 1,
+            maxPlayersForIntervalCalc = 50,
+            minIntervalForIntervalCalc = 960,
+            maxIntervalForIntervalCalc = 1440
+        },
+
+        canOpen = function(p18) -- Line: 203, Name: canOpen
+            -- upvalues: StateHandler (copy), Network (copy)
+            if StateHandler.getDataStore(p18).winter2025.contributionEvent.contributions() <= 0 then
+                Network:FireClient(p18, "AddToastNotification", {
+                    preset = "error",
+                    text = "You must have contributed Melt to open this crate!",
+                    duration = 3,
+                    shouldPlayDefaultSound = true
+                });
+
+                return false;
+            end;
+        end,
+
+        onOpen = function(p19) -- Line: 219, Name: onOpen
+            -- upvalues: GiveRandomWinterReward (copy), CreditRewardsSmall (copy)
+            GiveRandomWinterReward(p19, CreditRewardsSmall);
+        end
+    },
+    creditsLarge = {
+        displayName = "Credits Giftdrop",
+        excludeFromTimedDrops = true,
+        ignoreMythicals = true,
+        createSystemChat = true,
+        notificationMessage = "Credits are falling from the sky! Collect the crate for a free reward",
+        modelTemplate = { Airdrop.Models.GiftboxCaseRed:Clone(), Airdrop.Models.GiftboxCaseGreen:Clone(), Airdrop.Models.GiftboxCaseBlue:Clone() },
+        notificationSound = Airdrop.ChristmasAirdropJetNotificationSound,
+        color = Color3.fromRGB(206, 219, 87),
+        timeUntilCanClaimAgain = RunService:IsStudio() and 5 or 3300,
+        autoDropConfig = {
+            allowedInNonPrivateServers = true,
+            allowedInPrivateServers = false,
+            minPlayersToDrop = 0,
+            minPlayersForIntervalCalc = 1,
+            maxPlayersForIntervalCalc = 50,
+            minIntervalForIntervalCalc = 960,
+            maxIntervalForIntervalCalc = 1440
+        },
+
+        canOpen = function(p20) -- Line: 248, Name: canOpen
+            -- upvalues: StateHandler (copy), Network (copy)
+            if StateHandler.getDataStore(p20).winter2025.contributionEvent.contributions() <= 0 then
+                Network:FireClient(p20, "AddToastNotification", {
+                    preset = "error",
+                    text = "You must have contributed Melt to open this crate!",
+                    duration = 3,
+                    shouldPlayDefaultSound = true
+                });
+
+                return false;
+            end;
+        end,
+
+        onOpen = function(p21) -- Line: 264, Name: onOpen
+            -- upvalues: GiveRandomWinterReward (copy), CreditRewardsLarge (copy)
+            GiveRandomWinterReward(p21, CreditRewardsLarge);
+        end
+    }
+};

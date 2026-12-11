@@ -1,0 +1,259 @@
+--[[
+	NOMBRE: AlertsUIController
+	RUTA:   ReplicatedStorage.Client.Source.UI.AlertsUIController
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:07
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local u1 = {};
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Signal = require(ReplicatedStorage.Packages.Signal);
+local MainMenuVariantClient = require(ReplicatedStorage.Client.Source.MainMenu.MainMenuVariantClient);
+local MenuSoundsClient = require(ReplicatedStorage.Client.Source.MainMenu.MenuSoundsClient);
+local MenuThemeClient = require(ReplicatedStorage.Client.Source.MainMenu.MenuThemeClient);
+local AlertQueueClient = require(ReplicatedStorage.Client.Source.UI.AlertQueueClient);
+local ToastUIController = require(ReplicatedStorage.Client.Source.UI.ToastUIController);
+local GuiHelper = require(ReplicatedStorage.Client.Source.UI.Utils.GuiHelper);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local Network = require(ReplicatedStorage.Shared.Vendor.Network);
+local script_AlertsUIPane = require(script.AlertsUIPane);
+local u2 = nil;
+local u3 = Signal.new();
+local u4 = nil;
+local u5 = nil;
+
+local function invoke(u6: string, u7: any) -- Line: 67
+    -- upvalues: Network (copy), ToastUIController (copy)
+    task.spawn(function() -- Line: 68
+        -- upvalues: Network (ref), u6 (copy), u7 (copy), ToastUIController (ref)
+        local v8, v9 = Network:InvokeServer(u6, u7);
+
+        if v8 then
+            ToastUIController.add({
+                preset = "success",
+                text = v9 == nil and "Done" or tostring(v9)
+            });
+
+            return;
+        end;
+
+        ToastUIController.add({
+            preset = "error",
+            text = tostring(v9)
+        });
+    end);
+end;
+
+local function render() -- Line: 78
+    -- upvalues: u4 (ref), AlertQueueClient (copy), u2 (ref)
+    local v10 = u4;
+
+    if not v10 then
+        return;
+    end;
+
+    local Dots = AlertQueueClient.getDots();
+    u2:Render({
+        title = v10.title,
+        message = v10.message,
+        isMessageRichText = v10.messageRichText == true,
+        icon = v10.icon,
+        art = v10.thumbnail,
+        confirmText = v10.buttonText or (Dots[#Dots] == "next" and "Next" or "OK"),
+        dismissText = v10.showDismissButton and "Dismiss" or nil
+    });
+    u2:SetDots(Dots);
+end;
+
+local function openAlert(p11: table, p12: function) -- Line: 99
+    -- upvalues: u2 (ref), u3 (copy), u4 (ref), u5 (ref), render (copy), RoduxStore (copy)
+    if not u2 then
+        u3:Wait();
+    end;
+
+    local v13 = u2:IsOpen();
+
+    if v13 then
+        u2:Turn();
+    end;
+
+    u4 = p11;
+    u5 = p12;
+    render();
+
+    if not v13 then
+        u2:SetOpen(true);
+    end;
+
+    if RoduxStore.store:getState().platformClient.inputMode == "gamepad" then
+        u2:SelectConfirm();
+    end;
+end;
+
+local function finishAlert() -- Line: 124
+    -- upvalues: u4 (ref), u5 (ref)
+    local v14 = u4;
+    local v15 = u5;
+
+    if not (v14 and v15) then
+        return nil;
+    end;
+
+    u4 = nil;
+    u5 = nil;
+
+    if v14.onClose then
+        task.spawn(v14.onClose);
+    end;
+
+    v15();
+
+    return v14;
+end;
+
+local function confirm() -- Line: 141
+    -- upvalues: u4 (ref), u5 (ref), Network (copy), ToastUIController (copy)
+    local v16 = u4;
+    local v17 = u5;
+
+    if v16 and v17 then
+        u4 = nil;
+        u5 = nil;
+
+        if v16.onClose then
+            task.spawn(v16.onClose);
+        end;
+
+        v17();
+    else
+        v16 = nil;
+    end;
+
+    if not v16 then
+        return;
+    end;
+
+    if v16.customRewardButton then
+        Network:FireServer("ClaimRewardCustomButton");
+
+        return;
+    end;
+
+    if v16.onAcknowledgedFireEvent then
+        Network:FireServer(v16.onAcknowledgedFireEvent);
+    end;
+
+    if v16.onAcknowledgedInvokeEvent then
+        local onAcknowledgedInvokeEvent = v16.onAcknowledgedInvokeEvent;
+        local invokeData = v16.invokeData;
+        task.spawn(function() -- Line: 68
+            -- upvalues: Network (ref), onAcknowledgedInvokeEvent (copy), invokeData (copy), ToastUIController (ref)
+            local v18, v19 = Network:InvokeServer(onAcknowledgedInvokeEvent, invokeData);
+
+            if v18 then
+                ToastUIController.add({
+                    preset = "success",
+                    text = v19 == nil and "Done" or tostring(v19)
+                });
+
+                return;
+            end;
+
+            ToastUIController.add({
+                preset = "error",
+                text = tostring(v19)
+            });
+        end);
+    end;
+end;
+
+local function dismiss() -- Line: 162
+    -- upvalues: u4 (ref), u5 (ref), Network (copy), ToastUIController (copy)
+    local v20 = u4;
+    local v21 = u5;
+
+    if v20 and v21 then
+        u4 = nil;
+        u5 = nil;
+
+        if v20.onClose then
+            task.spawn(v20.onClose);
+        end;
+
+        v21();
+    else
+        v20 = nil;
+    end;
+
+    if v20 then
+        local invokeData = v20.invokeData;
+        local u22 = "AcknowledgePendingAlert";
+        task.spawn(function() -- Line: 68
+            -- upvalues: Network (ref), u22 (copy), invokeData (copy), ToastUIController (ref)
+            local v23, v24 = Network:InvokeServer(u22, invokeData);
+
+            if v23 then
+                ToastUIController.add({
+                    preset = "success",
+                    text = v24 == nil and "Done" or tostring(v24)
+                });
+
+                return;
+            end;
+
+            ToastUIController.add({
+                preset = "error",
+                text = tostring(v24)
+            });
+        end);
+    end;
+end;
+
+local function onQueueChanged() -- Line: 169
+    -- upvalues: u4 (ref), render (copy), u2 (ref)
+    if u4 then
+        render();
+
+        return;
+    end;
+
+    if u2:IsOpen() then
+        u2:SetOpen(false);
+    end;
+end;
+
+function u1.queue(u25: table) -- Line: 179
+    -- upvalues: AlertQueueClient (copy), openAlert (copy)
+    AlertQueueClient.push({
+        priority = AlertQueueClient.Priorities.Alert,
+
+        open = function(p26) -- Line: 182, Name: open
+            -- upvalues: openAlert (ref), u25 (copy)
+            openAlert(u25, p26);
+        end
+    });
+end;
+
+function u1.Start(p27) -- Line: 189
+    -- upvalues: Network (copy), u1 (copy), GuiHelper (copy), u2 (ref), script_AlertsUIPane (copy), MenuThemeClient (copy), MainMenuVariantClient (copy), MenuSoundsClient (copy), confirm (copy), dismiss (copy), AlertQueueClient (copy), onQueueChanged (copy), u3 (copy)
+    Network:BindEvents({
+        CreateAlertFrame = function(p28: string, p29: table) -- Line: 192, Name: CreateAlertFrame
+            -- upvalues: u1 (ref)
+            u1.queue(p29);
+        end
+    });
+    local v30 = GuiHelper:Get("Alerts");
+    v30.Enabled = true;
+    u2 = script_AlertsUIPane.new(v30);
+    MenuThemeClient.follow(v30, MainMenuVariantClient.getIsFlatLook, MainMenuVariantClient.getIsRoundedLook);
+    MenuSoundsClient.hookGui(v30);
+    u2.ConfirmRequestedSignal:Connect(confirm);
+    u2.DismissRequestedSignal:Connect(dismiss);
+    AlertQueueClient.ChangedSignal:Connect(onQueueChanged);
+    u3:Fire();
+end;
+
+return u1;

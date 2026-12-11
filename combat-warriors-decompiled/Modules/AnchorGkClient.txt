@@ -1,0 +1,135 @@
+--[[
+	NOMBRE: AnchorGkClient
+	RUTA:   ReplicatedStorage.Client.Source.GloryKill.GloryKillClasses.AnchorGkClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local VFXClient = require(game.ReplicatedStorage.Client.Source.VFX.VFXClient);
+local ItemModelClient = require(game.ReplicatedStorage.Client.Source.Inventory.ItemModelClient);
+local RaycastUtil = require(game.ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local SoundHandler = require(game.ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local WeaponIds = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local WeaponForms = require(game.ReplicatedStorage.Shared.Source.Weapon.WeaponForms);
+local BaseDuoGkClient = require(game.ReplicatedStorage.Client.Source.GloryKill.BaseDuoGkClient);
+local Melee = game.ReplicatedStorage.Shared.Assets.Melee;
+local u1 = setmetatable({}, BaseDuoGkClient);
+u1.__index = u1;
+
+function u1.new(u2, p3, u4, p5, p6, p7, p8) -- Line: 15
+    -- upvalues: BaseDuoGkClient (copy), u1 (copy), WeaponIds (copy), WeaponForms (copy), ItemModelClient (copy), RaycastUtil (copy), VFXClient (copy), SoundHandler (copy), Melee (copy)
+    local v9 = BaseDuoGkClient.new(u2, p3, u4, p5, p6, p7, p8);
+    local u10 = setmetatable(v9, u1);
+    local _maid = u10._maid;
+    u10._tool = u2;
+    u10:hookGkRE(function(p11, p12) -- Line: 22
+        -- upvalues: u10 (copy)
+        if p11 == "hit1" then
+            u10:onHit1();
+
+            return;
+        end;
+
+        if p11 == "hit2" then
+            u10:onHit2();
+
+            return;
+        end;
+
+        if p11 == "finalHit" then
+            u10:onFinalHit(p12);
+        end;
+    end);
+    _maid:GiveTask(p6:GetMarkerReachedSignal("startDrag"):Connect(function() -- Line: 32
+        -- upvalues: u10 (copy)
+        u10:onStartDrag();
+    end));
+    _maid:GiveTask(p6:GetMarkerReachedSignal("endDrag"):Connect(function() -- Line: 35
+        -- upvalues: _maid (copy)
+        _maid.endDrag = nil;
+    end));
+    _maid:GiveTask(p6:GetMarkerReachedSignal("floorScrape"):Connect(function() -- Line: 38
+        -- upvalues: u10 (copy), u2 (copy), WeaponIds (ref), WeaponForms (ref), ItemModelClient (ref), RaycastUtil (ref), VFXClient (ref), SoundHandler (ref), Melee (ref)
+        if u10._isLocalPlayerGking or u10._isLocalPlayerVictim then
+            local v13;
+
+            if u2:GetAttribute("ItemId") == WeaponIds.anchor then
+                v13 = u2.Contents.Handle.WeldParts.Anchor.CFrame;
+            else
+                v13 = WeaponForms.getCurrentFormHitboxes(ItemModelClient.getItemFromModel(u2), u2)[1].CFrame;
+            end;
+
+            local Position = (v13 * CFrame.new(0, -3, 0)).Position;
+            local v14 = -v13.UpVector * 2;
+            local v15 = RaycastUtil.genericRaycast({
+                visualize = true,
+                ignoreCharacters = true,
+                origin = Position,
+                direction = v14
+            });
+            local v16 = { (RaycastUtil.getRayCfWithLookDir(Position, v14, v15, v13.LookVector)) };
+            VFXClient.runEffect("AnchorGeneral", v16, "floorScrape");
+            local v17 = SoundHandler.playSound({
+                playType = "destroyAfter",
+                shouldCloneSoundObject = true,
+                soundObject = Melee.Anchor.Sounds.GkEnd,
+                parent = u10._characterGking["Right Arm"]
+            });
+            v17.TimePosition = v17.TimePosition + 0.2;
+        end;
+    end));
+    _maid:GiveTask(p6:GetMarkerReachedSignal("victimHeadFloorHit"):Connect(function() -- Line: 70
+        -- upvalues: u4 (copy), RaycastUtil (ref), VFXClient (ref)
+        local v18 = { (RaycastUtil.getRayCf(u4.Head.Position, -u4.HumanoidRootPart.CFrame.UpVector * 0.01, nil)) };
+        VFXClient.runEffect("AnchorGeneral", v18, "headFloorHit");
+    end));
+
+    return u10;
+end;
+
+function u1.onHit1(p19) -- Line: 87
+    local Head = p19._characterToGk.Head;
+    p19:createGenericCharacterHitVisuals(Head, 24, CFrame.new(0, 0, Head.Size.Z / 2), p19._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p19._isLocalPlayerGking then
+        p19:createGenericCharacterHitScreenVisuals(24, false);
+        p19:doGenericFovImpulse();
+        p19:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onHit2(p20) -- Line: 102
+    local Head = p20._characterToGk.Head;
+    p20:createGenericCharacterHitVisuals(Head, 24, CFrame.new(0, 0, Head.Size.Z / 2), p20._itemConfig.gkConfig.getStabInSoundsToPlay());
+
+    if p20._isLocalPlayerGking then
+        p20:createGenericCharacterHitScreenVisuals(24, false);
+        p20:doGenericFovImpulse();
+        p20:registerGenericHitmarker();
+    end;
+end;
+
+function u1.onStartDrag(p21) -- Line: 117
+    -- upvalues: VFXClient (copy)
+    p21._maid.endDrag = VFXClient.runEffect("AnchorGeneral", { p21._characterToGk, p21._isLocalPlayerGking or p21._isLocalPlayerVictim }, "startDrag", true);
+end;
+
+function u1.onFinalHit(p22, p23) -- Line: 124
+    -- upvalues: VFXClient (copy)
+    local _characterToGk = p22._characterToGk;
+    local Torso = _characterToGk.Torso;
+    p22:createGenericCharacterHitVisuals(Torso, _characterToGk.Humanoid.MaxHealth, CFrame.new(0, Torso.Size.Y / 2, 0), p22._itemConfig.gkConfig.getStabOutSoundsToPlay());
+
+    if p22._isLocalPlayerGking then
+        p22:createGenericCharacterHitScreenVisuals(100, false);
+        p22:doGenericFovImpulse(7.5);
+        p22:registerGenericHitmarker("crit");
+    end;
+
+    VFXClient.runEffect("AnchorGeneral", { p23.explodeCf * CFrame.new(0, -2.5, 0) }, "gkExplosion");
+end;
+
+return u1;

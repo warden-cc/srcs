@@ -1,0 +1,19 @@
+--[[
+	NOMBRE: AnalyticsSessionState
+	RUTA:   ReplicatedStorage.Shared.Source.Analytics.AnalyticsSessionState
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local Charm = require(ReplicatedStorage.Packages.Charm);
+
+return function() -- Line: 5
+    -- upvalues: Charm (copy)
+    return {
+        country = Charm.atom(nil)
+    };
+end;
