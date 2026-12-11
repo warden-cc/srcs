@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: Motor6DConfig
+	RUTA:   Motor6DConfig
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:24
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local SideKickHitbox = script.Parent.Parent.Parent.Hitboxes.SideKickHitbox;
+
+return {
+    Part0 = function(p1) -- Line: 5, Name: Part0
+        return p1["Right Leg"];
+    end,
+
+    Part1 = function() -- Line: 8, Name: Part1
+        -- upvalues: SideKickHitbox (copy)
+        return SideKickHitbox;
+    end,
+
+    C1 = function(p2) -- Line: 11, Name: C1
+        -- upvalues: SideKickHitbox (copy)
+        return CFrame.new(0, SideKickHitbox.Size.Y / 2 - p2["Right Leg"].Size.Y / 2 - 4, 0);
+    end
+};

@@ -1,0 +1,27 @@
+--[[
+	NOMBRE: Motor6DConfig
+	RUTA:   Motor6DConfig
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:24
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RightLegHitbox = script.Parent.Parent.Parent.Hitboxes.RightLegHitbox;
+
+return {
+    Part0 = function(p1) -- Line: 5, Name: Part0
+        return p1["Right Leg"];
+    end,
+
+    Part1 = function() -- Line: 8, Name: Part1
+        -- upvalues: RightLegHitbox (copy)
+        return RightLegHitbox;
+    end,
+
+    C1 = function(p2) -- Line: 11, Name: C1
+        -- upvalues: RightLegHitbox (copy)
+        return CFrame.new(0, RightLegHitbox.Size.Y / 2 - p2["Right Leg"].Size.Y / 2, 0);
+    end
+};
