@@ -1,0 +1,145 @@
+--[[
+	NOMBRE: AnimationHandlerClient
+	RUTA:   ReplicatedStorage.Client.Source.Animation.AnimationHandlerClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local LocalPlayer = game.Players.LocalPlayer;
+local u1 = nil;
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local AnimationUtil = require(game.ReplicatedStorage.Shared.Source.Animation.AnimationUtil);
+local Maid = require(game.ReplicatedStorage.Shared.Vendor.Maid);
+local MeleeWeaponClient = require(game.ReplicatedStorage.Client.Source.Melee.MeleeWeaponClient);
+local DataHandler = require(game.ReplicatedStorage.Shared.Source.Data.DataHandler);
+local CharacterUtil = require(game.ReplicatedStorage.Shared.Source.Character.CharacterUtil);
+local u2 = {};
+
+local function onSyncAnimationTracks(p3, p4) -- Line: 15
+    -- upvalues: RunService (copy), AnimationUtil (copy)
+    RunService.Heartbeat:Wait();
+    local v5 = {};
+
+    for _, v in p3 do
+        local v6 = v[1];
+        local v7 = v[2];
+        local v8 = {};
+        table.insert(v5, { v6, v8 });
+
+        for _, v2 in v7 do
+            local v9 = AnimationUtil.findAnimationTrack(v6, v2.AnimationId);
+
+            if v9 then
+                table.insert(v8, v9);
+            end;
+        end;
+    end;
+
+    AnimationUtil.syncAnimationTracksYield(v5, p4);
+end;
+
+function u2.hookCancelFadingAnimation(p10, p11, u12) -- Line: 43
+    -- upvalues: Maid (copy), CharacterUtil (copy), MeleeWeaponClient (copy)
+    local u13 = Maid.new();
+    u13:GiveTask(CharacterUtil.hookCharacterRemoved(p10, function() -- Line: 45
+        -- upvalues: u13 (copy)
+        u13:Destroy();
+    end));
+    local Humanoid = p10.Humanoid;
+    local Animator = Humanoid.Animator;
+    u13:GiveTask(p11:listenToKey("sprintClient", function(p14) -- Line: 52
+        return p14.sprintClient.isSprinting;
+    end, function(p15) -- Line: 54
+        -- upvalues: u12 (copy)
+        if p15 then
+            u12();
+        end;
+    end));
+    u13:GiveTask(MeleeWeaponClient.getGlobalSlashSignal():Connect(function() -- Line: 59
+        -- upvalues: u12 (copy)
+        u12();
+    end));
+    u13.moveDirectionConn = Humanoid:GetPropertyChangedSignal("MoveDirection"):Connect(function() -- Line: 62
+        -- upvalues: Humanoid (copy), u12 (copy)
+        if Humanoid.MoveDirection ~= Vector3.new(0, 0, 0) then
+            u12();
+        end;
+    end);
+    u13:GiveTask(Humanoid:GetPropertyChangedSignal("HipHeight"):Connect(function() -- Line: 67
+        -- upvalues: u12 (copy)
+        u12();
+    end));
+    u13:GiveTask(Animator.AnimationPlayed:Connect(function(p16) -- Line: 70
+        -- upvalues: u12 (copy)
+        if p16.Looped then
+            return;
+        end;
+
+        u12();
+    end));
+    u13:GiveTask(p11:listenToKey("dashClient", function(p17) -- Line: 77
+        return p17.dashClient.isDashing;
+    end, function(p18) -- Line: 79
+        -- upvalues: u12 (copy)
+        if p18 then
+            u12("dash");
+        end;
+    end));
+    u13:GiveTask(Humanoid.Jumping:Once(function() -- Line: 84
+        -- upvalues: u12 (copy)
+        u12("jump");
+    end));
+
+    return u13;
+end;
+
+local function onHookCancelFadingAnimation(p19) -- Line: 91
+    -- upvalues: LocalPlayer (copy), AnimationUtil (copy), u2 (copy), u1 (ref)
+    local Character = LocalPlayer.Character;
+    local Animator = Character.Humanoid.Animator;
+    local u20 = AnimationUtil.findAnimationTrack(Animator, p19);
+
+    if not u20 then
+        return;
+    end;
+
+    if not u20.IsPlaying then
+        return;
+    end;
+
+    local u21 = nil;
+    u21 = u2.hookCancelFadingAnimation(Character, u1, function() -- Line: 108
+        -- upvalues: u20 (copy), u21 (ref)
+        u20:AdjustWeight(0, 0);
+        u21:Destroy();
+    end);
+    u21:GiveTask(u20:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 113
+        -- upvalues: u21 (ref)
+        u21:Destroy();
+    end));
+    u21:GiveTask(Animator.AncestryChanged:Connect(function() -- Line: 117
+        -- upvalues: Animator (copy), u21 (ref)
+        if not Animator:IsDescendantOf(game) then
+            u21:Destroy();
+        end;
+    end));
+end;
+
+function u2._initModule() -- Line: 124
+    -- upvalues: u1 (ref), DataHandler (copy), LocalPlayer (copy)
+    u1 = DataHandler.getSessionDataRoduxStoreForPlayer(LocalPlayer);
+end;
+
+function u2._startModule() -- Line: 128
+    -- upvalues: Network (copy), onSyncAnimationTracks (copy), onHookCancelFadingAnimation (copy)
+    Network:BindEvents({
+        SyncAnimationTracks = onSyncAnimationTracks,
+        HookCancelFadingAnimation = onHookCancelFadingAnimation
+    });
+end;
+
+return u2;

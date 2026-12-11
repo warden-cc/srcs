@@ -1,0 +1,16 @@
+--[[
+	NOMBRE: AncientConstants
+	RUTA:   ReplicatedStorage.Shared.Source.Ancient.AncientConstants
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    displayName = "Ancient",
+    colorTheme = Color3.fromRGB(180, 224, 53),
+    secondaryColorTheme = Color3.fromRGB(160, 204, 33),
+    groupId = 10119050
+};

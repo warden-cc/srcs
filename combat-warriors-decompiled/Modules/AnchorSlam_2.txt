@@ -1,0 +1,50 @@
+--[[
+	NOMBRE: AnchorSlam
+	RUTA:   ReplicatedStorage.Shared.Source.Skills.SkillTemplates.Templates.Anchor.AnchorSlam
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:08
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local ServerStorage = game:GetService("ServerStorage");
+local SkillConstants = require(ReplicatedStorage.Shared.Source.Skills.SkillConstants);
+
+return function() -- Line: 7
+    -- upvalues: ReplicatedStorage (copy), RunService (copy), ServerStorage (copy), SkillConstants (copy)
+    return {
+        displayName = "Crushing Impact",
+        icon = "rbxassetid://82999209033141",
+        creditsPrice = 0,
+        vaulted = false,
+        refundIfVaulted = true,
+        gloriesRequired = 1,
+        cooldown = 10,
+        immunityDuringExecution = 0.75,
+        dontDisableFallDamage = true,
+        order = nil,
+
+        getDescription = function() -- Line: 11, Name: getDescription
+            return "Plant your anchor on the ground to jump on it to destroy all enemies around the area.";
+        end,
+
+        getClassMS = function() -- Line: 15, Name: getClassMS
+            -- upvalues: ReplicatedStorage (ref)
+            return ReplicatedStorage.Shared.Source.Skills.SpecificSkills.Anchor.AnchorSlamSkill;
+        end,
+
+        getClassServerMS = function() -- Line: 18, Name: getClassServerMS
+            -- upvalues: RunService (ref), ServerStorage (ref)
+            local v1 = RunService:IsServer() and ServerStorage.Server.Source.Skills.SpecificSkills.Anchor.AnchorSlamSkillServer;
+
+            return v1;
+        end,
+
+        damageRequired = SkillConstants.MYTHICAL_SKILLS_DEFAULT_DAMAGE + 50,
+        settings = {},
+        containerToPreload = ReplicatedStorage.Shared.Assets.Melee.Anchor.VFX.SlamSkill
+    };
+end;

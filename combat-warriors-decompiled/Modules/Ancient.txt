@@ -1,0 +1,26 @@
+--[[
+	NOMBRE: Ancient
+	RUTA:   ReplicatedStorage.Shared.Source.ChatTag.ChatTagsMetadata.Configs.Ancient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:48
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local AncientConstants = require(game.ReplicatedStorage.Shared.Source.Ancient.AncientConstants);
+
+return function() -- Line: 3
+    -- upvalues: AncientConstants (copy)
+    return {
+        displayName = "Ancient",
+        chatTagDisplayText = string.upper(AncientConstants.displayName),
+        chatTagColor = AncientConstants.colorTheme,
+        chatTagFont = Enum.Font.SourceSansBold,
+        chatNameColor = AncientConstants.secondaryColorTheme,
+        chatNameFont = Enum.Font.SourceSansSemibold,
+        chatTextColor = AncientConstants.colorTheme,
+        chatTextFont = Enum.Font.SourceSansSemibold,
+        rarity = "exotic"
+    };
+end;

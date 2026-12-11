@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: AnimeFireRed
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.AnimeFireRed
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.CharacterAura.GetConfigCreators.GetAnimeFireCharacterAuraConfigCreator)({
+    displayName = "Anime Fire Red",
+    icon = "rbxassetid://127836425922297",
+    color = Color3.fromRGB(255, 0, 0)
+});

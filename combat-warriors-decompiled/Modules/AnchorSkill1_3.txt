@@ -1,0 +1,395 @@
+--[[
+	NOMBRE: AnchorSkill1
+	RUTA:   ReplicatedStorage.Shared.Source.Skills.SpecificSkills.Anchor.AnchorSkill1
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:10
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+require(ReplicatedStorage.Shared.Vendor.Maid);
+local RunService = game:GetService("RunService");
+local TweenService = game:GetService("TweenService");
+local u1 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.Skills.SkillsUtilClient);
+local u2 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.VFX.VFXClient);
+local u3 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.Raycast.RaycastUtilClient);
+local u4 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.Camera.CameraHandlerClient);
+local u5 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.Camera.ZoomDistHandlerClient);
+local u6 = RunService:IsClient() and require(ReplicatedStorage.Client.Source.FOV.FOVHandlerClient);
+local SmoothCameraHandlerClient = require(ReplicatedStorage.Client.Source.Camera.SmoothCameraHandlerClient);
+local WalkSpeedHandlerClient = require(ReplicatedStorage.Client.Source.Movement.WalkSpeedHandlerClient);
+local Skill = require(ReplicatedStorage.Shared.Source.Skills.Skill);
+local RaycastUtil = require(ReplicatedStorage.Shared.Source.Raycast.RaycastUtil);
+local RoduxStore = require(ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local Anchor = ReplicatedStorage.Shared.Assets.Melee.Anchor;
+local u7 = setmetatable({}, Skill);
+u7.__index = u7;
+
+function u7.new(p8, p9, p10, p11) -- Line: 24
+    -- upvalues: Skill (copy), u7 (copy), Anchor (copy)
+    local v12 = Skill.new(p8, p9, p10, p11);
+    local v13 = setmetatable(v12, u7);
+    local Humanoid = p9.Humanoid;
+    v13.animations = {
+        startup = Humanoid:LoadAnimation(Anchor.Animations.LeviRework.LeviStartup),
+        loop = Humanoid:LoadAnimation(Anchor.Animations.LeviRework.LeviLoop),
+        throwUp = Humanoid:LoadAnimation(Anchor.Animations.LeviRework.LeviThrowUp),
+        groundJump = Humanoid:LoadAnimation(Anchor.Animations.LeviRework.LeviGroundJump),
+        catchAndThrow = Humanoid:LoadAnimation(Anchor.Animations.LeviRework.LeviCatchAndThrow)
+    };
+
+    for _, v in v13.animations do
+        v.Priority = Enum.AnimationPriority.Action2;
+    end;
+
+    v13.victimPhysicComponents = {};
+    v13.attachedVictimCount = 0;
+
+    return v13;
+end;
+
+function u7.handleHold(u14, p15, u16) -- Line: 47
+    -- upvalues: SmoothCameraHandlerClient (copy), TweenService (copy), u2 (copy), WalkSpeedHandlerClient (copy), RaycastUtil (copy), u1 (copy), RunService (copy)
+    u14.animations.startup:Play();
+    u16:GiveTask(function() -- Line: 52
+        -- upvalues: u14 (copy)
+        for _, v in u14.animations do
+            v:Stop();
+        end;
+    end);
+    SmoothCameraHandlerClient.start(25, function() -- Line: 58
+        -- upvalues: u14 (copy), TweenService (ref)
+        local Position = u14._character.Torso.Position;
+
+        if not u14.cameraRiseTick then
+            return Position;
+        end;
+
+        local v17 = (os.clock() - u14.cameraRiseTick + 0.15) / 0.35;
+        local Value = TweenService:GetValue(math.min(1, v17), Enum.EasingStyle.Quad, Enum.EasingDirection.Out);
+        local X = Position.X;
+        local math_max_ret = math.max(Position.Y, u14.cameraRiseStartY + 30 * Value);
+
+        return Vector3.new(X, math_max_ret, Position.Z);
+    end, {
+        freeInFirstPerson = true
+    });
+    u16:GiveTask(SmoothCameraHandlerClient.stop);
+    u2.runEffect("AnchorSkill1", { u14._tool, u14._character }, "start");
+    u16:GiveTask(function() -- Line: 75
+        -- upvalues: u2 (ref), u14 (copy)
+        u2.runEffect("AnchorSkill1", { u14._tool }, "destroy");
+    end);
+    u2.runEffect("AnchorSkill1", { u14._tool }, "Startup");
+    u14:fireSkillREPromise("Startup");
+    local u18 = 0;
+    local u19 = 0;
+    local ValueContainer = WalkSpeedHandlerClient.getValueContainer();
+    u14._walkSpeedValueContainer = ValueContainer;
+    ValueContainer:addBaseValueMultiplier(u14._skillId, 0);
+    u16:GiveTask(function() -- Line: 90
+        -- upvalues: ValueContainer (copy), u14 (copy)
+        ValueContainer:removeBaseValueMultiplier(u14._skillId);
+    end);
+    local GenericRaycastParams = RaycastUtil.getGenericRaycastParams({
+        ignoreWater = true,
+        ignoreCharacters = true,
+        respectCanCollide = true
+    });
+    local u20 = {};
+    u16:GiveTask(u14.animations.loop:GetPropertyChangedSignal("IsPlaying"):Connect(function() -- Line: 101
+        -- upvalues: u14 (copy), u2 (ref), u1 (ref), RaycastUtil (ref), GenericRaycastParams (copy), ValueContainer (copy), u16 (copy), RunService (ref), u20 (copy)
+        if not u14.animations.loop.IsPlaying then
+            u2.runEffect("AnchorSkill1", { u14._tool }, "StopSpin");
+            u14:fireSkillREPromise("StopSpin");
+            u16.spinHitbox = nil;
+            u16.forwardMovement = nil;
+            ValueContainer:addBaseValueMultiplier(u14._skillId, 0);
+
+            return;
+        end;
+
+        u2.runEffect("AnchorSkill1", { u14._tool }, "StartSpin");
+        u14:fireSkillREPromise("StartSpin");
+        local HumanoidRootPart = u14._character.HumanoidRootPart;
+        local u21 = false;
+        local v26 = u1.bindCFrameMove({
+            name = "anchorSkill1Movement",
+            moveUpHeight = 0.5,
+            character = u14._character,
+
+            onStep = function() -- Line: 114, Name: onStep
+                -- upvalues: HumanoidRootPart (copy), RaycastUtil (ref), GenericRaycastParams (ref), u21 (ref), ValueContainer (ref)
+                local Unit = (workspace.CurrentCamera.CFrame.LookVector * Vector3.new(1, 0, 1)).Unit;
+                local v22 = HumanoidRootPart.Position + Vector3.new(0, 1.5, 0);
+                local v23 = RaycastUtil.genericBlockcast({
+                    size = Vector3.new(4, 2, 0),
+                    cframe = CFrame.lookAt(v22, v22 + Unit),
+                    direction = Unit * 2,
+                    raycastParams = GenericRaycastParams
+                });
+                local v24;
+
+                if v23 == nil then
+                    v24 = false;
+                else
+                    v24 = v23.Normal.Y < 0.5;
+                end;
+
+                if v24 == u21 then
+                    return;
+                end;
+
+                u21 = v24;
+
+                if not v24 then
+                    ValueContainer:removeFromZeroValueCount();
+
+                    return;
+                end;
+
+                ValueContainer:addToZeroValueCount();
+                local v25 = HumanoidRootPart;
+                v25.AssemblyLinearVelocity = v25.AssemblyLinearVelocity * Vector3.new(0, 1, 0);
+            end
+        });
+        v26:GiveTask(function() -- Line: 139
+            -- upvalues: u21 (ref), ValueContainer (ref)
+            if u21 then
+                ValueContainer:removeFromZeroValueCount();
+            end;
+        end);
+        u16.forwardMovement = v26;
+        ValueContainer:addBaseValueMultiplier(u14._skillId, 1);
+        u16.spinHitbox = RunService.Heartbeat:Connect(function() -- Line: 148
+            -- upvalues: u14 (ref), u20 (ref)
+            u14:doHitbox("box", function(p27) -- Line: 149
+                -- upvalues: u20 (ref), u14 (ref)
+                if not u20[p27] then
+                    u20[p27] = true;
+
+                    return u14:fireSkillRFPromise("AttachVictim", p27):andThen(function(p28) -- Line: 156
+                        -- upvalues: u14 (ref)
+                        if p28 then
+                            local v29 = u14;
+                            v29.attachedVictimCount = v29.attachedVictimCount + 1;
+                        end;
+                    end);
+                end;
+            end, {
+                size = Vector3.new(10, 10, 10),
+                cframe = u14._tool.Contents.Handle.CFrame
+            });
+        end);
+    end));
+    u16:GiveTask(u14.animations.startup.Stopped:Connect(function() -- Line: 177
+        -- upvalues: u14 (copy)
+        if not u14.didThrow then
+            u14.animations.loop:Play(0.1, 1, 1);
+        end;
+    end));
+    u16:GiveTask(u14.animations.loop:GetMarkerReachedSignal("Event1"):Connect(function() -- Line: 183
+        -- upvalues: u14 (copy), u2 (ref), u18 (ref), ValueContainer (copy), u19 (ref)
+        if u14.didThrow then
+            return;
+        end;
+
+        u2.runEffect("AnchorSkill1", { u14._tool }, "Spin");
+        u14:fireSkillREPromise("Spin");
+        u18 = math.min(0.4, u18 + 0.075);
+        u14.animations.loop:AdjustSpeed(u18 * 0.5 + 1);
+        ValueContainer:addBaseValueMultiplier(u14._skillId, u18 * 2 + 1);
+        u19 = u19 + 1;
+
+        if u19 >= 15 then
+            u14.throwQueued = true;
+        end;
+    end));
+    u16:GiveTask(u14.animations.loop.DidLoop:Connect(function() -- Line: 203
+        -- upvalues: u14 (copy), u16 (copy)
+        if u14.throwQueued then
+            u14:doThrow(u16);
+        end;
+    end));
+    p15:GiveTask(task.delay(5, function() -- Line: 209
+        -- upvalues: u14 (copy), u16 (copy)
+        u14:queueThrow(u16);
+    end));
+end;
+
+function u7.queueThrow(p30, p31) -- Line: 214
+    if p30.animations.loop.IsPlaying then
+        p30.throwQueued = true;
+
+        return;
+    end;
+
+    p30:doThrow(p31);
+end;
+
+function u7.doThrow(u32, u33) -- Line: 222
+    -- upvalues: u2 (copy), u1 (copy), u6 (copy), u5 (copy), u4 (copy), RoduxStore (copy)
+    if u32.didThrow then
+        return;
+    end;
+
+    u33.spinHitbox = nil;
+    u33.forwardMovement = nil;
+    u32._walkSpeedValueContainer:addBaseValueMultiplier(u32._skillId, 0);
+    u32.didThrow = true;
+    u32.animations.startup:Stop();
+    u32.animations.loop:Stop();
+    local u34 = u32.attachedVictimCount == 0;
+    local throwUp = u32.animations.throwUp;
+    local groundJump = u32.animations.groundJump;
+    local catchAndThrow = u32.animations.catchAndThrow;
+    throwUp:Play(0.1);
+    u2.runEffect("AnchorSkill1", { u32._tool, u34 }, "ThrowUpStart");
+    u32:fireSkillREPromise("ThrowUpStart");
+    u33.throwFacing = u1.bindCFrameMove({
+        name = "anchorSkill1ThrowFacing",
+        character = u32._character
+    });
+    local HumanoidRootPart = u32._character.HumanoidRootPart;
+    local AssemblyMass = HumanoidRootPart.AssemblyMass;
+    u33.throwUpMarker = throwUp:GetMarkerReachedSignal("Event1"):Connect(function() -- Line: 255
+        -- upvalues: u33 (copy), u2 (ref), u32 (copy), u34 (copy), u6 (ref), u5 (ref), u4 (ref)
+        u33.throwUpMarker = nil;
+        local v35 = {
+            baseAngle = math.random() * 3.141592653589793 * 2,
+            jitters = {}
+        };
+
+        for i = 1, 4 do
+            v35.jitters[i] = (math.random() - 0.5) * 0.8;
+            local _ = i;
+        end;
+
+        u2.runEffect("AnchorSkill1", { u32._tool, v35 }, "ThrowUp");
+        u32:fireSkillREPromise("ThrowUp", v35);
+
+        if u34 then
+            return;
+        end;
+
+        local ValueContainerByName = u6.getValueContainerByName("skill");
+        ValueContainerByName:setSpringProps({
+            Speed = 24,
+            Damper = 1
+        });
+        ValueContainerByName:setBaseValue(1.2);
+        u33:GiveTask(function() -- Line: 280
+            -- upvalues: ValueContainerByName (copy)
+            ValueContainerByName:setBaseValue(1);
+        end);
+        local MaxZoomValueContainer = u5.getMaxZoomValueContainer();
+        local CameraToSubjectDistance = u4.getCameraToSubjectDistance();
+        MaxZoomValueContainer:addBaseValueAdditive(27, {
+            instant = true
+        });
+        u4.setCameraToSubjectDistance(CameraToSubjectDistance + 13.5);
+
+        function u33.throwZoomOut() -- Line: 290
+            -- upvalues: MaxZoomValueContainer (copy), u4 (ref), CameraToSubjectDistance (copy)
+            MaxZoomValueContainer:setSpringProps({
+                Speed = 16,
+                Damper = 1
+            });
+            MaxZoomValueContainer:removeBaseValueAdditive(27);
+            u4.setCameraToSubjectDistance(CameraToSubjectDistance);
+        end;
+    end);
+    u33:GiveTask(throwUp.Stopped:Connect(function() -- Line: 300
+        -- upvalues: u34 (copy), u32 (copy), groundJump (copy)
+        if u34 then
+            u32:endSkill();
+
+            return;
+        end;
+
+        groundJump:Play(0.1, 1, 2);
+    end));
+    u33.jumpMarker = groundJump:GetMarkerReachedSignal("Event1"):Connect(function() -- Line: 309
+        -- upvalues: u33 (copy), u2 (ref), u32 (copy), HumanoidRootPart (copy), u1 (ref), AssemblyMass (copy)
+        u33.jumpMarker = nil;
+        u2.runEffect("AnchorSkill1", { u32._tool }, "Jump");
+        u32:fireSkillREPromise("Jump");
+        u32.cameraRiseTick = os.clock();
+        u32.cameraRiseStartY = u32._character.Torso.Position.Y;
+        HumanoidRootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0);
+        local v36, v37 = u1.addVectorForceToChar({
+            character = u32._character,
+            force = Vector3.new(0, workspace.Gravity * AssemblyMass, 0)
+        });
+        v37.RelativeTo = Enum.ActuatorRelativeTo.World;
+        u33.airForce = v36;
+        u33.rise = u1.smoothKnockback({
+            goalDist = 30,
+            duration = 0.35,
+            character = u32._character,
+
+            getGoalDir = function() -- Line: 327, Name: getGoalDir
+                return Vector3.new(0, 1, 0);
+            end,
+
+            easingStyle = Enum.EasingStyle.Quad,
+            easingDirection = Enum.EasingDirection.Out
+        });
+    end);
+    u33:GiveTask(groundJump.Stopped:Connect(function() -- Line: 337
+        -- upvalues: catchAndThrow (copy)
+        catchAndThrow:Play(0.1);
+    end));
+    u33.collectMarker = catchAndThrow:GetMarkerReachedSignal("Event1"):Connect(function() -- Line: 341
+        -- upvalues: u33 (copy), catchAndThrow (copy), u2 (ref), u32 (copy)
+        u33.collectMarker = nil;
+        catchAndThrow:AdjustSpeed(1.5);
+        u2.runEffect("AnchorSkill1", { u32._tool }, "Collect");
+        u32:fireSkillREPromise("Collect");
+    end);
+    u33.catchSlowMarker = catchAndThrow:GetMarkerReachedSignal("Event1.5"):Connect(function() -- Line: 350
+        -- upvalues: u33 (copy), catchAndThrow (copy), u32 (copy)
+        u33.catchSlowMarker = nil;
+        catchAndThrow:AdjustSpeed(1);
+        u33.throwFacing = u32:makeCharacterRotate();
+    end);
+    u33.throwMarker = catchAndThrow:GetMarkerReachedSignal("Event2"):Connect(function() -- Line: 358
+        -- upvalues: u33 (copy), HumanoidRootPart (copy), u32 (copy), u2 (ref)
+        u33.throwMarker = nil;
+        u33.rise = nil;
+        HumanoidRootPart.AssemblyLinearVelocity = Vector3.new(0, 0, 0);
+        local AimDirection = u32:getAimDirection();
+        u2.runEffect("AnchorSkill1", { u32._tool, AimDirection }, "Throw");
+        u32:fireSkillREPromise("Throw", AimDirection);
+    end);
+    u33:GiveTask(catchAndThrow.Stopped:Connect(function() -- Line: 369
+        -- upvalues: u33 (copy), RoduxStore (ref), u32 (copy)
+        u33.throwZoomOut = nil;
+        u33.hoverEnd = task.delay(0.8, function() -- Line: 372
+            -- upvalues: RoduxStore (ref), u32 (ref)
+            RoduxStore.store:dispatch({
+                type = "FALL_DAMAGE_DISABLE_NEXT_COUNT_ADD"
+            });
+            u32:endSkill();
+        end);
+    end));
+end;
+
+function u7.getAimDirection(p38) -- Line: 382
+    -- upvalues: u3 (copy)
+    local CursorPositionToPointTo = u3.getCursorPositionToPointTo();
+
+    return workspace.CurrentCamera:ViewportPointToRay(CursorPositionToPointTo.X, CursorPositionToPointTo.Y).Direction;
+end;
+
+function u7.handleRelease(p39, p40) -- Line: 388
+    p39:queueThrow(p40);
+end;
+
+function u7.handleUnequipped(p41) -- Line: 392
+    p41:endSkill();
+end;
+
+return u7;

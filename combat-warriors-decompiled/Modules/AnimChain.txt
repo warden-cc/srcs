@@ -1,0 +1,146 @@
+--[[
+	NOMBRE: AnimChain
+	RUTA:   ReplicatedStorage.Packages.AnimNation.AnimChain
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:19
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+require(script.Parent:WaitForChild("Spring"));
+local u1 = {};
+u1.__index = u1;
+
+function u1._addAnimator(p2, p3) -- Line: 44
+    table.insert(p2._animators, p3);
+end;
+
+function u1._processCallbackQueue(p4) -- Line: 48
+    if not p4._processingQueue then
+        p4._processingQueue = true;
+
+        while p4._callbackQueue[1] do
+            table.remove(p4._callbackQueue, 1)();
+        end;
+
+        p4._processingQueue = false;
+    end;
+end;
+
+function u1._waitForAnimationsCompleted(p5) -- Line: 60
+    if p5._destroyed then
+        return;
+    end;
+
+    for _, v in ipairs(p5._animators) do
+        if typeof(v) == "table" then
+            while v:IsAnimating(0.01) and not p5._destroyed do
+                task.wait();
+            end;
+        elseif typeof(v) == "Instance" and v:IsA("Tween") then
+            local v6 = v;
+
+            while v6.PlaybackState ~= Enum.PlaybackState.Completed and (v6.PlaybackState ~= Enum.PlaybackState.Cancelled and not p5._destroyed) do
+                v6:GetPropertyChangedSignal("PlaybackState"):Wait();
+            end;
+        end;
+    end;
+end;
+
+function u1.AndThen(u7: table, u8: function) -- Line: 89
+    if u7._destroyed then
+        return u7;
+    end;
+
+    task.spawn(function() -- Line: 94
+        -- upvalues: u7 (copy), u8 (copy)
+        table.insert(u7._callbackQueue, u8);
+        u7:_waitForAnimationsCompleted();
+
+        if u7._destroyed then
+            return;
+        end;
+
+        u7:_processCallbackQueue();
+    end);
+
+    return u7;
+end;
+
+function u1.Await(p9) -- Line: 115
+    local u10 = true;
+    table.insert(p9._callbackQueue, function() -- Line: 117
+        -- upvalues: u10 (ref)
+        u10 = false;
+    end);
+    p9:_waitForAnimationsCompleted();
+
+    if p9._destroyed then
+        return p9;
+    end;
+
+    task.spawn(p9._processCallbackQueue, p9);
+
+    while u10 do
+        task.wait();
+    end;
+
+    return p9;
+end;
+
+function u1.Pause(p11) -- Line: 143
+    for _, v in ipairs(p11._animators) do
+        v:Pause();
+    end;
+
+    return p11;
+end;
+
+function u1.Resume(p12) -- Line: 156
+    for _, v in ipairs(p12._animators) do
+        if typeof(v) == "Instance" and v:IsA("Tween") then
+            v:Play();
+        elseif typeof(v) == "table" then
+            v:Resume();
+        end;
+    end;
+
+    return p12;
+end;
+
+function u1.Destroy(p13) -- Line: 171
+    if p13._destroyed then
+        return;
+    end;
+
+    p13._destroyed = true;
+
+    for _, v in ipairs(p13._animators) do
+        if typeof(v) == "Instance" and v:IsA("Tween") then
+            v:Destroy();
+        elseif typeof(v) == "table" then
+            v:Pause();
+            v:Destroy();
+        end;
+    end;
+
+    table.clear(p13._animators);
+    table.clear(p13._callbackQueue);
+
+    for i in pairs(p13) do
+        p13[i] = nil;
+    end;
+end;
+
+function u1.new(p14: table?) -- Line: 201
+    -- upvalues: u1 (copy)
+    local v15 = setmetatable({}, u1);
+    v15._animators = p14 or {};
+    v15._callbackQueue = {};
+    v15._processingQueue = false;
+
+    return v15;
+end;
+
+return u1;

@@ -1,0 +1,198 @@
+--[[
+	NOMBRE: AnimationUtil
+	RUTA:   ReplicatedStorage.Shared.Source.Animation.AnimationUtil
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local LocalPlayer = game.Players.LocalPlayer;
+local u8 = {
+    playAnimationForDuration = function(p1, p2, p3, p4) -- Line: 7, Name: playAnimationForDuration
+        local v5;
+
+        if p2 then
+            v5 = p1.Length / p2;
+        else
+            v5 = nil;
+        end;
+
+        p1:Play(p3, p4, v5);
+    end,
+
+    jumpToAnimationAtPercentage = function(p6, p7) -- Line: 16, Name: jumpToAnimationAtPercentage
+        p6.TimePosition = p7 / 100 * p6.Length;
+    end
+};
+
+function u8.freezeAnimationAtPercentage(p9, p10) -- Line: 20
+    -- upvalues: u8 (copy)
+    if not p9.IsPlaying then
+        p9:Play(0, 1, 0);
+    end;
+
+    p9:AdjustSpeed(0);
+    u8.jumpToAnimationAtPercentage(p9, p10);
+end;
+
+function u8.stopAnimations(p11, p12) -- Line: 30
+    local PlayingAnimationTracks = p11:GetPlayingAnimationTracks();
+
+    for _, v in pairs(PlayingAnimationTracks) do
+        local v13 = p12[v.Animation.AnimationId];
+
+        if v13 then
+            v:Stop(v13);
+        end;
+    end;
+end;
+
+function u8.getAnimationSecondsLeft(p14) -- Line: 40
+    return (p14.Length - p14.TimePosition) / p14.Speed;
+end;
+
+function u8.waitForAnimationTrackLoaded(p15, p16) -- Line: 44
+    -- upvalues: RunService (copy)
+    if p15.Length <= 0 then
+        local v17 = tick();
+
+        while p15.Length <= 0 and (p16 or 5) > tick() - v17 do
+            RunService.Heartbeat:Wait();
+        end;
+    end;
+end;
+
+function u8.syncAnimationTracksYield(p18, p19) -- Line: 64
+    -- upvalues: u8 (copy), RunService (copy), LocalPlayer (copy)
+    if #p18 <= 0 then
+        return;
+    end;
+
+    for _, v in p18 do
+        for _, v2 in v[2] do
+            u8.waitForAnimationTrackLoaded(v2, p19);
+        end;
+    end;
+
+    RunService.Heartbeat:Wait();
+    local v20 = nil;
+
+    for _, v in p18 do
+        if v[1]:IsDescendantOf(LocalPlayer.Character) then
+            local v21 = v[2][1];
+
+            if v21 then
+                v20 = v21.TimePosition;
+                break;
+            end;
+        end;
+    end;
+
+    if not v20 then
+        local v22 = p18[1][2][1];
+
+        if v22 then
+            v20 = v22.TimePosition;
+        end;
+    end;
+
+    for _, v in p18 do
+        if not v[1]:IsDescendantOf(LocalPlayer.Character) then
+            for _, v2 in v[2] do
+                v2.TimePosition = v20;
+            end;
+        end;
+    end;
+end;
+
+function u8.findAnimationTrack(p23, p24) -- Line: 116
+    if typeof(p24) == "Instance" then
+        if not p24:IsA("Animation") then
+            return nil;
+        end;
+
+        p24 = p24.AnimationId;
+    end;
+
+    for _, v in p23:GetPlayingAnimationTracks() do
+        if v.IsPlaying and v.Animation.AnimationId == p24 then
+            return v;
+        end;
+    end;
+
+    return nil;
+end;
+
+function u8.waitForAnimationTrack(u25, u26, u27) -- Line: 134
+    -- upvalues: u8 (copy), RunService (copy)
+    local v28 = u8.findAnimationTrack(u25, u26);
+
+    if v28 then
+        return v28;
+    end;
+
+    local os_clock_ret = os.clock();
+    local coroutine_running_ret = coroutine.running();
+    local v30 = RunService.Heartbeat:Connect(function() -- Line: 142
+        -- upvalues: os_clock_ret (copy), u27 (copy), coroutine_running_ret (copy), u8 (ref), u25 (copy), u26 (copy)
+        if u27 < os.clock() - os_clock_ret then
+            task.spawn(coroutine_running_ret);
+
+            return;
+        end;
+
+        local v29 = u8.findAnimationTrack(u25, u26);
+
+        if v29 then
+            task.spawn(coroutine_running_ret, v29);
+        end;
+    end);
+    local coroutine_yield_ret = coroutine.yield();
+    v30:Disconnect();
+
+    return coroutine_yield_ret;
+end;
+
+function u8.getAnimationTrackFromItemAnimationConstructor(p31: userdata, p32: any, p33: any) -- Line: 161
+    local Animator = p31:WaitForChild("Animator");
+
+    if typeof(p33) == "function" then
+        p33 = p33(p32) or p33;
+    end;
+
+    return Animator:LoadAnimation(p33);
+end;
+
+function u8.parseParametersForAnimationEvent(p34: string) -- Line: 168
+    return string.split(p34, ",");
+end;
+
+function u8.syncSoundToAnimationTrack(u35, u36, p37) -- Line: 172
+    -- upvalues: u8 (copy)
+    local u38 = p37 or 0;
+    local u39 = not u36.PlaybackRegionsEnabled and 0 or u36.PlaybackRegion.Min;
+
+    local function syncSound() -- Line: 180
+        -- upvalues: u8 (ref), u35 (copy), u38 (ref), u36 (copy), u39 (ref)
+        u8.waitForAnimationTrackLoaded(u35, 1);
+        local v40 = u38 - u35.TimePosition;
+
+        if v40 > 0 then
+            task.wait(v40);
+        end;
+
+        u36:Play();
+        u36.TimePosition = u39 + math.max(u35.TimePosition - u38, 0);
+    end;
+
+    if u36.IsLoaded then
+        task.spawn(syncSound);
+    else
+        u36.Loaded:Connect(syncSound);
+    end;
+end;
+
+return u8;

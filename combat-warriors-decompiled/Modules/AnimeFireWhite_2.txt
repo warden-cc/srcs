@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: AnimeFireWhite
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.AnimeFireWhite
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.Enchant.GetConfigCreators.GetAnimeFireEnchantConfigCreator)({
+    displayName = "Anime Fire White",
+    icon = "rbxassetid://101020216487699",
+    color = Color3.fromRGB(255, 255, 255)
+});

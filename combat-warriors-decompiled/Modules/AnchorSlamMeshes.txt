@@ -1,0 +1,99 @@
+--[[
+	NOMBRE: AnchorSlamMeshes
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.Anchor.AnchorSlamMeshes
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local TweenService = game:GetService("TweenService");
+local workspace_EffectsJunk = workspace.EffectsJunk;
+local SlamSkill = ReplicatedStorage.Shared.Assets.Melee.Anchor.VFX.SlamSkill;
+local CFrame_new_ret = CFrame.new(-1.2010154724121094, 8.257092475891113, -0.972869873046875);
+local v1 = {};
+
+local function flashSphere(p2: userdata, p3: userdata, p4, p5: vector, p6: function) -- Line: 16
+    -- upvalues: CFrame_new_ret (copy), workspace_EffectsJunk (copy), TweenService (copy)
+    local v7 = p2:Clone();
+    v7.CFrame = p3.CFrame * CFrame_new_ret;
+    v7.Size = Vector3.new(72.976, 22.013, 80.415);
+    v7.Transparency = 1;
+    v7.Parent = workspace_EffectsJunk;
+    TweenService:Create(v7, TweenInfo.new(0.033, Enum.EasingStyle.Linear), {
+        Transparency = 0,
+        CFrame = p3.CFrame * p4,
+        Size = p5
+    }):Play();
+    task.delay(0.033, p6, v7);
+end;
+
+function v1.Mesh1(p8, p9) -- Line: 32
+    -- upvalues: flashSphere (copy), SlamSkill (copy), TweenService (copy)
+    local HumanoidRootPart = p9:FindFirstChild("HumanoidRootPart");
+
+    if not HumanoidRootPart then
+        return;
+    end;
+
+    flashSphere(SlamSkill.Sphere, HumanoidRootPart, CFrame.new(-1.2010154724121094, 13.507091522216797, -0.972869873046875), Vector3.new(19.863, 90.513, 21.888), function(p10) -- Line: 38
+        -- upvalues: TweenService (ref), HumanoidRootPart (copy)
+        TweenService:Create(p10, TweenInfo.new(0.383, Enum.EasingStyle.Circular, Enum.EasingDirection.Out), {
+            CFrame = HumanoidRootPart.CFrame * CFrame.new(1.1439399719238281, -1.9929075241088867, -4.578582763671875) * CFrame.fromEulerAnglesYXZ(-0, -3.097959518432617, 0)
+        }):Play();
+        TweenService:Create(p10, TweenInfo.new(0.383, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {
+            Size = Vector3.new(62.976, 22.013, 70.415)
+        }):Play();
+        task.wait(0.117);
+        TweenService:Create(p10, TweenInfo.new(0.266, Enum.EasingStyle.Sine, Enum.EasingDirection.Out), {
+            Transparency = 1
+        }):Play();
+        task.delay(1, p10.Destroy, p10);
+    end);
+end;
+
+function v1.Mesh2(p11, p12) -- Line: 57
+    -- upvalues: flashSphere (copy), SlamSkill (copy), TweenService (copy)
+    local HumanoidRootPart = p12:FindFirstChild("HumanoidRootPart");
+
+    if not HumanoidRootPart then
+        return;
+    end;
+
+    flashSphere(SlamSkill.Sphere2, HumanoidRootPart, CFrame.new(-1.2010154724121094, 16.507091522216797, -0.972869873046875), Vector3.new(39.863, 90.513, 21.888), function(p13) -- Line: 63
+        -- upvalues: TweenService (ref), HumanoidRootPart (copy)
+        TweenService:Create(p13, TweenInfo.new(0.45, Enum.EasingStyle.Circular, Enum.EasingDirection.Out), {
+            Transparency = 1,
+            CFrame = HumanoidRootPart.CFrame * CFrame.new(1.1439399719238281, 0.5070924758911133, -4.578582763671875) * CFrame.fromEulerAnglesYXZ(-0, -3.097959518432617, 0)
+        }):Play();
+        TweenService:Create(p13, TweenInfo.new(0.45, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {
+            Size = Vector3.new(122.976, 22.013, 120.415)
+        }):Play();
+        task.delay(1, p13.Destroy, p13);
+    end);
+end;
+
+function v1.Mesh3(p14, p15) -- Line: 77
+    -- upvalues: flashSphere (copy), SlamSkill (copy), TweenService (copy)
+    local HumanoidRootPart = p15:FindFirstChild("HumanoidRootPart");
+
+    if not HumanoidRootPart then
+        return;
+    end;
+
+    flashSphere(SlamSkill.Sphere, HumanoidRootPart, CFrame.new(-1.2010154724121094, 13.507091522216797, -0.972869873046875), Vector3.new(19.863, 90.513, 21.888), function(p16) -- Line: 83
+        -- upvalues: TweenService (ref), HumanoidRootPart (copy)
+        TweenService:Create(p16, TweenInfo.new(0.45, Enum.EasingStyle.Circular, Enum.EasingDirection.Out), {
+            Transparency = 1,
+            CFrame = HumanoidRootPart.CFrame * CFrame.new(1.1439399719238281, 0.5070924758911133, -4.578582763671875) * CFrame.fromEulerAnglesYXZ(-0, -3.097959518432617, 0)
+        }):Play();
+        TweenService:Create(p16, TweenInfo.new(0.45, Enum.EasingStyle.Exponential, Enum.EasingDirection.Out), {
+            Size = Vector3.new(72.976, 22.013, 80.415)
+        }):Play();
+        task.delay(1, p16.Destroy, p16);
+    end);
+end;
+
+return v1;

@@ -1,0 +1,54 @@
+--[[
+	NOMBRE: AngelHeart
+	RUTA:   ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConfigs.Configs.AngelHeart
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:03
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local ParryShieldConstants = require(ReplicatedStorage.Shared.Source.ParryShield.ParryShieldConstants);
+local CaseIds = require(ReplicatedStorage.Shared.Source.Case.CaseIds);
+local ParryShield = ReplicatedStorage.Shared.Assets.Cosmetics.ParryShield;
+
+return function(p1) -- Line: 9
+    -- upvalues: ParryShieldConstants (copy), CaseIds (copy), ParryShield (copy), ReplicatedStorage (copy)
+    return {
+        displayName = "Angel Heart",
+        vaulted = false,
+        refundIfVaulted = false,
+        rarity = "legendary",
+        inItemShop = true,
+        aetherPrice = ParryShieldConstants.LEGENDARY_PRICE,
+        caseIds = { CaseIds.valentines2026 },
+        shieldInstance = ParryShield.Shields.AngelHeartShield,
+        characterC1 = CFrame.new(0, 0, 2.5),
+
+        onToggleChanged = function(p2, p3, p4) -- Line: 27, Name: onToggleChanged
+            -- upvalues: ReplicatedStorage (ref)
+            require(ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryToggle", {
+                p2,
+                p3,
+                {
+                    onTransparency = 0
+                }
+            }, nil, p4);
+        end,
+
+        onParried = function(p5, p6, p7) -- Line: 35, Name: onParried
+            -- upvalues: ReplicatedStorage (ref)
+            require(ReplicatedStorage.Client.Source.VFX.VFXClient).runEffect("DefaultParryHit", {
+                p5,
+                p7,
+                p6,
+                {
+                    includeExpand = false
+                }
+            });
+        end,
+
+        order = p1
+    };
+end;

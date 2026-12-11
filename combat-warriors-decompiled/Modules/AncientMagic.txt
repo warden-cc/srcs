@@ -1,0 +1,16 @@
+--[[
+	NOMBRE: AncientMagic
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.AncientMagic
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.CharacterAura.GetConfigCreators.GetBodyCharacterAuraConfigCreator)({
+    fileName = "AncientMagic",
+    displayName = "Ancient Magic",
+    icon = "rbxassetid://11873739048",
+    rarity = "rare"
+});

@@ -1,0 +1,17 @@
+--[[
+	NOMBRE: AncientBorealis
+	RUTA:   ReplicatedStorage.Shared.Source.Skin.SkinsMetadata.Configs.AncientBorealis
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:11
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.Skin.GetConfigCreators.GetAncientBorealisSkinConfigCreator)({
+    displayName = "Ancient Borealis",
+    rarity = "uncommon",
+    textureColor = Color3.new(1, 1, 1),
+    partColor = Color3.new(0, 0, 0),
+    caseIds = { "case16" }
+});

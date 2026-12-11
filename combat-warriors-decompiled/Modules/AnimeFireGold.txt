@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: AnimeFireGold
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.AnimeFireGold
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.CharacterAura.GetConfigCreators.GetAnimeFireCharacterAuraConfigCreator)({
+    displayName = "Anime Fire Gold",
+    icon = "rbxassetid://98965741670690",
+    color = Color3.fromRGB(255, 255, 0)
+});

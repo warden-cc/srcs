@@ -1,0 +1,22 @@
+--[[
+	NOMBRE: AncientHandler
+	RUTA:   ReplicatedStorage.Shared.Source.Ancient.AncientHandler
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local AncientConstants = require(game.ReplicatedStorage.Shared.Source.Ancient.AncientConstants);
+local Promise = require(game.ReplicatedStorage.Packages.Promise);
+
+return {
+    getIsPlayerInAncientGroupPromise = function(u1) -- Line: 6, Name: getIsPlayerInAncientGroupPromise
+        -- upvalues: Promise (copy), AncientConstants (copy)
+        return Promise.new(function(p2) -- Line: 7
+            -- upvalues: u1 (copy), AncientConstants (ref)
+            p2((u1:IsInGroup(AncientConstants.groupId)));
+        end);
+    end
+};

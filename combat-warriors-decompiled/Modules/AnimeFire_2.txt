@@ -1,0 +1,14 @@
+--[[
+	NOMBRE: AnimeFire
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.AnimeFire
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.Enchant.GetConfigCreators.GetAnimeFireEnchantConfigCreator)({
+    displayName = "Anime Fire",
+    icon = "rbxassetid://75553918399026"
+});

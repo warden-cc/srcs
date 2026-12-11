@@ -1,0 +1,21 @@
+--[[
+	NOMBRE: announce
+	RUTA:   ReplicatedStorage.Packages.Cmdr.Server commands.Admin.announce
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:20
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return {
+    Name = "announce",
+    Description = "Makes a server-wide announcement.",
+    Group = "DefaultAdmin",
+    Aliases = { "m" },
+    Args = { {
+            Type = "string",
+            Name = "text",
+            Description = "The announcement text."
+        } }
+};

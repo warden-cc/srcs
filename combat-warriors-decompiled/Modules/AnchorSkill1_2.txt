@@ -1,0 +1,58 @@
+--[[
+	NOMBRE: AnchorSkill1
+	RUTA:   ReplicatedStorage.Shared.Source.Skills.SkillTemplates.Templates.Anchor.AnchorSkill1
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:23:08
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local WeaponIds = require(ReplicatedStorage.Shared.Source.Weapon.WeaponIds);
+local SkillConstants = require(game.ReplicatedStorage.Shared.Source.Skills.SkillConstants);
+
+return function() -- Line: 6
+    -- upvalues: WeaponIds (copy), SkillConstants (copy), ReplicatedStorage (copy)
+    return {
+        displayName = "Leviathan\'s Grasp",
+        icon = "rbxassetid://113423832316466",
+        creditsPrice = 20000,
+        isAvailableInPublicTesting = false,
+        damageRequired = 275,
+        finishersRequired = 2,
+        cooldown = 35,
+        minHoldDuration = 1,
+        maxHoldDuration = 5,
+        damageMultiplier = 0.33,
+        knockbackMultiplier = 0.33,
+        order = nil,
+
+        getDescription = function() -- Line: 10, Name: getDescription
+            return "Conjures a whirlpool of attacks with the weight of the anchor\'s swings, impaling up to 4 enemies, flinging them loose, then smashing a crater that launches them skyward before leaping up, sweeping them back onto the anchor and hurling them away.\n\n<i>\"Heave-ho\"</i>";
+        end,
+
+        getClassMS = function() -- Line: 14, Name: getClassMS
+            return game.ReplicatedStorage.Shared.Source.Skills.SpecificSkills.Anchor.AnchorSkill1;
+        end,
+
+        getClassServerMS = function() -- Line: 17, Name: getClassServerMS
+            local v1 = game:GetService("RunService"):IsServer() and game.ServerStorage.Server.Source.Skills.SpecificSkills.Anchor.AnchorSkill1Server;
+
+            return v1;
+        end,
+
+        unlockQuestRequirements = {
+            totalKillsRequired = 250,
+            minimumLevelRequired = 75,
+            filterRequirementsToWeaponCriteria = {
+                id = WeaponIds.anchor
+            }
+        },
+        scoreRequired = SkillConstants.BASE_SKILLS_DEFAULT_SCORE,
+        parriesRequired = SkillConstants.BASE_SKILLS_DEFAULT_PARRIES,
+        gloriesRequired = SkillConstants.BASE_SKILLS_DEFAULT_GLORIES,
+        killsRequired = SkillConstants.BASE_SKILLS_DEFAULT_KILLS,
+        containerToPreload = ReplicatedStorage.Shared.Assets.Melee.Anchor.Animations.LeviRework
+    };
+end;

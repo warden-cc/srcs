@@ -1,0 +1,157 @@
+--[[
+	NOMBRE: AnnouncementsMenuComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Announcement.AnnouncementsMenuComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local UIConstants = require(game.ReplicatedStorage.Shared.Source.UI.UIConstants);
+local UIColors = require(game.ReplicatedStorage.Shared.Source.UI.UIColors);
+local SingleAnnouncementComponentClient = require(game.ReplicatedStorage.Client.Source.Announcement.SingleAnnouncementComponentClient);
+local Network = require(game.ReplicatedStorage.Shared.Vendor.Network);
+local FrameComponentClient = require(game.ReplicatedStorage.Client.Source.Frame.ReusableComponents.FrameComponentClient);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local ScrollingFrameComponentClient = require(game.ReplicatedStorage.Client.Source.ScrollingFrame.ReusableComponents.ScrollingFrameComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local u6 = RoactRodux.connect({ "announcements" }, function(p2) -- Line: 14
+    return {
+        currentAnnouncements = p2.announcements.current
+    };
+end)(function(p3) -- Line: 18
+    -- upvalues: Roact (copy), UIConstants (copy), SingleAnnouncementComponentClient (copy), ScrollingFrameComponentClient (copy)
+    local currentAnnouncements = p3.currentAnnouncements;
+    local v4 = {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_S),
+            VerticalAlignment = Enum.VerticalAlignment.Top,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        })
+    };
+
+    for i, v in pairs(currentAnnouncements) do
+        v4[i] = Roact.createElement(SingleAnnouncementComponentClient, {
+            announcementId = i,
+            singleAnnouncement = v
+        });
+    end;
+
+    return Roact.createElement(ScrollingFrameComponentClient, {
+        backgroundTransparency = 1,
+        layoutOrder = 1,
+        size = UDim2.new(1, 0, 1, -20 - UIConstants.PADDING_S),
+        automaticCanvasSize = Enum.AutomaticSize.Y,
+        anchorPoint = Vector2.new(0.5, 0.5),
+        position = UDim2.new(0.5, 0, 0.5, 0),
+
+        createPadding = function(p5) -- Line: 47, Name: createPadding
+            -- upvalues: Roact (ref), UIConstants (ref)
+            return Roact.createElement("UIPadding", {
+                PaddingRight = UDim.new(0, p5 + UIConstants.PADDING_S)
+            });
+        end
+    }, v4);
+end);
+
+local function frameComponent() -- Line: 57
+    -- upvalues: Roact (copy), FrameComponentClient (copy), UIConstants (copy), u6 (copy), ButtonComponentClient (copy), RoduxStore (copy), Network (copy), UIColors (copy)
+    return Roact.createElement(FrameComponentClient, {
+        backgroundTransparency = 0.25,
+        includeCorner = false,
+        size = UDim2.new(1, 0, 1, 0),
+        color = Color3.fromRGB(35, 35, 35)
+    }, {
+        ListLayout = Roact.createElement("UIListLayout", {
+            Padding = UDim.new(0, UIConstants.PADDING_XS),
+            VerticalAlignment = Enum.VerticalAlignment.Center,
+            HorizontalAlignment = Enum.HorizontalAlignment.Center,
+            FillDirection = Enum.FillDirection.Vertical,
+            SortOrder = Enum.SortOrder.LayoutOrder
+        }),
+        Frame = Roact.createElement(FrameComponentClient, {
+            titleText = "Announcements",
+            layoutOrder = 1,
+            includeCloseButton = true,
+            position = UDim2.new(0.5, 0, 0.5, 0),
+            anchorPoint = Vector2.new(0.5, 0.5),
+            color = Color3.fromRGB(35, 35, 35),
+            size = UDim2.new(1, 0, 1, 0),
+
+            createContentsFrame = function() -- Line: 81, Name: createContentsFrame
+                -- upvalues: Roact (ref), UIConstants (ref), u6 (ref), ButtonComponentClient (ref), RoduxStore (ref), Network (ref), UIColors (ref)
+                return Roact.createElement("Frame", {
+                    BackgroundTransparency = 1,
+                    Size = UDim2.new(1, 0, 1, 0)
+                }, {
+                    ListLayout = Roact.createElement("UIListLayout", {
+                        Padding = UDim.new(0, UIConstants.PADDING_S),
+                        VerticalAlignment = Enum.VerticalAlignment.Center,
+                        HorizontalAlignment = Enum.HorizontalAlignment.Center,
+                        FillDirection = Enum.FillDirection.Vertical,
+                        SortOrder = Enum.SortOrder.LayoutOrder
+                    }),
+                    ScrollingFrame = Roact.createElement(u6),
+                    MarkAsReadButton = Roact.createElement(ButtonComponentClient, {
+                        text = "Mark As Read",
+                        backgroundTransparency = 0.25,
+                        layoutOrder = 2,
+
+                        onClick = function() -- Line: 96, Name: onClick
+                            -- upvalues: RoduxStore (ref), Network (ref)
+                            RoduxStore.store:dispatch({
+                                type = "MAIN_MENU_CLIENT_FRAMES_OPEN_REMOVE",
+                                payload = {
+                                    id = "announcements"
+                                }
+                            });
+                            Network:FireServer("MarkAnnouncementsAsRead");
+                        end,
+
+                        textColor = Color3.new(1, 1, 1),
+                        color = UIColors.green50,
+                        size = UDim2.new(0, 100, 0, 20),
+                        position = UDim2.new(0.5, 0, 0, 85),
+                        anchorPoint = Vector2.new(0.5, 0)
+                    })
+                });
+            end,
+
+            closeButtonOnClick = function() -- Line: 121, Name: closeButtonOnClick
+                -- upvalues: RoduxStore (ref)
+                RoduxStore.store:dispatch({
+                    type = "MAIN_MENU_CLIENT_FRAMES_OPEN_REMOVE",
+                    payload = {
+                        id = "announcements"
+                    }
+                });
+            end
+        }, {
+            SizeConstraint = Roact.createElement("UISizeConstraint", {
+                MaxSize = Vector2.new(500, 350)
+            })
+        })
+    });
+end;
+
+function v1.render(p7) -- Line: 137
+    -- upvalues: Roact (copy), frameComponent (copy)
+    local v8 = {
+        Frame = Roact.createElement(frameComponent)
+    };
+
+    return Roact.createElement("ScreenGui", {
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 50,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    }, v8);
+end;
+
+return v1;

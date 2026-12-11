@@ -1,0 +1,16 @@
+--[[
+	NOMBRE: AnimeFireBlack
+	RUTA:   ReplicatedStorage.Shared.Source.Enchant.EnchantsMetadata.Configs.AnimeFireBlack
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:55
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.Enchant.GetConfigCreators.GetAnimeFireEnchantConfigCreator)({
+    displayName = "Anime Fire Black",
+    icon = "rbxassetid://117588289243163",
+    isDarkColor = true,
+    color = Color3.fromRGB(0, 0, 0)
+});

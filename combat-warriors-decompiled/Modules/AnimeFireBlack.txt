@@ -1,0 +1,16 @@
+--[[
+	NOMBRE: AnimeFireBlack
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.AnimeFireBlack
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.CharacterAura.GetConfigCreators.GetAnimeFireCharacterAuraConfigCreator)({
+    displayName = "Anime Fire Black",
+    icon = "rbxassetid://90284466689153",
+    color = Color3.fromRGB(0, 0, 0),
+    isDarkColor = true
+});

@@ -1,0 +1,15 @@
+--[[
+	NOMBRE: AnimeFireGreen
+	RUTA:   ReplicatedStorage.Shared.Source.CharacterAura.CharacterAurasMetadata.Configs.AnimeFireGreen
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:46
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+return require(game.ReplicatedStorage.Shared.Source.CharacterAura.GetConfigCreators.GetAnimeFireCharacterAuraConfigCreator)({
+    displayName = "Anime Fire Green",
+    icon = "rbxassetid://87349754769165",
+    color = Color3.fromRGB(0, 255, 0)
+});

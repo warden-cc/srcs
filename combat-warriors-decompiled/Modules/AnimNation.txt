@@ -1,0 +1,1058 @@
+--[[
+	NOMBRE: AnimNation
+	RUTA:   ReplicatedStorage.Packages.AnimNation
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:19
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local RunService = game:GetService("RunService");
+local TweenService = game:GetService("TweenService");
+local u1 = {};
+local AnimChain = require(script:WaitForChild("AnimChain"));
+local Spring = require(script:WaitForChild("Spring"));
+local Spline = require(script:WaitForChild("Spline"));
+local u2 = RunService:IsStudio() and "Error" or "Warn";
+local u3 = {
+    number = true,
+    Vector2 = true,
+    Vector3 = true,
+    UDim2 = true,
+    UDim = true,
+    CFrame = true,
+    Color3 = true
+};
+local u4 = {
+    number = 0,
+    Vector3 = Vector3.new(0, 0, 0),
+    Vector2 = Vector2.zero,
+    UDim2 = UDim2.new(),
+    UDim = UDim.new(),
+    CFrame = CFrame.identity,
+    Color3 = Color3.new()
+};
+local l_error = error;
+
+local function _(p5: string) -- Line: 72
+    -- upvalues: u2 (copy), l_error (copy)
+    if u2 == "Warn" then
+        warn(p5 .. "\n" .. debug.traceback());
+
+        return;
+    end;
+
+    l_error(p5);
+end;
+
+local u6 = {};
+local u7 = {};
+local u8 = {};
+local u9 = {};
+local u10 = {};
+local u11 = {};
+local u12 = {};
+local u13 = 0;
+local u14 = nil;
+
+local function scheduleTweenCleanup(p15: userdata) -- Line: 229
+    -- upvalues: u10 (copy)
+    if p15.TweenInfo.Time >= 1e-7 then
+        p15.Completed:Wait();
+    end;
+
+    p15:Destroy();
+
+    if u10[p15.Instance] == p15 then
+        u10[p15.Instance] = nil;
+    end;
+end;
+
+local function tweenByPivot(u16: userdata, p17: any, p18: table) -- Line: 242
+    -- upvalues: u2 (copy), l_error (copy), AnimChain (copy), u1 (copy)
+    if not (u16 and u16:IsA("PVInstance")) then
+        if u2 == "Warn" then
+            warn("Tween by pivot failure - invalid object passed" .. "\n" .. debug.traceback());
+        else
+            l_error("Tween by pivot failure - invalid object passed");
+        end;
+
+        return AnimChain.new();
+    end;
+
+    local Part = Instance.new("Part");
+    Part.CFrame = u16:GetPivot();
+    Part:SetAttribute("ANIMNATION_PIVOT", true);
+    Part:GetPropertyChangedSignal("CFrame"):Connect(function() -- Line: 255
+        -- upvalues: u16 (copy), Part (copy)
+        u16:PivotTo(Part.CFrame);
+    end);
+    task.delay(p17.Time, function() -- Line: 259
+        -- upvalues: Part (copy)
+        Part:Destroy();
+    end);
+
+    return u1.tween(Part, p17, p18);
+end;
+
+local function tweenByScale(u19: userdata, p20: any, p21: table) -- Line: 266
+    -- upvalues: u2 (copy), l_error (copy), AnimChain (copy), u1 (copy)
+    if not (u19 and u19:IsA("PVInstance")) then
+        if u2 == "Warn" then
+            warn("Tween by scale failure - invalid object passed" .. "\n" .. debug.traceback());
+        else
+            l_error("Tween by scale failure - invalid object passed");
+        end;
+
+        return AnimChain.new();
+    end;
+
+    local NumberValue = Instance.new("NumberValue");
+    NumberValue.Value = u19:GetScale();
+    NumberValue:SetAttribute("ANIMNATION_SCALE", true);
+    NumberValue:GetPropertyChangedSignal("Value"):Connect(function() -- Line: 279
+        -- upvalues: u19 (copy), NumberValue (copy)
+        u19:ScaleTo(NumberValue.Value);
+    end);
+    task.delay(p20.Time, function() -- Line: 283
+        -- upvalues: NumberValue (copy)
+        NumberValue:Destroy();
+    end);
+    p21.Value = p21.Scale;
+    p21.Scale = nil;
+
+    return u1.tween(NumberValue, p20, p21);
+end;
+
+local function animateSequence(u22: userdata, u23: string, p24: string, p25: any, u26: userdata) -- Line: 293
+    -- upvalues: u2 (copy), l_error (copy), AnimChain (copy), u11 (copy), u1 (copy)
+    local v27 = u22[u23];
+    local u28 = typeof(v27);
+    local u29 = #v27.Keypoints;
+
+    if u29 ~= #u26.Keypoints then
+        if u2 == "Warn" then
+            warn("Animate sequence failure - keypoint count mismatch" .. "\n" .. debug.traceback());
+        else
+            l_error("Animate sequence failure - keypoint count mismatch");
+        end;
+
+        return AnimChain.new();
+    end;
+
+    if not u11[u22] then
+        u11[u22] = {};
+    end;
+
+    local u30 = u11[u22][u23];
+    local u31 = 1;
+
+    local function updateSequence() -- Line: 315
+        -- upvalues: u11 (ref), u22 (copy), u30 (ref), u29 (copy), u28 (copy), u23 (copy)
+        if not (u11[u22] and u30) then
+            return;
+        end;
+
+        local table_create_ret = table.create(u29);
+
+        for i, v in pairs(u30) do
+            if i ~= 1 then
+                if u28 == "NumberSequence" then
+                    table_create_ret[i - 1] = NumberSequenceKeypoint.new(v.Time.Value, v.Value.Value, v.Envelope.Value);
+                else
+                    table_create_ret[i - 1] = ColorSequenceKeypoint.new(v.Time.Value, v.Value.Value);
+                end;
+            end;
+        end;
+
+        if u28 == "NumberSequence" then
+            u22[u23] = NumberSequence.new(table_create_ret);
+
+            return;
+        end;
+
+        u22[u23] = ColorSequence.new(table_create_ret);
+    end;
+
+    if u30 then
+        u30[1] = u30[1] + 1;
+        u31 = u30[1];
+    else
+        u30 = table.create(u29 + 1);
+        u30[1] = u31;
+        u11[u22][u23] = u30;
+
+        for i, v in pairs(v27.Keypoints) do
+            local v32 = nil;
+            local v33;
+
+            if u28 == "NumberSequence" then
+                v33 = {
+                    Time = Instance.new("NumberValue"),
+                    Value = Instance.new("NumberValue"),
+                    Envelope = Instance.new("NumberValue")
+                };
+                v33.Envelope.Value = v.Envelope;
+                v33.Envelope:GetPropertyChangedSignal("Value"):Connect(updateSequence);
+            else
+                v33 = u28 == "ColorSequence" and {
+                    Time = Instance.new("NumberValue"),
+                    Value = Instance.new("Color3Value")
+                } or v32;
+            end;
+
+            v33.Value.Value = v.Value;
+            v33.Time.Value = v.Time;
+            v33.Value:GetPropertyChangedSignal("Value"):Connect(updateSequence);
+            v33.Time:GetPropertyChangedSignal("Value"):Connect(updateSequence);
+            u30[i + 1] = v33;
+        end;
+    end;
+
+    for i in pairs(v27.Keypoints) do
+        local v34 = u30[i + 1];
+
+        if u28 == "NumberSequence" then
+            u1[p24](v34.Envelope, p25, {
+                Value = u26.Keypoints[i].Envelope
+            });
+        end;
+
+        u1[p24](v34.Value, p25, {
+            Value = u26.Keypoints[i].Value
+        });
+        local v35 = u1[p24](v34.Time, p25, {
+            Value = u26.Keypoints[i].Time
+        });
+
+        if i == u29 then
+            v35:AndThen(function() -- Line: 389
+                -- upvalues: i (copy), u29 (copy), u11 (ref), u22 (copy), u30 (ref), u28 (copy), u31 (ref), u23 (copy), u26 (copy)
+                if i == u29 and u11[u22] then
+                    for i2, v in pairs(u30) do
+                        if i2 ~= 1 then
+                            v.Value:Destroy();
+                            v.Time:Destroy();
+
+                            if u28 == "NumberSequence" then
+                                v.Envelope:Destroy();
+                            end;
+                        end;
+                    end;
+
+                    if u30[1] ~= u31 then
+                        return;
+                    end;
+
+                    u22[u23] = u26;
+                    u11[u22][u23] = nil;
+                    local v36 = 0;
+
+                    for _, _ in pairs(u11[u22]) do
+                        v36 = v36 + 1;
+                        break;
+                    end;
+
+                    if v36 == 0 then
+                        u11[u22] = nil;
+                    end;
+                end;
+            end);
+
+            return v35;
+        end;
+    end;
+
+    return AnimChain.new();
+end;
+
+local function createTweenInfoFromTable(p37: table) -- Line: 428
+    return TweenInfo.new(p37.Time or (p37.t or 1), p37.EasingStyle or p37.Style or (p37.s or Enum.EasingStyle.Quad), p37.EasingDirection or p37.Direction or (p37.d or Enum.EasingDirection.Out), p37.RepeatCount or p37.Repeat or (p37.rc or 0), p37.Reverses or p37.Reverse or (p37.r or false), p37.DelayTime or p37.Delay or (p37.dt or 0));
+end;
+
+local function createSpringFromInfo(p38: table) -- Line: 439
+    -- upvalues: Spring (copy)
+    local v39 = Spring.new(p38.Initial or p38.i, p38.Clock);
+
+    for i, v in pairs(p38) do
+        if i ~= "Initial" and (i ~= "i" and i ~= "Clock") then
+            v39[i] = v;
+        end;
+    end;
+
+    return v39;
+end;
+
+local function updateSpringFromInfo(p40: any, p41: table) -- Line: 449
+    for i, v in pairs(p41) do
+        if i ~= "Initial" and (i ~= "i" and (i ~= "Clock" and i ~= "Position")) then
+            p40[i] = v;
+        end;
+    end;
+end;
+
+local function animate(p42, p43, p44) -- Line: 457
+    -- upvalues: u8 (copy)
+    local v45, v46 = p42:IsAnimating();
+
+    if p43:IsA("PVInstance") and p44 == "CFrame" then
+        while v45 do
+            p43:PivotTo(v46);
+            task.wait();
+            v45, v46 = p42:IsAnimating();
+        end;
+
+        p43:PivotTo(p42.Target);
+    elseif p43:IsA("Model") and p44 == "Scale" then
+        while v45 do
+            p43:ScaleTo(v46);
+            task.wait();
+            v45, v46 = p42:IsAnimating();
+        end;
+
+        p43:ScaleTo(p42.Target);
+    else
+        while v45 do
+            p43[p44] = v46;
+            task.wait();
+            v45, v46 = p42:IsAnimating();
+        end;
+
+        p43[p44] = p42.Target;
+    end;
+
+    if u8[p43] then
+        u8[p43][p44] = nil;
+        local v47 = false;
+
+        for _, _ in pairs(u8[p43]) do
+            v47 = true;
+            break;
+        end;
+
+        if not v47 then
+            u8[p43] = nil;
+        end;
+    end;
+end;
+
+local function springBindLoop() -- Line: 496
+    -- upvalues: u14 (ref), RunService (copy), u9 (copy), u4 (copy)
+    if not u14 then
+        u14 = RunService.Heartbeat:Connect(function() -- Line: 498
+            -- upvalues: u9 (ref), u4 (ref), u14 (ref)
+            local v48 = false;
+
+            for _, v in pairs(u9) do
+                local v49 = v[1];
+                local v50 = v[2];
+                local v51 = v[3];
+                local v52 = #v49;
+                local table_create_ret = table.create(v52);
+                local table_create_ret2 = table.create(v52);
+                local v53 = true;
+                v48 = true;
+
+                for i, v2 in pairs(v49) do
+                    local v54, v55 = v2:IsAnimating();
+
+                    if v54 then
+                        table_create_ret[i] = v55;
+                        table_create_ret2[i] = v2.Velocity;
+                        v53 = false;
+                    else
+                        table_create_ret[i] = v2.Target;
+                        table_create_ret2[i] = u4[v2.Type];
+                    end;
+                end;
+
+                if not (v53 and v51) then
+                    v50(table_create_ret, table_create_ret2);
+                end;
+
+                v[3] = v53;
+            end;
+
+            if not v48 then
+                u14:Disconnect();
+                u14 = nil;
+            end;
+        end);
+    end;
+end;
+
+local function lerp(p56: any, p57: any, p58: number) -- Line: 533
+    local v59 = typeof(p57);
+
+    if v59 == "Color3" or (v59 == "UDim2" or v59 == "CFrame") then
+        return p56:Lerp(p57, p58);
+    end;
+
+    if v59 == "UDim" then
+        return UDim.new(p56.Scale + (p57.Scale - p56.Scale) * p58, p56.Offset + (p57.Offset - p56.Offset) * p58);
+    end;
+
+    return p56 + (p57 - p56) * p58;
+end;
+
+function u1.tween(p60: any, p61: any, p62: table) -- Line: 565
+    -- upvalues: u1 (copy), u2 (copy), l_error (copy), AnimChain (copy), createTweenInfoFromTable (copy), tweenByPivot (copy), tweenByScale (copy), animateSequence (copy), TweenService (copy), u10 (copy), u12 (copy), scheduleTweenCleanup (copy)
+    if typeof(p60) == "table" then
+        local v63 = nil;
+
+        for _, v in p60 do
+            v63 = u1.tween(v, p61, p62);
+        end;
+
+        return v63;
+    end;
+
+    if not p60 then
+        if u2 == "Warn" then
+            warn("Tween failure - invalid object passed" .. "\n" .. debug.traceback());
+        else
+            l_error("Tween failure - invalid object passed");
+        end;
+
+        return AnimChain.new();
+    end;
+
+    local v64;
+
+    if typeof(p61) == "table" then
+        v64 = p61._skipControlReset;
+        p61 = createTweenInfoFromTable(p61);
+    else
+        v64 = nil;
+    end;
+
+    local v65 = p60:IsA("PVInstance");
+    local v66 = p60:IsA("Model");
+    local Attribute = p60:GetAttribute("ANIMNATION_PIVOT");
+    local Attribute2 = p60:GetAttribute("ANIMNATION_SCALE");
+    local v67 = 0;
+    local v68 = nil;
+
+    for i, v in pairs(p62) do
+        if v65 and (not Attribute and i == "CFrame") then
+            v68 = tweenByPivot(p60, p61, {
+                CFrame = v
+            });
+            p62[i] = nil;
+        elseif v66 and (not Attribute2 and i == "Scale") then
+            v68 = tweenByScale(p60, p61, {
+                Scale = v
+            });
+            p62[i] = nil;
+        else
+            local v69 = typeof(p60[i]);
+
+            if v69 == "ColorSequence" or v69 == "NumberSequence" then
+                v68 = animateSequence(p60, i, "tween", p61, v);
+                p62[i] = nil;
+            else
+                v67 = v67 + 1;
+            end;
+        end;
+    end;
+
+    if v67 == 0 then
+        return v68 or AnimChain.new();
+    end;
+
+    local v70 = TweenService:Create(p60, p61, p62);
+    local v71 = AnimChain.new({ v70 });
+    v70:Play();
+    u10[p60] = v70;
+
+    if not v64 then
+        u12[p60] = nil;
+    end;
+
+    task.spawn(scheduleTweenCleanup, v70);
+
+    return v71;
+end;
+
+function u1.tweenFromAlpha(u72: any, u73: any, u74: table, p75: number, p76: boolean?) -- Line: 653
+    -- upvalues: u1 (copy), u2 (copy), l_error (copy), createTweenInfoFromTable (copy), u13 (ref), u12 (copy), TweenService (copy), lerp (copy)
+    if typeof(u72) == "table" then
+        for _, v in u72 do
+            u1.tweenFromAlpha(v, u73, u74, p75, p76);
+        end;
+    end;
+
+    if typeof(p75) == "number" then
+        if not u72 then
+            if u2 == "Warn" then
+                warn("Tween failure - invalid object passed" .. "\n" .. debug.traceback());
+            else
+                l_error("Tween failure - invalid object passed");
+            end;
+        end;
+    elseif u2 == "Warn" then
+        warn("Tween failure - alpha must be a number" .. "\n" .. debug.traceback());
+    else
+        l_error("Tween failure - alpha must be a number");
+    end;
+
+    local math_clamp_ret = math.clamp(p75, 0, 1);
+
+    if typeof(u73) == "table" then
+        u73 = createTweenInfoFromTable(u73);
+    end;
+
+    local u77 = u13 + 1;
+    u13 = u77;
+
+    if not u12[u72] then
+        u12[u72] = {};
+    end;
+
+    local Value = TweenService:GetValue(math_clamp_ret, u73.EasingStyle, u73.EasingDirection);
+    local u78 = u72:IsA("PVInstance");
+    local u79 = u72:IsA("Model");
+    local u80 = {};
+    local v81 = {};
+
+    for i, v in pairs(u74) do
+        local v82;
+
+        if u78 and i == "CFrame" then
+            v82 = u72:GetPivot();
+        else
+            v82 = u72[i];
+        end;
+
+        u80[i] = v82;
+        v81[i] = lerp(u80[i], v, Value);
+        u12[u72][i] = u77;
+    end;
+
+    u1.tween(u72, {
+        t = 0,
+        _skipControlReset = true
+    }, v81):Await();
+
+    local function performTween() -- Line: 708
+        -- upvalues: math_clamp_ret (ref), u73 (ref), u12 (ref), u72 (copy), TweenService (ref), u77 (copy), lerp (ref), u80 (copy), u74 (copy), u78 (copy), u72 (copy), u79 (copy)
+        local v83 = 1 - math_clamp_ret;
+        local v84 = u73.Time * v83;
+        local v85 = os.clock() + v84;
+
+        while os.clock() < v85 do
+            local v86 = false;
+
+            if u12[u72] then
+                local Value2 = TweenService:GetValue(math_clamp_ret + v83 * (1 - (v85 - os.clock()) / v84), u73.EasingStyle, u73.EasingDirection);
+
+                for i, v in pairs(u12[u72]) do
+                    if v == u77 then
+                        local v87 = lerp(u80[i], u74[i], Value2);
+
+                        if u78 and i == "CFrame" then
+                            u72:PivotTo(v87);
+                        elseif u79 and i == "Scale" then
+                            u72:ScaleTo(v87);
+                        else
+                            u72[i] = v87;
+                        end;
+
+                        v86 = true;
+                    end;
+                end;
+            end;
+
+            task.wait();
+
+            if not v86 then
+                break;
+            end;
+        end;
+
+        if not u12[u72] then
+            return;
+        end;
+
+        for i, v in pairs(u12[u72]) do
+            if v == u77 then
+                if u78 and i == "CFrame" then
+                    u72:PivotTo(u74[i]);
+                elseif u79 and i == "Scale" then
+                    u72:ScaleTo(u74[i]);
+                else
+                    u72[i] = u74[i];
+                end;
+            end;
+        end;
+
+        for i, v in pairs(u12[u72]) do
+            if v == u77 then
+                u12[u72][i] = nil;
+            end;
+        end;
+
+        local v88, v89, v90;
+        v88, v89, v90 = u12[u72], nil, nil;
+        local v91, v92, v93;
+
+        if type(v88) == "function" then
+            v91, v92 = v88(v89, v93);
+        else
+            v91, v92 = next(v88, v93);
+        end;
+
+        v93 = v91;
+    end;
+
+    if p76 then
+        performTween();
+    else
+        task.spawn(performTween);
+    end;
+end;
+
+function u1.getTweenFromInstance(p94: userdata) -- Line: 790
+    -- upvalues: u10 (copy)
+    return u10[p94];
+end;
+
+function u1.lerp(p95: any, p96: any, p97: table, p98: number) -- Line: 815
+    -- upvalues: u1 (copy), u2 (copy), l_error (copy), createTweenInfoFromTable (copy), TweenService (copy), lerp (copy)
+    if typeof(p95) == "table" then
+        for _, v in p95 do
+            u1.lerp(v, p96, p97, p98);
+        end;
+
+        return;
+    end;
+
+    if typeof(p98) ~= "number" then
+        if u2 == "Warn" then
+            warn("Lerp failure - alpha must be a number" .. "\n" .. debug.traceback());
+
+            return;
+        end;
+
+        l_error("Lerp failure - alpha must be a number");
+
+        return;
+    end;
+
+    if not p95 then
+        if u2 == "Warn" then
+            warn("Lerp failure - invalid object passed" .. "\n" .. debug.traceback());
+
+            return;
+        end;
+
+        l_error("Lerp failure - invalid object passed");
+
+        return;
+    end;
+
+    local math_clamp_ret = math.clamp(p98, 0, 1);
+
+    if typeof(p96) == "table" then
+        p96 = createTweenInfoFromTable(p96);
+    end;
+
+    local Value = TweenService:GetValue(math_clamp_ret, p96.EasingStyle, p96.EasingDirection);
+    local v99 = {};
+
+    for i, v in pairs(p97) do
+        local v100;
+
+        if p95:IsA("PVInstance") and typeof(v) == "CFrame" then
+            v100 = p95:GetPivot();
+        else
+            v100 = p95[i];
+        end;
+
+        v99[i] = lerp(v100, v, Value);
+    end;
+
+    u1.tween(p95, TweenInfo.new(0), v99):Await();
+end;
+
+function u1.impulse(p101: any, p102: table, p103: table) -- Line: 871
+    -- upvalues: u1 (copy), u2 (copy), l_error (copy), AnimChain (copy), u3 (copy), u8 (copy), createSpringFromInfo (copy), updateSpringFromInfo (copy), animate (copy)
+    if typeof(p101) == "table" then
+        local v104 = nil;
+
+        for _, v in p101 do
+            v104 = u1.impulse(v, p102, p103);
+        end;
+
+        return v104;
+    end;
+
+    if not p101 then
+        if u2 == "Warn" then
+            warn("Spring failure - invalid object passed" .. "\n" .. debug.traceback());
+        else
+            l_error("Spring failure - invalid object passed");
+        end;
+
+        return AnimChain.new();
+    end;
+
+    local v105 = p101:IsA("PVInstance");
+    local v106 = p101:IsA("Model");
+    local v107 = nil;
+
+    for i, v in pairs(p103) do
+        local v108 = typeof(v);
+
+        if u3[v108] then
+            local v109 = true;
+
+            if v105 and i == "CFrame" then
+                p102.Initial = p101:GetPivot();
+            elseif v106 and i == "Scale" then
+                p102.Initial = p101:GetScale();
+            else
+                p102.Initial = p101[i];
+            end;
+
+            if not u8[p101] then
+                u8[p101] = {};
+            end;
+
+            if u8[p101][i] then
+                updateSpringFromInfo(u8[p101][i], p102);
+                v109 = false;
+            else
+                u8[p101][i] = createSpringFromInfo(p102);
+            end;
+
+            p102.Initial = nil;
+            local v110 = u8[p101][i];
+
+            if v107 then
+                v107:_addAnimator(v110);
+            else
+                v107 = AnimChain.new({ v110 });
+            end;
+
+            v110:Impulse(v);
+
+            if v109 then
+                task.spawn(animate, v110, p101, i);
+            end;
+        else
+            local string_format_ret = string.format("Spring failure - invalid impulse type \'%s\' for property \'%s\'", v108, i);
+
+            if u2 == "Warn" then
+                warn(string_format_ret .. "\n" .. debug.traceback());
+            else
+                l_error(string_format_ret);
+            end;
+        end;
+    end;
+
+    return v107;
+end;
+
+function u1.target(p111: any, p112: table, p113: table) -- Line: 957
+    -- upvalues: u1 (copy), AnimChain (copy), u4 (copy), u2 (copy), l_error (copy)
+    if typeof(p111) == "table" then
+        local v114 = nil;
+
+        for _, v in p111 do
+            v114 = u1.target(v, p112, p113);
+        end;
+
+        return v114;
+    end;
+
+    local v115 = AnimChain.new();
+
+    for i, v in pairs(p113) do
+        local v116 = u4[typeof(v)];
+
+        if v116 then
+            p112.Target = v;
+            v115:_addAnimator(u1.impulse(p111, p112, {
+                [i] = v116
+            })._animators[1]);
+            p112.Target = nil;
+        else
+            local v117 = "Spring failure - unsupported target type \'" .. typeof(v) .. "\' passed";
+
+            if u2 == "Warn" then
+                warn(v117 .. "\n" .. debug.traceback());
+            else
+                l_error(v117);
+            end;
+        end;
+    end;
+
+    return v115;
+end;
+
+function u1.bind(p118: table, p119: string, p120: function) -- Line: 1008
+    -- upvalues: u9 (copy), u14 (ref), RunService (copy), u4 (copy)
+    u9[p119] = { p118, p120, false };
+
+    if not u14 then
+        u14 = RunService.Heartbeat:Connect(function() -- Line: 498
+            -- upvalues: u9 (ref), u4 (ref), u14 (ref)
+            local v121 = false;
+
+            for _, v in pairs(u9) do
+                local v122 = v[1];
+                local v123 = v[2];
+                local v124 = v[3];
+                local v125 = #v122;
+                local table_create_ret = table.create(v125);
+                local table_create_ret2 = table.create(v125);
+                local v126 = true;
+                v121 = true;
+
+                for i, v2 in pairs(v122) do
+                    local v127, v128 = v2:IsAnimating();
+
+                    if v127 then
+                        table_create_ret[i] = v128;
+                        table_create_ret2[i] = v2.Velocity;
+                        v126 = false;
+                    else
+                        table_create_ret[i] = v2.Target;
+                        table_create_ret2[i] = u4[v2.Type];
+                    end;
+                end;
+
+                if not (v126 and v124) then
+                    v123(table_create_ret, table_create_ret2);
+                end;
+
+                v[3] = v126;
+            end;
+
+            if not v121 then
+                u14:Disconnect();
+                u14 = nil;
+            end;
+        end);
+    end;
+end;
+
+function u1.unbind(p129: string) -- Line: 1020
+    -- upvalues: u9 (copy)
+    u9[p129] = nil;
+end;
+
+function u1.createSpring(p130: table, p131: string?) -- Line: 1035
+    -- upvalues: createSpringFromInfo (copy), u7 (copy)
+    local v132 = createSpringFromInfo(p130);
+
+    if p131 then
+        u7[p131] = v132;
+    end;
+
+    return v132;
+end;
+
+function u1.getSpring(p133: string) -- Line: 1055
+    -- upvalues: u7 (copy), u2 (copy), l_error (copy)
+    if not u7[p133] then
+        local string_format_ret = string.format("Spring \'%s\' does not exist", p133);
+
+        if u2 == "Warn" then
+            warn(string_format_ret .. "\n" .. debug.traceback());
+        else
+            l_error(string_format_ret);
+        end;
+    end;
+
+    return u7[p133];
+end;
+
+function u1.createSpline(p134: table, p135: string?) -- Line: 1081
+    -- upvalues: Spline (copy), u6 (copy)
+    local v136 = Spline.new(p134);
+
+    if p135 then
+        u6[p135] = v136;
+    end;
+
+    return v136;
+end;
+
+function u1.getSpline(p137: string) -- Line: 1101
+    -- upvalues: u6 (copy), u2 (copy), l_error (copy)
+    if not u6[p137] then
+        local string_format_ret = string.format("Spline \'%s\' does not exist", p137);
+
+        if u2 == "Warn" then
+            warn(string_format_ret .. "\n" .. debug.traceback());
+        else
+            l_error(string_format_ret);
+        end;
+    end;
+
+    return u6[p137];
+end;
+
+function u1.slerpTweenFromAlpha(u138: userdata, u139: any, u140: any, p141: string?, p142: number?, p143: boolean?) -- Line: 1144
+    -- upvalues: u2 (copy), l_error (copy), Spline (copy), createTweenInfoFromTable (copy), u13 (ref), u12 (copy), TweenService (copy), lerp (copy), u1 (copy)
+    local v144 = p142 or 0;
+    local u145 = p141 or "Nodes";
+
+    if typeof(v144) == "number" then
+        if typeof(u140) == "table" then
+            if u145 == "Track" or u145 == "Nodes" then
+                if not u138 then
+                    if u2 == "Warn" then
+                        warn("Slerp tween failure - invalid object passed" .. "\n" .. debug.traceback());
+                    else
+                        l_error("Slerp tween failure - invalid object passed");
+                    end;
+                end;
+            elseif u2 == "Warn" then
+                warn("Slerp tween failure - alignment must be \'Track\' or \'Nodes\'" .. "\n" .. debug.traceback());
+            else
+                l_error("Slerp tween failure - alignment must be \'Track\' or \'Nodes\'");
+            end;
+        elseif u2 == "Warn" then
+            warn("Slerp tween failure - spline must be a table" .. "\n" .. debug.traceback());
+        else
+            l_error("Slerp tween failure - spline must be a table");
+        end;
+    elseif u2 == "Warn" then
+        warn("Slerp tween failure - alpha must be a number" .. "\n" .. debug.traceback());
+    else
+        l_error("Slerp tween failure - alpha must be a number");
+    end;
+
+    if u140[1] then
+        u140 = Spline.new(u140) or u140;
+    end;
+
+    local math_clamp_ret = math.clamp(v144, 0, 1);
+
+    if typeof(u139) == "table" then
+        u139 = createTweenInfoFromTable(u139);
+    end;
+
+    local u146 = u13 + 1;
+    u13 = u146;
+
+    if not u12[u138] then
+        u12[u138] = {};
+    end;
+
+    local Value = TweenService:GetValue(math_clamp_ret, u139.EasingStyle, u139.EasingDirection);
+    local v147 = {
+        CFrame = u140:GetLinearCFrameFromAlpha(0, u145)
+    };
+    local u148 = {
+        CFrame = u140:GetLinearCFrameFromAlpha(1, u145)
+    };
+    local u149 = u138:IsA("PVInstance");
+    local u150 = u138:IsA("Model");
+    local v151 = {};
+
+    for i, v in pairs(u148) do
+        local v152;
+
+        if u138:IsA("PVInstance") and typeof(v) == "CFrame" then
+            v152 = u138:GetPivot();
+        else
+            v152 = u138[i];
+        end;
+
+        v147[i] = v152;
+        v151[i] = lerp(v147[i], v, Value);
+        u12[u138][i] = u146;
+    end;
+
+    u1.tween(u138, {
+        t = 0,
+        _skipControlReset = true
+    }, v151):Await();
+
+    local function v162() -- Line: 1202
+        -- upvalues: math_clamp_ret (ref), u139 (ref), u12 (ref), u138 (copy), TweenService (ref), u146 (copy), u140 (copy), u145 (ref), u149 (copy), u138 (copy), u150 (copy), u148 (copy)
+        local v153 = 1 - math_clamp_ret;
+        local v154 = u139.Time * v153;
+        local v155 = os.clock() + v154;
+
+        while os.clock() < v155 do
+            local v156 = false;
+
+            if u12[u138] then
+                local Value2 = TweenService:GetValue(math_clamp_ret + v153 * (1 - (v155 - os.clock()) / v154), u139.EasingStyle, u139.EasingDirection);
+
+                for i, v in pairs(u12[u138]) do
+                    if v == u146 then
+                        local CFrameFromAlpha = u140:GetCFrameFromAlpha(Value2, u145);
+
+                        if u149 and i == "CFrame" then
+                            u138:PivotTo(CFrameFromAlpha);
+                        elseif u150 and i == "Scale" then
+                            u138:ScaleTo(CFrameFromAlpha);
+                        else
+                            u138[i] = CFrameFromAlpha;
+                        end;
+
+                        v156 = true;
+                    end;
+                end;
+            end;
+
+            task.wait();
+
+            if not v156 then
+                break;
+            end;
+        end;
+
+        if not u12[u138] then
+            return;
+        end;
+
+        for i, v in pairs(u12[u138]) do
+            if v == u146 then
+                if u149 and i == "CFrame" then
+                    u138:PivotTo(u148[i]);
+                elseif u150 and i == "Scale" then
+                    u138:ScaleTo(u148[i]);
+                else
+                    u138[i] = u148[i];
+                end;
+            end;
+        end;
+
+        for i, v in pairs(u12[u138]) do
+            if v == u146 then
+                u12[u138][i] = nil;
+            end;
+        end;
+
+        local v157, v158, v159;
+        v157, v158, v159 = u12[u138], nil, nil;
+        local v160, v161;
+
+        if type(v157) == "function" then
+            v160 = v157(v158, v161);
+        else
+            v160 = next(v157, v161);
+        end;
+
+        v161 = v160;
+    end;
+
+    if p143 then
+        v162();
+    else
+        task.spawn(v162);
+    end;
+end;
+
+u1.inquire = u1.getSpring;
+u1.register = u1.createSpring;
+
+return u1;

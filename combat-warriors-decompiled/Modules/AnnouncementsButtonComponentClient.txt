@@ -1,0 +1,77 @@
+--[[
+	NOMBRE: AnnouncementsButtonComponentClient
+	RUTA:   ReplicatedStorage.Client.Source.Announcement.AnnouncementsButtonComponentClient
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:21:38
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Roact = require(game.ReplicatedStorage.Packages.Roact);
+local RoactRodux = require(game.ReplicatedStorage.Shared.Vendor.RoactRodux);
+local RoduxStore = require(game.ReplicatedStorage.Shared.Source.Rodux.RoduxStore);
+local NotificationBubbleComponentClient = require(game.ReplicatedStorage.Client.Source.NotificationBubble.NotificationBubbleComponentClient);
+local ButtonComponentClient = require(game.ReplicatedStorage.Client.Source.Button.ReusableComponents.ButtonComponentClient);
+local v1 = Roact.Component:extend(script.Name);
+local u5 = RoactRodux.connect({ "announcements", "ReadAnnouncements" }, function(p2) -- Line: 9
+    return {
+        currentAnnouncements = p2.announcements.current,
+        readAnnouncements = p2.ReadAnnouncements
+    };
+end)(function(p3) -- Line: 14
+    -- upvalues: Roact (copy), ButtonComponentClient (copy), RoduxStore (copy), NotificationBubbleComponentClient (copy)
+    local readAnnouncements = p3.readAnnouncements;
+    local v4 = 0;
+
+    for _, v in p3.currentAnnouncements do
+        if not readAnnouncements[v.uuid] then
+            v4 = v4 + 1;
+        end;
+    end;
+
+    if v4 > 0 then
+        return Roact.createElement(ButtonComponentClient, {
+            text = "Announcements",
+            backgroundTransparency = 0.25,
+            layoutOrder = 1,
+
+            onClick = function() -- Line: 30, Name: onClick
+                -- upvalues: RoduxStore (ref)
+                RoduxStore.store:dispatch({
+                    type = "MAIN_MENU_CLIENT_FRAMES_OPEN_ADD",
+                    payload = {
+                        id = "announcements"
+                    }
+                });
+            end,
+
+            textColor = Color3.fromRGB(35, 35, 35),
+            color = Color3.fromRGB(255, 255, 255),
+            size = UDim2.new(0, 150, 0, 25),
+            position = UDim2.new(0.5, 0, 0, 85),
+            anchorPoint = Vector2.new(0.5, 0)
+        }, {
+            NotificationBubble = Roact.createElement(NotificationBubbleComponentClient, {
+                fontSize = 14,
+                notifAmt = v4
+            })
+        });
+    end;
+end);
+
+function v1.render(p6) -- Line: 57
+    -- upvalues: Roact (copy), u5 (copy)
+    local v7 = {
+        OpenButton = Roact.createElement(u5)
+    };
+
+    return Roact.createElement("ScreenGui", {
+        ResetOnSpawn = false,
+        IgnoreGuiInset = true,
+        DisplayOrder = 10,
+        ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+    }, v7);
+end;
+
+return v1;

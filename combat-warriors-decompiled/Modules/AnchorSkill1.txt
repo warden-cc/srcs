@@ -1,0 +1,362 @@
+--[[
+	NOMBRE: AnchorSkill1
+	RUTA:   ReplicatedStorage.Client.Source.VFX.VFXClient.Configs.Melee.Anchor.AnchorSkill1
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:15
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local Players = game:GetService("Players");
+local ReplicatedStorage = game:GetService("ReplicatedStorage");
+local RunService = game:GetService("RunService");
+local TweenService = game:GetService("TweenService");
+local ForgeVFX = require(ReplicatedStorage.Packages.ForgeVFX);
+local CameraShakers = require(ReplicatedStorage.Shared.Source.CameraShake.CameraShakers);
+local InstanceDict = require(ReplicatedStorage.Shared.Source.Instance.InstanceDict);
+local SoundHandler = require(ReplicatedStorage.Shared.Source.Sound.SoundHandler);
+local VFXTypes = require(ReplicatedStorage.Shared.Source.VFX.VFXTypes);
+local VisualEffectsUtil = require(ReplicatedStorage.Shared.Source.VFX.VisualEffectsUtil);
+local u1 = InstanceDict.new();
+local Anchor = ReplicatedStorage.Shared.Assets.Melee.Anchor;
+local Skill1 = Anchor.VFX.Skill1;
+
+local function getGroundParams(p2) -- Line: 21
+    local RaycastParams_new_ret = RaycastParams.new();
+    RaycastParams_new_ret.FilterType = Enum.RaycastFilterType.Exclude;
+    RaycastParams_new_ret.FilterDescendantsInstances = { p2.character, workspace.EffectsJunk, table.unpack(p2.victims) };
+
+    return RaycastParams_new_ret;
+end;
+
+local function getUpAlignedRotation(p3) -- Line: 29
+    local v4 = (Vector3.new(0, 1, 0)):Cross(p3);
+
+    if v4.Magnitude <= 0.001 then
+        if p3.Y < 0 then
+            return CFrame.Angles(3.141592653589793, 0, 0);
+        end;
+
+        return CFrame.identity;
+    end;
+
+    local CFrame_fromAxisAngle = CFrame.fromAxisAngle;
+    local Unit = v4.Unit;
+    local math_clamp_ret = math.clamp(p3.Unit.Y, -1, 1);
+
+    return CFrame_fromAxisAngle(Unit, (math.acos(math_clamp_ret)));
+end;
+
+local function playImpact(p5, p6) -- Line: 38
+    -- upvalues: Skill1 (copy), VisualEffectsUtil (copy), getUpAlignedRotation (copy), ForgeVFX (copy), Players (copy), CameraShakers (copy)
+    local v7 = Skill1.Root.CFrame:ToObjectSpace(Skill1.Slam.Impact:GetPivot());
+    local u8 = Skill1.Slam.Impact:Clone();
+    VisualEffectsUtil.removeCameraShakes(u8);
+    u8:PivotTo(CFrame.new(p5 + p6 * 3) * getUpAlignedRotation(p6) * v7);
+    u8.Parent = workspace.EffectsJunk;
+    ForgeVFX.emit(u8).Finished:andThen(function() -- Line: 45
+        -- upvalues: u8 (copy)
+        u8:Destroy();
+    end);
+    local v9 = Players.LocalPlayer:DistanceFromCharacter(p5);
+
+    if v9 > 0 and v9 <= 25 then
+        local v10 = v9 <= 6 and 1 or 1 - (v9 - 6) / 19;
+        CameraShakers.main:ShakeOnce(5 * v10, 12 * v10, 0, 1);
+    end;
+end;
+
+local function playLandingSound(p11) -- Line: 57
+    -- upvalues: SoundHandler (copy), Anchor (copy)
+    local Attachment = Instance.new("Attachment");
+    Attachment.WorldPosition = p11;
+    Attachment.Parent = workspace.Terrain;
+    SoundHandler.playSound({
+        playType = "destroyAfter",
+        soundObject = Anchor.Sounds.LeviathianRework.Anchor_Levi_Impact,
+        parent = Attachment
+    });
+    task.delay(10, function() -- Line: 68
+        -- upvalues: Attachment (copy)
+        Attachment:Destroy();
+    end);
+end;
+
+local function getVictimCFrame(p12, p13, p14, p15, p16) -- Line: 73
+    -- upvalues: TweenService (copy)
+    if not p13 then
+        return p15;
+    end;
+
+    if p12.collectTick then
+        p13.collectFrom = p13.collectFrom or p14.PrimaryPart.CFrame;
+        local math_min_ret = math.min((p16 - p12.collectTick) / 0.1, 1);
+
+        return p13.collectFrom:Lerp(p15, math_min_ret);
+    end;
+
+    if not p13.launchFrom then
+        p13.launchFrom = p14.PrimaryPart.CFrame;
+        local Position = p12.root.Position;
+        local v17 = math.cos(p13.angle) * 6;
+        local v18 = math.sin(p13.angle) * 6;
+        p13.hover = Position + Vector3.new(v17, 26, v18);
+    end;
+
+    local v19 = p16 - p12.throwUpTick;
+    local Value = TweenService:GetValue(math.min(v19 / 0.6, 1), Enum.EasingStyle.Quint, Enum.EasingDirection.Out);
+    local math_max_ret = math.max(v19 - 0.6, 0);
+    local v20 = p13.launchFrom.Position:Lerp(p13.hover, Value) - Vector3.new(0, math_max_ret * 2, 0);
+
+    return CFrame.new(v20) * p13.launchFrom.Rotation * CFrame.Angles(Value * 5 + math_max_ret * 0.5, 0, 0);
+end;
+
+return {
+    vfxType = VFXTypes.Skill,
+
+    start = function(p21, p22, p23) -- Line: 101, Name: start
+        -- upvalues: u1 (copy), RunService (copy), getVictimCFrame (copy)
+        if u1:getValue(p22) then
+            return;
+        end;
+
+        local u24 = {
+            character = p23,
+            tool = p22,
+            root = p23:FindFirstChild("HumanoidRootPart"),
+            victims = {},
+            victimStates = {}
+        };
+        u24.maid = u1:addKey(p22, p22, u24);
+        local AttachPart = p22.Contents.Handle.WeldParts:FindFirstChild("AttachPart");
+        u24.maid:GiveTask(RunService.Heartbeat:Connect(function(p25: number) -- Line: 120
+            -- upvalues: u24 (copy), AttachPart (copy), getVictimCFrame (ref)
+            local os_clock_ret = os.clock();
+
+            for i, v in u24.victims do
+                local WorldCFrame = AttachPart[`Player{i}`].WorldCFrame;
+                v.PrimaryPart.CFrame = getVictimCFrame(u24, u24.victimStates[i], v, WorldCFrame, os_clock_ret);
+            end;
+        end));
+    end,
+
+    destroy = function(p26, p27) -- Line: 130, Name: destroy
+        -- upvalues: u1 (copy)
+        u1:destroyKey(p27);
+    end,
+
+    AttachVictim = function(p28, p29, p30) -- Line: 134, Name: AttachVictim
+        -- upvalues: u1 (copy)
+        local Value = u1:getValue(p29);
+
+        if not Value then
+            return;
+        end;
+
+        if #Value.victims + 1 > 4 or Value.throwUpTick then
+            return;
+        end;
+
+        if table.find(Value.victims, p30) then
+            return;
+        end;
+
+        table.insert(Value.victims, p30);
+    end,
+
+    Startup = function(p31, p32) -- Line: 152, Name: Startup
+        -- upvalues: u1 (copy), SoundHandler (copy), Anchor (copy), VisualEffectsUtil (copy), Skill1 (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p32);
+
+        if not Value then
+            return;
+        end;
+
+        local v33 = SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = Anchor.Sounds.LeviathianRework.Anchor_Levi_Startup,
+            parent = Value.root
+        });
+        Value.maid:GiveTask(v33);
+        local u34 = VisualEffectsUtil.createRelativeVfx(Value.root, Skill1.Root, Skill1.Startup.Startup);
+        ForgeVFX.emit(u34).Finished:andThen(function() -- Line: 167
+            -- upvalues: u34 (copy)
+            u34:Destroy();
+        end);
+    end,
+
+    StartSpin = function(p35, p36) -- Line: 172, Name: StartSpin
+        -- upvalues: u1 (copy), SoundHandler (copy), Anchor (copy), TweenService (copy)
+        local Value = u1:getValue(p36);
+
+        if not Value then
+            return;
+        end;
+
+        local u37 = SoundHandler.playSound({
+            playType = "loop",
+            soundObject = Anchor.Sounds.LeviathianRework.Anchor_Levi_Loop:Clone(),
+            parent = Value.root
+        });
+
+        function Value.maid.spinSound() -- Line: 184
+            -- upvalues: TweenService (ref), u37 (copy)
+            TweenService:Create(u37, TweenInfo.new(0.5), {
+                Volume = 0
+            }):Play();
+            task.wait(0.5);
+            u37:Destroy();
+        end;
+    end,
+
+    StopSpin = function(p38, p39) -- Line: 193, Name: StopSpin
+        -- upvalues: u1 (copy)
+        local Value = u1:getValue(p39);
+
+        if not Value then
+            return;
+        end;
+
+        Value.maid.spinSound = nil;
+    end,
+
+    Spin = function(p40, p41) -- Line: 202, Name: Spin
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Skill1 (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p41);
+
+        if not Value then
+            return;
+        end;
+
+        local u42 = VisualEffectsUtil.createRelativeVfx(Value.root, Skill1.Root, Skill1.Loop.SwingSlight);
+        ForgeVFX.emit(u42).Finished:andThen(function() -- Line: 209
+            -- upvalues: u42 (copy)
+            u42:Destroy();
+        end);
+    end,
+
+    ThrowUpStart = function(p43, p44, p45) -- Line: 214, Name: ThrowUpStart
+        -- upvalues: u1 (copy), SoundHandler (copy), Anchor (copy), TweenService (copy)
+        local Value = u1:getValue(p44);
+
+        if not Value then
+            return;
+        end;
+
+        local u46 = SoundHandler.playSound({
+            playType = "destroyAfter",
+            soundObject = Anchor.Sounds.LeviathianRework.Anchor_Levi_Jump_Throw,
+            parent = Value.root
+        });
+
+        if p45 then
+            Value.maid:GiveTask(function() -- Line: 227
+                -- upvalues: TweenService (ref), u46 (copy)
+                TweenService:Create(u46, TweenInfo.new(0.3), {
+                    Volume = 0
+                }):Play();
+                task.delay(0.3, u46.Destroy, u46);
+            end);
+        end;
+    end,
+
+    ThrowUp = function(p47, p48, p49) -- Line: 234, Name: ThrowUp
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Skill1 (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p48);
+
+        if not Value or Value.throwUpTick then
+            return;
+        end;
+
+        Value.throwUpTick = os.clock();
+        local v50 = #Value.victims;
+
+        for i in Value.victims do
+            Value.victimStates[i] = {
+                angle = p49.baseAngle + (i - 1) * 3.141592653589793 * 2 / v50 + p49.jitters[i]
+            };
+        end;
+
+        local u51 = VisualEffectsUtil.createRelativeVfx(Value.root, Skill1.Root, Skill1.Loop.SwingSlight);
+        ForgeVFX.emit(u51).Finished:andThen(function() -- Line: 250
+            -- upvalues: u51 (copy)
+            u51:Destroy();
+        end);
+    end,
+
+    Jump = function(p52, p53) -- Line: 255, Name: Jump
+        -- upvalues: u1 (copy), getGroundParams (copy), playImpact (copy), VisualEffectsUtil (copy), Skill1 (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p53);
+
+        if not Value or Value.jumpTick then
+            return;
+        end;
+
+        Value.jumpTick = os.clock();
+        local v54 = workspace:Raycast(Value.root.Position, Vector3.new(0, -60, 0), (getGroundParams(Value)));
+
+        if v54 then
+            playImpact(v54.Position, v54.Normal);
+        end;
+
+        local u55 = VisualEffectsUtil.createRelativeVfx(Value.root, Skill1.Root, Skill1.Slam.Prep);
+        ForgeVFX.emit(u55).Finished:andThen(function() -- Line: 269
+            -- upvalues: u55 (copy)
+            u55:Destroy();
+        end);
+    end,
+
+    Collect = function(p56, p57) -- Line: 274, Name: Collect
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Skill1 (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p57);
+
+        if not Value or Value.collectTick then
+            return;
+        end;
+
+        Value.collectTick = os.clock();
+        local u58 = VisualEffectsUtil.createRelativeVfx(Value.root, Skill1.Root, Skill1.Loop.SwingSlight);
+        ForgeVFX.emit(u58).Finished:andThen(function() -- Line: 283
+            -- upvalues: u58 (copy)
+            u58:Destroy();
+        end);
+    end,
+
+    Throw = function(p59, p60, p61) -- Line: 288, Name: Throw
+        -- upvalues: u1 (copy), VisualEffectsUtil (copy), Skill1 (copy), getUpAlignedRotation (copy), ForgeVFX (copy)
+        local Value = u1:getValue(p60);
+
+        if not Value then
+            return;
+        end;
+
+        local u62 = VisualEffectsUtil.createRelativeVfx(Value.root, Skill1.Root, Skill1.Slam.Hit);
+        local v63 = Skill1.Root.CFrame:ToObjectSpace(Skill1.Slam.Hit:GetPivot());
+        u62:PivotTo(CFrame.new(Value.root.Position) * getUpAlignedRotation(p61) * Value.root.CFrame.Rotation * v63);
+        ForgeVFX.emit(u62).Finished:andThen(function() -- Line: 299
+            -- upvalues: u62 (copy)
+            u62:Destroy();
+        end);
+    end,
+
+    Release = function(p64, p65) -- Line: 304, Name: Release
+        -- upvalues: u1 (copy)
+        local Value = u1:getValue(p65);
+
+        if not Value then
+            return;
+        end;
+
+        table.clear(Value.victims);
+    end,
+
+    Land = function(p66, p67, p68, p69) -- Line: 313, Name: Land
+        -- upvalues: playImpact (copy), playLandingSound (copy)
+        playImpact(p67, p68 or Vector3.new(0, 1, 0));
+
+        if p69 then
+            playLandingSound(p67);
+        end;
+    end
+};

@@ -1,0 +1,48 @@
+--[[
+	NOMBRE: AnimationTimeline
+	RUTA:   ReplicatedStorage.Shared.Source.Animation.AnimationTimeline
+	CLASE:  ModuleScript
+	METODO: decompile
+	FECHA:  2026-12-11 14:22:44
+]]
+
+-- Decompiled with Potassium's decompiler.
+
+local v1 = {};
+local RunService = game:GetService("RunService");
+
+function v1.run(u2: table, u3: function, u4: userdata?) -- Line: 25
+    -- upvalues: RunService (copy)
+    local os_clock_ret = os.clock();
+    local u5 = 1;
+    local u6 = nil;
+    u6 = RunService.Heartbeat:Connect(function() -- Line: 30
+        -- upvalues: u4 (copy), u6 (ref), os_clock_ret (copy), u2 (copy), u5 (ref), u3 (copy)
+        if u4 and not u4.IsPlaying then
+            u6:Disconnect();
+
+            return;
+        end;
+
+        local v7;
+
+        if u4 then
+            v7 = u4.TimePosition;
+        else
+            v7 = os.clock() - os_clock_ret;
+        end;
+
+        while u2[u5] and u2[u5].time <= v7 do
+            task.spawn(u3, u2[u5].name);
+            u5 = u5 + 1;
+        end;
+
+        if not u2[u5] then
+            u6:Disconnect();
+        end;
+    end);
+
+    return u6;
+end;
+
+return v1;
